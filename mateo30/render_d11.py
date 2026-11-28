@@ -28,7 +28,7 @@ DIAS_FALTAN = 18; LETRAS_ON = "MA"          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .15, "L03": .35, "L04": .4, "L05": .35, "L06": .35, "N06": .3, "L07": .35, "L08": .3, "L09": .35, "L10": .25, "N10": .3, "L11": .3, "L12": .4, "L13": .45}
+BASE = {"L02": .1, "L03": .25, "L04": .25, "L05": .35, "L06": .35, "N06": .3, "L07": .35, "L08": .3, "L09": .35, "L10": .25, "N10": .3, "L11": .3, "L12": .4, "L13": .45}
 FLEX = ("L04", "L07", "L09", "L12", "L13")
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L13"][1] - .1 + COLA
@@ -989,7 +989,7 @@ T_MAL = WI("L02", 3) - .1
 @esc(S("L02") - .15)
 def ya_no(T, t0):
     c = _mesa(T, t0, 1.3); c = borroso(c, 9, 60)
-    mateo(c, "triste", 430, 870, 1.4 + .06 * u_(T, t0, 3), T, "L02", blink=False)
+    mateo(c, "enojado", 430, 870, 1.4 + .06 * u_(T, t0, 3), T, "L02", blink=False)
     k = pop(T, t0 + .05, .2)
     if k > 0: rotulo(c, "USTEDES ELIGIERON: CORREGIRLO CADA VEZ", 540, 372, 44, AZUL, CREMA, -2, k=k)
     k = pop(T, T_MAL, .22)
@@ -1006,7 +1006,13 @@ def maestra11(T, t0):
     if k > 0: rotulo(c, "LA MAESTRA VIO LA FOTO", 540, 345, 70, AZUL, CREMA, -3, k=k)
     k = pop(T, t0 + .3, .22)
     if k > 0: rotulo(c, "LE DIO 30 DÍAS PARA ESCRIBIR SU NOMBRE", 540, 462, 44, CREMA, OL, 2, k=k)
-    burbuja(c, 440, 680, "Muy bien.", pop(T, T_BIEN, .22), size=72); burbuja(c, 400, 850, "¿Y su nombre?", pop(T, T_NOM, .22), AMA, OL, 84)
+    burbuja(c, 440, 680, "Muy bien.", pop(T, T_BIEN, .22), size=72)
+    return c
+@esc(T_NOM)
+def su_nombre(T, t0):
+    c, tr = vista("bg_escuela", 540, 800, 1.6); c = borroso(c, 10, 60); c.alpha_composite(Image.new("RGBA", (W, H), AZUL + (80,)))
+    maestra(c, 250, 1060, 1.45 + .06 * u_(T, t0, 2), T)
+    burbuja(c, 330, 640, "¿Y su nombre?", pop(T, t0 + .02, .22), AMA, OL, 96)
     return c
 
 # ---------------------------------------------------------------- 4 · el juego: la carta de Rex («lleva una letra con techo»)
@@ -1051,7 +1057,8 @@ T_I2 = WI("L06", 1) - .1; T_RES = WI("L06", 5) - .12
 def intento2(T, t0):
     c = hoja11().copy(); f = u_(T, T_RES, .55); dy = 268 * (1 - math.exp(-f * 5) * math.cos(f * 8)) if f > 0 else 0
     base11(c, T, (u_(T, T_I2, .5), u_(T, T_I2 + .55, .35)), 0, dy); mal11(c, T, T_RES + .5, 900, 820)
-    c = view(c, 540, 930, 1.0 + .08 * u_(T, t0, 4))
+    if T < T_RES - .1: c = view(c, 540, 930, 1.0 + .08 * u_(T, t0, 4))
+    else: c = view(c, 720, 960, 1.55 + .08 * u_(T, T_RES, 2))
     intento(c, "2.º", "EL TECHO SE RESBALA", pop(T, t0 + .1, .22), pop(T, T_RES, .22))
     return c
 
@@ -1117,7 +1124,8 @@ T_PO = WI("L09", 2) - .08; T_TE = WI("L09", 7) - .12
 def intento3(T, t0):
     c = hoja11().copy(); base11(c, T, (u_(T, T_PO, .6), u_(T, T_TE, .45)))
     if T >= T_TE + .45: chispas(c, TX11, LY, T, T_TE + .45, 7, 260, 75)
-    c = view(c, 540 + 70 * u_(T, t0, 5), 930, 1.0 + .12 * u_(T, t0, 5))
+    if T < T_TE - .2: c = view(c, 540 + 50 * u_(T, t0, 3), 930, 1.0 + .08 * u_(T, t0, 3))
+    else: c = view(c, 700, 900, 1.5 + .1 * u_(T, T_TE, 2.5))
     if T < T_PO: intento(c, "3.er", "ÉL SOLO", pop(T, t0 + .1, .22), pop(T, t0 + .35, .22))
     elif T < T_TE: rotulo(c, "UN POSTE BIEN DERECHO", 540, 420, 72, AMA, OL, -3, k=pop(T, T_PO, .22) or .01)
     else: rotulo(c, "…Y SU TECHO ENCIMA", 540, 420, 80, VERDE_C, CREMA, -3, k=pop(T, T_TE, .22) or .01)

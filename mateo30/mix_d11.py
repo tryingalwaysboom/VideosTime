@@ -18,6 +18,7 @@ def efectos():
     e = [(g("crayola", sorted(cray)), 0, -4),
          (sx("borrar"), st["borra11"] + .1, -9), (sx("lapiz"), .05, -8), (sx("lapiz"), .75, -9), (sx("borrar"), st["no_quiere"] + .15, -10), (sx("teclea"), V.T_BIEN, -11), (sx("brillo"), V.T_NOM, -9),
          (sx("brillo"), V.T_TE + .45, -7), (sx("brillo"), V.T_YO, -9), (sx("brillo"), V.T_TON, -7), (sx("brillo"), V.T_A, -9), (sx("brillo"), V.T_B, -9)]
+    for t in (V.T_RES - .1, V.T_TE - .2): e.append((sx("whoosh"), t - .05, -14))
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -13))
     return e
