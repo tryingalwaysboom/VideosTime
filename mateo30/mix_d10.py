@@ -14,12 +14,12 @@ def gate(nombre, tramos, out):
 
 def efectos():
     g = lambda n, tr: gate(n, tr, os.path.join(TMP, n + "_gate.wav")); st = {f.__name__: t for t, f in SCENES}
-    cray = [(.04, 1.5), (V.T_I1, V.T_I1 + 1.0), (V.T_I2, V.T_I2 + 1.0), (V.T_P1, V.T_P1 + .55), (V.T_P2, V.T_P2 + .55), (V.T_CIN, V.T_CIN + .42)]
-    cray += [(st[k] + .12, st[k] + .8) for k in ("en_espejo", "en_puerta", "en_refri")]
+    cray = [(.04, 1.5), (V.T_I1, V.T_I1 + .5), (V.T_I2, V.T_I2 + .5), (V.T_ULT, V.T_ULT + .5)]
+    cray += [(st[k] + .1, st[k] + .8) for k in ("en_espejo", "en_puerta", "en_refri")]
     tel = st["telefono"]; ring = [(tel + .7 * i, tel + .7 * i + .45) for i in range(4) if tel + .7 * i + .45 < V.T_MAE]
     e = [(g("crayola", sorted(cray)), 0, -4), (g("movil", ring), 0, -7),
-         (sx("lapiz"), V.T_CAB, -9), (sx("brillo"), V.T_LAB, -9), (sx("camara"), st["fotos"] + .1, -10),
-         (sx("brillo"), V.T_ABR, -9), (sx("brillo"), V.T_CIN + .42, -7), (sx("brillo"), V.T_PARO, -8), (sx("brillo"), V.T_UNA + .15, -9),
+         (sx("lapiz"), V.T_MAMA + .25, -9), (sx("brillo"), V.T_LAB, -9), (sx("brillo"), V.T_SOMB, -10), (sx("camara"), st["fotos"] + .1, -10),
+         (sx("brillo"), V.T_ULT + .5, -7), (sx("brillo"), V.T_PARO, -8), (sx("brillo"), V.T_UNA + .15, -9),
          (sx("teclea"), st["contestar"] + .2, -11), (sx("brillo"), V.T_A, -9), (sx("brillo"), V.T_B, -9)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -13))

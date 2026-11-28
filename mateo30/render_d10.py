@@ -1,4 +1,4 @@
-"""Temporada "Mateo: 30 días para no repetir" · DÍA 10 — MA por todas partes (ganó SIGUES CON EL PLAN).
+"""Temporada "Mateo: 30 días para no repetir" · DÍA 10 — MAMÁ por todas partes (ganó SIGUES CON EL PLAN).
 Mundo visual nuevo (pizarra verde, tiza amarilla, rojo de corrección), barra FALTAN X DÍAS + imanes M-A-T-E-O,
 subtítulos palabra a palabra y cierre con dos tarjetas de una palabra.
 Uso: python3 render_d1.py still 1 5 | scenes [i...] | info"""
@@ -27,8 +27,8 @@ DIAS_FALTAN = 18; LETRAS_ON = "MA"          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .15, "L03": .3, "L04": .3, "L05": .35, "L06": .35, "L08": .4, "L09": .3, "L07": .35, "L10": .3, "L11": .35, "L12": .35, "L13": .25, "L14": .4, "L15": .45}
-FLEX = ("L05", "L08", "L11", "L12", "L14", "L15")
+BASE = {"M02": .15, "M03": .3, "L04": .3, "M05": .35, "M06": .35, "L08": .4, "M09": .3, "M07": .35, "L10": .3, "L11": .35, "M12": .35, "M13": .25, "L14": .4, "L15": .45}
+FLEX = ("M05", "L08", "L11", "M12", "L14", "L15")
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L15"][1] - .1 + COLA
 OBJ = float(math.ceil(_fin))                                                 # segundos enteros, sin relleno (guía, 26 nov)
@@ -293,7 +293,7 @@ def _barra_img(n, on):
     o.paste((0, 0, 0, 255), (0, 0), a); o.alpha_composite(im, (pad, pad)); return o
 IMAN = [(226, 72, 59), (245, 166, 35), (60, 160, 90), (63, 127, 208), (150, 90, 200)]
 BARRA = _barra_img(DIAS_FALTAN, LETRAS_ON)
-T_HUD = S("L02") - .1
+T_HUD = S("M02") - .1
 def draw_hud(c, T):
     if T < T_HUD: return
     y = int(122 - 320 * (1 - ease((T - T_HUD) / .35)))
@@ -878,17 +878,12 @@ def hoja9(c, prog, tilde=0.0, ghost=True, pulse=None, T=0.0):
 def hoja9_img(n_on, tilde):
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); hoja9(lay, n_on, tilde, False); return lay.crop((40, 620, 1040, 1232))
 
-# ================================================================ ESCENAS DEL DÍA 10 — «MA por todas partes» (ganó SIGUES CON EL PLAN)
-# Plantilla del Día 8/9 con los fallos del Día 9 tapados: sorpresa en el primer segundo, giro antes del segundo 30, la A se resuelve
-# dentro del giro y votación de una frase. Todas las letras se trazan con la mano, palito a palito.
-LAB = (214, 40, 70); MX, AX, LY = 330, 720, 950
-def A10(cx, cy, w, h, ang, seed, tres=False):
-    if tres: st = [_poli([(cx - w / 2, cy + h / 2), (cx, cy - h / 2)], 9, seed, 3.5), _poli([(cx + w / 2, cy + h / 2), (cx, cy - h / 2)], 9, seed + 2, 3.5)]
-    else: st = [_poli([(cx - w / 2, cy + h / 2), (cx, cy - h / 2), (cx + w / 2, cy + h / 2)], 9, seed, 3.5)]
-    st.append(_poli([(cx - w * .3, cy + h * .14), (cx + w * .3, cy + h * .14)], 6, seed + 1, 3))
-    return [_rot9(s_, (cx, cy), ang) for s_ in st]
-M10 = [letraM(MX - 125, LY - 150, 250, 300, 31, j=4)]
-A_CAB = A10(AX, LY, 240, 300, PI_, 32); A_REC = A10(AX, LY, 240, 300, 0, 33); A_ACO = A10(AX, LY + 30, 240, 300, -PI_ / 2, 34); A_OK = A10(AX, LY, 240, 300, 0, 35, True); A_I1 = A10(640, LY, 240, 300, 0, 36)
+# ================================================================ ESCENAS DEL DÍA 10 (v2) — «MAMÁ por todas partes… sin sombrerito»
+# La A sale siempre bien (Día 8). Lo que olvida es la tilde, lo último que aprendió (Día 9). Todo se traza con la mano, palito a palito.
+LAB = (214, 40, 70); LY = 960; LX = (232, 437, 642, 847)
+def _A10(cx, cy, w, h, seed): return [_poli([(cx - w / 2, cy + h / 2), (cx, cy - h / 2), (cx + w / 2, cy + h / 2)], 9, seed, 3.2), _poli([(cx - w * .3, cy + h * .14), (cx + w * .3, cy + h * .14)], 6, seed + 1, 2.6)]
+W10 = [[letraM(LX[0] - 82, LY - 125, 164, 250, 31, j=3.5)], _A10(LX[1], LY, 160, 250, 32), [letraM(LX[2] - 82, LY - 125, 164, 250, 33, j=3.5)], _A10(LX[3], LY, 160, 250, 34)]
+def TIL(i): return [_poli([(LX[i] - 14, LY - 172), (LX[i] + 50, LY - 232)], 6, 50 + i, 2)]
 
 @lru_cache(1)
 def espejo10():
@@ -897,7 +892,7 @@ def espejo10():
     for y in range(0, H, 135): d.line((0, y, W, y), fill=(150, 194, 198), width=5)
     d.rounded_rectangle((70, 590, 1010, 1320), 46, fill=(236, 190, 120), outline=OL, width=10)
     d.rounded_rectangle((104, 624, 976, 1286), 30, fill=(214, 236, 246), outline=OL, width=7)
-    for k, a in ((0, 150), (90, 90)): d.polygon([(250 + k, 628), (330 + k, 628), (150 + k, 1282), (110 + k, 1282)] if k == 0 else [(360 + k, 628), (400 + k, 628), (230 + k, 1282), (210 + k, 1282)], fill=(240, 250, 255))
+    d.polygon([(250, 628), (330, 628), (150, 1282), (110, 1282)], fill=(240, 250, 255)); d.polygon([(450, 628), (490, 628), (320, 1282), (300, 1282)], fill=(240, 250, 255))
     d.rectangle((0, 1470, W, H), fill=(246, 246, 240)); d.line((0, 1470, W, 1470), fill=OL, width=9)
     d.ellipse((330, 1500, 750, 1700), fill=(226, 232, 236), outline=OL, width=8)
     return im
@@ -905,35 +900,47 @@ def espejo10():
 def puerta10():
     im = Image.new("RGBA", (W, H), (176, 112, 60, 255)); d = ImageDraw.Draw(im); r = random.Random(4)
     for i in range(40): x = r.randint(0, W); d.line((x, 0, x + r.randint(-30, 30), H), fill=(164, 102, 52), width=r.randint(3, 8))
-    d.rounded_rectangle((110, 330, 970, 1340), 26, outline=(128, 76, 36), width=14); d.rounded_rectangle((110, 1420, 970, 2000), 26, outline=(128, 76, 36), width=14)
-    d.ellipse((930, 1330, 1040, 1440), fill=AMA, outline=OL, width=8)
+    d.rounded_rectangle((90, 330, 990, 1340), 26, outline=(128, 76, 36), width=14); d.rounded_rectangle((90, 1420, 990, 2000), 26, outline=(128, 76, 36), width=14)
+    d.ellipse((940, 1340, 1050, 1450), fill=AMA, outline=OL, width=8)
     return im
-SUP = {"espejo": (espejo10, LAB, "mano_labial", 30), "puerta": (puerta10, VERDE, "mano_crayola", 30), "refri": (None, VERDE, "mano_crayola", 30)}
-def sup(nombre):
-    fn, col, capa, w = SUP[nombre]; return (refri9() if fn is None else fn()).copy(), col, capa, w
 @lru_cache(1)
-def refri9():
+def refri10():
     im = Image.new("RGBA", (W, H), (236, 214, 178, 255)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((70, 120, 1010, 2100), 60, fill=(238, 242, 246), outline=OL, width=9); d.rounded_rectangle((110, 160, 970, 2100), 40, fill=(248, 250, 252))
-    d.rounded_rectangle((120, 700, 160, 1180), 20, fill=(176, 184, 196), outline=OL, width=6); return im
-def escribe(c, T, nombre, A, ua, um=1.0, mano_=True):
-    """M (ya hecha o trazándose) + la A trazo a trazo sobre la superficie; la mano sigue la punta."""
-    fn, col, capa, w = SUP[nombre]; tip = None
-    t1 = trazos9(c, M10, um, col, w); t2 = trazos9(c, A, ua, col, w)
-    if 0 < um < 1: tip = t1
-    if 0 < ua < 1: tip = t2
+    d.rounded_rectangle((40, 120, 1040, 2100), 60, fill=(238, 242, 246), outline=OL, width=9); d.rounded_rectangle((76, 160, 1004, 2100), 40, fill=(248, 250, 252))
+    d.rounded_rectangle((84, 1240, 124, 1620), 20, fill=(176, 184, 196), outline=OL, width=6); return im
+SUP = {"espejo": (espejo10, LAB, "mano_labial"), "puerta": (puerta10, VERDE, "mano_crayola"), "refri": (refri10, VERDE, "mano_crayola")}
+def sup(nombre): fn, col, capa = SUP[nombre]; return fn().copy(), col, capa
+def palabra(c, T, nombre, prog=4, til=None, ut=1.0, mano_=True, w=26):
+    """MAMA escrita sobre la superficie: prog = letras hechas (o lista de avances 0..1); til = letra que lleva el sombrerito (avance ut).
+    La mano (con el labial o la crayola) sigue siempre la punta del trazo que se está haciendo."""
+    fn, col, capa = SUP[nombre]; tip = None
+    if isinstance(prog, int): prog = [1.0 if i < prog else 0.0 for i in range(4)]
+    for i in range(4):
+        t_ = trazos9(c, W10[i], prog[i], col, w)
+        if 0 < prog[i] < 1: tip = t_
+    if til is not None:
+        t_ = trazos9(c, TIL(til), ut, col, w - 2)
+        if 0 < ut < 1: tip = t_
     if tip and mano_: mano(c, tip, T, .62, capa)
     return tip
-@lru_cache(4)
-def sup_img(nombre, cual):
-    c, col, capa, w = sup(nombre); trazos9(c, M10, 1, col, w); trazos9(c, {"cab": A_CAB, "ok": A_OK}[cual], 1, col, w)
-    im = c.crop((150, 740, 930, 1160)); d = ImageDraw.Draw(im); d.rectangle((0, 0, im.width - 1, im.height - 1), outline=OL, width=8); return im
+@lru_cache(8)
+def sup_img(nombre, til):
+    c, col, capa = sup(nombre); palabra(c, 0, nombre, 4, til, 1.0, False)
+    im = c.crop((110, 690, 970, 1130)); ImageDraw.Draw(im).rectangle((0, 0, im.width - 1, im.height - 1), outline=OL, width=8); return im
+def hueco(c, i, u, w=12):
+    """El sitio donde falta la tilde, rodeado con lápiz rojo."""
+    lapiz_rojo(c, (LX[i] - 62, LY - 262, LX[i] + 98, LY - 142), u, w, 7)
+def sombrero(c, hx, hy, k=1.0):
+    if k <= 0: return
+    d = ImageDraw.Draw(c); a = 64 * k
+    d.polygon([(hx - a, hy + a * .55), (hx, hy - a * .85), (hx + a, hy + a * .55)], fill=AMA); d.line([(hx - a, hy + a * .55), (hx, hy - a * .85), (hx + a, hy + a * .55), (hx - a, hy + a * .55)], fill=OL, width=7, joint="curve")
+    d.rounded_rectangle((hx - a * 1.35, hy + a * .48, hx + a * 1.35, hy + a * .8), 9, fill=AMA, outline=OL, width=6)
 
-# ---------------------------------------------------------------- 1 · gancho: MA en el espejo del baño… con tu labial
-T_LAB = WI("L01", 9) - .05
+# ---------------------------------------------------------------- 1 · gancho: mamá en el espejo del baño… con tu labial
+T_LAB = WI("M01", 9) - .05
 @esc(0)
 def gancho(T, t0):
-    c, col, capa, w = sup("espejo"); escribe(c, T, "espejo", A_CAB, u_(T, .04, 1.5))
+    c, col, capa = sup("espejo"); palabra(c, T, "espejo", [1, 1, 1, u_(T, .04, 1.5)])
     mateo(c, "feliz", 220, 1600, .8, T, blink=False)
     p = 1 + .04 * math.exp(-T * 6) * math.cos(T * 22); rotulo(c, "¡EN EL ESPEJO DEL BAÑO!", 540, 400, 76, AMA, OL, -3, k=p)
     k = pop(T, .5, .22)
@@ -942,40 +949,57 @@ def gancho(T, t0):
     if k > 0: rotulo(c, "¡CON TU LABIAL!", 600, 530, 96, ROJO, CREMA, 4, k=k)
     return view(c, 540, 930, 1.0 + .09 * u_(T, 0, 4))
 
-# ---------------------------------------------------------------- 2 · «¡mira, mami! ¡pone MA por todas partes!»
-T_TOD = WI("L02", 2) - .1
-@esc(S("L02") - .15)
-def mira(T, t0):
-    c, col, capa, w = sup("espejo"); escribe(c, T, "espejo", A_CAB, 1); c = borroso(view(c, 540, 950, 1.3), 9, 50)
-    mateo(c, "feliz", 430, 860, 1.4 + .06 * u_(T, t0, 3), T, "L02", blink=False)
+# ---------------------------------------------------------------- 2 · la pelea: vas a limpiarlo y él lo defiende
+T_DICE = WI("M02", 4) - .1
+@esc(S("M02") - .15)
+def no_borres(T, t0):
+    c, col, capa = sup("espejo"); palabra(c, T, "espejo", 4, mano_=False); c = borroso(view(c, 540, 950, 1.3), 7, 40)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); tx = 1250 - 330 * ease(u_(T, t0, .5)) + 22 * math.sin(T * 9); ty = 760 + 14 * math.cos(T * 7)   # tu mano con el trapo
+    d.line((tx + 420, ty - 260, tx + 40, ty - 10), fill=PIEL, width=120); d.rounded_rectangle((tx - 130, ty - 100, tx + 110, ty + 110), 40, fill=(250, 214, 110), outline=OL, width=8)
+    for q in (-50, 0, 50): d.line((tx - 100, ty + q, tx + 80, ty + q + 14), fill=(226, 184, 80), width=8)
+    c.alpha_composite(lay)
+    mateo(c, "triste", 400 + 6 * math.sin(T * 20) * (1 - u_(T, t0, .5)), 880, 1.35 + .06 * u_(T, t0, 3), T, "M02", blink=False)
     k = pop(T, t0 + .05, .2)
     if k > 0: rotulo(c, "USTEDES ELIGIERON: SEGUIR EL PLAN", 540, 372, 48, AZUL, CREMA, -2, k=k)
-    k = pop(T, T_TOD, .22)
-    if k > 0:      # continuidad con el Día 9: ayer escribió «mamá» bien, copiando en la hoja
-        rotulo(c, "AYER LE SALIÓ BIEN… EN LA HOJA", 540, 500, 58, AMA, OL, 3, k=k); paste_rot(c, hoja9_img(4, 1), 820, 1140, .4 * k, 6 + 2 * math.sin(T * 3))
+    k = pop(T, t0 + .3, .2)
+    if k > 0 and T < T_DICE: rotulo(c, "¡NO LO BORRES!", 540, 500, 92, ROJO, CREMA, -4, k=k)
+    k = pop(T, T_DICE, .2)
+    if k > 0: rotulo(c, "¡DICE MAMÁ!", 540, 500, 96, AMA, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 3 · en el espejo · en la puerta · en el refrigerador · y en todas, de cabeza
-def _donde(nombre, n, txt, ta, tb):
+# ---------------------------------------------------------------- 3 · en el espejo · en la puerta · en el refrigerador
+def _donde(nombre, n, txt):
     def fn(T, t0):
-        c, col, capa, w = sup(nombre); escribe(c, T, nombre, A_CAB, u_(T, t0 + .12, .7), u_(T, t0 - .5, .6))
+        c, col, capa = sup(nombre); palabra(c, T, nombre, [1, 1, u_(T, t0 - .4, .5), u_(T, t0 + .1, .7)])
         k = pop(T, t0 + .1, .2)
         if k > 0: rotulo(c, f"{n}. {txt}", 540, 420, 84, (AMA, CREMA, VERDE_C)[n - 1], OL, (-3, 3, -3)[n - 1], k=k)
         return view(c, 540, 930, 1.0 + .1 * u_(T, t0, 2.2))
     fn.__name__ = "en_" + nombre; return fn
-en_espejo = esc(S("L03") - .15)(_donde("espejo", 1, "EL ESPEJO", 0, 0))
-en_puerta = esc(WI("L03", 3) - .12)(_donde("puerta", 2, "LA PUERTA", 0, 0))
-en_refri = esc(WI("L03", 6) - .12)(_donde("refri", 3, "EL REFRIGERADOR", 0, 0))
-T_CAB = WI("L03", 14) - .1
-@esc(WI("L03", 9) - .12)
-def de_cabeza(T, t0):
-    c, col, capa, w = sup("refri"); escribe(c, T, "refri", A_CAB, 1)
-    lapiz_rojo(c, (AX - 190, LY - 215, AX + 190, LY + 215), u_(T, T_CAB, .45), 16, 5)
-    c = view(c, 540 + 120 * u_(T, t0, 2.5), 930, 1.0 + .22 * ease(u_(T, t0, 2.5)))
+en_espejo = esc(S("M03") - .15)(_donde("espejo", 1, "EL ESPEJO"))
+en_puerta = esc(WI("M03", 3) - .12)(_donde("puerta", 2, "LA PUERTA"))
+en_refri = esc(WI("M03", 6) - .12)(_donde("refri", 3, "EL REFRIGERADOR"))
+# ---------------------------------------------------------------- 3b · y en todas dice «mama»: le falta la tilde, su sombrerito
+T_MAMA = WI("M03", 13) - .1
+@esc(WI("M03", 9) - .12)
+def dice_mama(T, t0):
+    c, col, capa = sup("refri"); palabra(c, T, "refri", 4, mano_=False); hueco(c, 3, u_(T, T_MAMA + .25, .4), 14)
+    c = view(c, 540, 930, 1.0 + .08 * u_(T, t0, 2.5))
     k = pop(T, t0 + .1, .2)
-    if k > 0: rotulo(c, "Y EN TODAS…", 400, 400, 70, CREMA, OL, -3, k=k)
-    k = pop(T, T_CAB + .1, .22)
-    if k > 0: rotulo(c, "SOLO, SE LE VOLTEA", 560, 525, 84, ROJO, CREMA, 3, k=k)
+    if k > 0: rotulo(c, "Y EN TODAS DICE…", 430, 400, 66, CREMA, OL, -3, k=k)
+    k = pop(T, T_MAMA, .22)
+    if k > 0: rotulo(c, "«MAMA»", 640, 525, 110, ROJO, CREMA, 3, k=k)
+    return c
+T_SOMB = WI("M03", 18) - .1
+@esc(WI("M03", 14) - .12)
+def falta_tilde(T, t0):
+    c, col, capa = sup("refri"); palabra(c, T, "refri", 4, mano_=False); hueco(c, 3, 1, 14)
+    f = u_(T, T_SOMB, .45)
+    if f > 0: sombrero(c, LX[3] + 20, LY - 420 + 190 * ease(f) + 8 * math.sin(T * 6), 1.0)
+    c = view(c, 640 + 60 * u_(T, t0, 2.5), 880, 1.3 + .12 * u_(T, t0, 2.5))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "LE FALTA LA TILDE", 540, 400, 84, ROJO, CREMA, -3, k=k)
+    k = pop(T, T_SOMB, .22)
+    if k > 0: rotulo(c, "SU «SOMBRERITO»", 520, 525, 76, AMA, OL, 3, k=k)
     return c
 
 # ---------------------------------------------------------------- 4 · y papá mira desde la puerta, sin decir nada
@@ -986,43 +1010,45 @@ def papa_mira(T, t0):
     k = pop(T, t0 + .1, .22)
     if k > 0: rotulo(c, "PAPÁ MIRA", 400, 345, 100, ROJO, CREMA, -4, k=k)
     k = pop(T, T_NADA, .22)
-    if k > 0: rotulo(c, "SIN DECIR NADA", 600, 480, 70, CREMA, OL, 3, k=k)
+    if k > 0: rotulo(c, "CREE QUE ES MUCHA PRESIÓN", 560, 480, 54, CREMA, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 5 · el juego: la carta de Rex («mi letra A se quedó dormida de cabeza»)
-@esc(S("L05") - .2, True)
+# ---------------------------------------------------------------- 5 · el juego: la carta de Rex («se me voló el sombrerito»)
+@esc(S("M05") - .2, True)
 def buzon10(T, t0):
     c = _mesa(T, t0, 1.05); caja(c, 520, 980, 1.2); rx, ry = ranura_xy(520, 980, 1.2)
-    v = u_(T, WI("L05", 3) - .1, .6)
-    if v > 0: sobre(c, rx + 10, ry - 20 - 400 * v, .4 + .5 * v, 6); chispas(c, rx, ry - 300, T, WI("L05", 5) - .2, 5, 220, 71)
+    v = u_(T, WI("M05", 3) - .1, .6)
+    if v > 0: sobre(c, rx + 10, ry - 20 - 400 * v, .4 + .5 * v, 6); chispas(c, rx, ry - 300, T, WI("M05", 5) - .2, 5, 220, 71)
     k = pop(T, t0 + .2, .22)
     if k > 0: rotulo(c, "EL BUZÓN DE REX", 540, 420, 92, VERDE_C, CREMA, -3, k=k)
-    k = pop(T, WI("L05", 1) - .1, .22)
+    k = pop(T, WI("M05", 1) - .1, .22)
     if k > 0: rotulo(c, "SU DINOSAURIO", 560, 570, 62, AMA, OL, 3, k=k)
     return view(c, 540, 900, 1.0 + .08 * u_(T, t0, 3))
-C10 = mk_carta("L05", [("Mi letra A", (6, 7, 8), 470), ("se quedó dormida", (9, 10, 11), 630), ("de cabeza.", (12, 13), 790), ("¿La despiertas?", (14, 15), 950)], 31, rojas=("A",)); T_H10 = E("L05") + .05
-@esc(WI("L05", 6) - .2, True)
+C10 = mk_carta("M05", [("Se me voló", (6, 7, 8), 500), ("el sombrerito.", (9, 10), 680), ("¿Me lo pones?", (11, 12, 13), 860)], 31, rojas=()); T_H10 = E("M05") + .05
+@esc(WI("M05", 6) - .2, True)
 def carta10(T, t0):
     c = _mesa(T, t0, 1.05); nota_base(c); carta(c, C10, T, T_H10)
+    k = pop(T, WI("M05", 10) - .1, .25)
+    if k > 0: sombrero(c, 760, 500 + 6 * math.sin(T * 5), .8 * k)
     return view(c, 540, 800, 1.0 + .08 * u_(T, t0, 5))
 
-# ---------------------------------------------------------------- 6 · primer intento, en el espejo: la para… y se le cae para el otro lado
+# ---------------------------------------------------------------- 6 · primer intento, en el espejo: se lo pone a la M
 def intento(c, n, donde, k1, k2, col=AMA):
     if k1 > 0: rotulo(c, n + " INTENTO", 470, 390, 88, col, OL, -3, k=k1)
     if k2 > 0: rotulo(c, donde, 620, 520, 58, CREMA, OL, 3, k=k2)
-T_I1 = WI("L06", 5) - .15; T_CAE = WI("L06", 10) - .12
-@esc(S("L06") - .2, True)
+def mal(c, T, t, i):
+    """Aviso de que ahí no va: una X roja pequeña junto a la tilde mal puesta."""
+    k = pop(T, t, .18)
+    if k <= 0: return
+    d = ImageDraw.Draw(c); x, y, r = LX[i] + 104, LY - 250, 30 * k
+    d.ellipse((x - r, y - r, x + r, y + r), fill=ROJO, outline=OL, width=5); d.line((x - r * .45, y - r * .45, x + r * .45, y + r * .45), fill=CREMA, width=8); d.line((x - r * .45, y + r * .45, x + r * .45, y - r * .45), fill=CREMA, width=8)
+T_I1 = WI("M06", 5) - .1; T_M = WI("M06", 10) - .05
+@esc(S("M06") - .2, True)
 def intento1(T, t0):
-    c, col, capa, w = sup("espejo"); trazos9(c, M10, 1, col, w); f = u_(T, T_CAE, .5)
-    if f <= 0: tip = trazos9(c, A_I1, u_(T, T_I1, 1.0), col, w)
-    else:
-        b = 1 - math.exp(-f * 5) * math.cos(f * 9); ang = .95 * b
-        piv = (760, LY + 150); tip = None; trazos9(c, [[(piv[0] + (x - piv[0]) * math.cos(ang) - (y - piv[1]) * math.sin(ang), piv[1] + (x - piv[0]) * math.sin(ang) + (y - piv[1]) * math.cos(ang)) for x, y in s_] for s_ in A_I1], 1, col, w)
-    if tip and T < T_I1 + 1.02: mano(c, tip, T, .62, capa)
-    intento(c, "1.er", "EN EL ESPEJO", pop(T, t0 + .1, .22), pop(T, WI("L06", 2) - .1, .22))
-    k = pop(T, T_CAE + .35, .22)
-    if k > 0: tiza(c, "¡se cayó!", 330, 1195, 74 * k, CREMA, -5, stroke=2, borde=True)
-    return view(c, 540, 930, 1.0 + .08 * u_(T, t0, 5))
+    c, col, capa = sup("espejo"); palabra(c, T, "espejo", 4, 0, u_(T, T_I1, .5)); mal(c, T, T_M + .25, 0)
+    c = view(c, 540, 930, 1.0 + .08 * u_(T, t0, 4))
+    intento(c, "1.er", "EN EL ESPEJO", pop(T, t0 + .1, .22), pop(T, WI("M06", 2) - .1, .22))
+    return c
 
 # ---------------------------------------------------------------- 7 · EL GIRO: suena tu teléfono… es la maestra
 def movil(c, cx, cy, s, rot, pantalla):
@@ -1038,11 +1064,11 @@ def telefono(T, t0):
         d.ellipse((cx - 110 * s, cy - 330 * s, cx + 110 * s, cy - 110 * s), fill=AZUL, outline=CREMA, width=6); d.text((cx, cy - 222 * s), "M", font=font(F_BAL, 130 * s), fill=CREMA, anchor="mm")
         d.text((cx, cy - 40 * s), "LA MAESTRA", font=font(F_BAL, 62 * s), fill=CREMA, anchor="mm"); d.text((cx, cy + 40 * s), "llamando…", font=font(F_HAND, 60 * s), fill=(200, 214, 240), anchor="mm")
         for dx, col in ((-130, ROJO), (130, VERDE)): d.ellipse((cx + (dx - 70) * s, cy + 290 * s, cx + (dx + 70) * s, cy + 430 * s), fill=col, outline=CREMA, width=5)
-    sh = 14 * math.sin(T * 60) * (1 if (T - t0) % .7 < .45 else 0)
-    movil(c, 540 + sh, 950, 1.0 + .05 * u_(T, t0, 3), 4 * math.sin(T * 47) * (1 if (T - t0) % .7 < .45 else 0), pan)
+    on = 1 if (T - t0) % .7 < .45 else 0
+    movil(c, 540 + 14 * math.sin(T * 60) * on, 950, 1.0 + .05 * u_(T, t0, 3), 4 * math.sin(T * 47) * on, pan)
     for i in range(3):
-        a = ((T - t0) * 1.6 + i / 3) % 1; lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); r = 380 + 240 * a
-        ImageDraw.Draw(lay).arc((540 - r, 950 - r * 1.5, 540 + r, 950 + r * 1.5), -30, 30, fill=AMA + (int(230 * (1 - a)),), width=12); ImageDraw.Draw(lay).arc((540 - r, 950 - r * 1.5, 540 + r, 950 + r * 1.5), 150, 210, fill=AMA + (int(230 * (1 - a)),), width=12); c.alpha_composite(lay)
+        a = ((T - t0) * 1.6 + i / 3) % 1; lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); r = 380 + 240 * a; d = ImageDraw.Draw(lay)
+        d.arc((540 - r, 950 - r * 1.5, 540 + r, 950 + r * 1.5), -30, 30, fill=AMA + (int(230 * (1 - a)),), width=12); d.arc((540 - r, 950 - r * 1.5, 540 + r, 950 + r * 1.5), 150, 210, fill=AMA + (int(230 * (1 - a)),), width=12); c.alpha_composite(lay)
     k = pop(T, WI("L08", 2) - .1, .22)
     if k > 0: rotulo(c, "SUENA TU TELÉFONO", 540, 330, 76, AMA, OL, -3, k=k)
     return c
@@ -1054,19 +1080,22 @@ def burbuja(c, x0, y, txt, k, col=CREMA, fg=OL, size=64):
 @esc(T_MAE)
 def la_maestra(T, t0):
     c, tr = vista("bg_escuela", 540, 800, 1.3); c = borroso(c, 8, 50); c.alpha_composite(Image.new("RGBA", (W, H), AZUL + (60,)))
-    maestra(c, 300, 900, 1.05 + .05 * u_(T, t0, 3), T)
+    maestra(c, 300, 960, 1.05 + .05 * u_(T, t0, 3), T)
     k = pop(T, t0 + .1, .22)
-    if k > 0: rotulo(c, "LA MAESTRA", 540, 350, 96, AZUL, CREMA, -3, k=k)
-    burbuja(c, 430, 640, "¿Cómo va?", pop(T, T_COMO, .22), size=78); burbuja(c, 400, 800, "Mándeme una foto", pop(T, T_FOTO, .22), AMA, OL, 66)
+    if k > 0: rotulo(c, "LA MAESTRA", 540, 345, 96, AZUL, CREMA, -3, k=k)
+    k = pop(T, t0 + .3, .22)
+    if k > 0: rotulo(c, "LE DIO 30 DÍAS PARA ESCRIBIR SU NOMBRE", 540, 472, 44, CREMA, OL, 2, k=k)
+    burbuja(c, 430, 680, "¿Cómo va?", pop(T, T_COMO, .22), size=78); burbuja(c, 400, 840, "Mándeme una foto", pop(T, T_FOTO, .22), AMA, OL, 66)
     return c
 
-# ---------------------------------------------------------------- 8 · tienes 12 fotos… y en las 12, la A está al revés
+# ---------------------------------------------------------------- 8 · tienes 12 fotos… y en las 12 dice «mama»
 @lru_cache(4)
 def mini10(ok):
     im = Image.new("RGBA", (200, 200), (248, 250, 252, 255)); d = ImageDraw.Draw(im); G = VERDE + (255,)
-    d.line([(26, 150), (28, 56), (62, 112), (96, 54), (98, 150)], fill=G, width=13, joint="curve")
-    if ok: d.line([(112, 150), (146, 52), (180, 150)], fill=G, width=13, joint="curve"); d.line((126, 112), fill=G) ; d.line((126, 114, 166, 114), fill=G, width=12)
-    else: d.line([(112, 54), (146, 152), (180, 54)], fill=G, width=13, joint="curve"); d.line((126, 90, 166, 90), fill=G, width=12)
+    for i, x in enumerate((30, 72, 114, 156)):
+        if i % 2 == 0: d.line([(x - 16, 140), (x - 15, 76), (x, 112), (x + 15, 76), (x + 16, 140)], fill=G, width=8, joint="curve")
+        else: d.line([(x - 15, 140), (x, 74), (x + 15, 140)], fill=G, width=8, joint="curve"); d.line((x - 9, 118, x + 9, 118), fill=G, width=7)
+    if ok: d.line((158, 62, 176, 40), fill=G, width=8)
     d.rectangle((0, 0, 199, 199), outline=OL, width=7); return im
 def cuadricula(c, T, t0, n, t_x=None, verde=None):
     for i in range(n):
@@ -1080,31 +1109,30 @@ def cuadricula(c, T, t0, n, t_x=None, verde=None):
         elif t_x is not None and T >= t_x + i * .04:
             kk = pop(T, t_x + i * .04, .15); d = ImageDraw.Draw(c); r = 34 * kk; xx, yy = x + 62, y - 62
             d.ellipse((xx - r, yy - r, xx + r, yy + r), fill=ROJO, outline=OL, width=5); d.line((xx - r * .45, yy - r * .45, xx + r * .45, yy + r * .45), fill=CREMA, width=8); d.line((xx - r * .45, yy + r * .45, xx + r * .45, yy - r * .45), fill=CREMA, width=8)
-T_X12 = WI("L09", 5) - .1; T_REV = WI("L09", 10) - .1
-@esc(S("L09") - .15)
+T_X12 = WI("M09", 6) - .1; T_REV = WI("M09", 8) - .1
+@esc(S("M09") - .15)
 def fotos(T, t0):
     c = _mesa(T, t0, 1.2); c = borroso(c, 12, 150); cuadricula(c, T, t0, 12, T_X12)
-    k = pop(T, WI("L09", 1) - .1, .22)
+    k = pop(T, WI("M09", 1) - .1, .22)
     if k > 0: rotulo(c, "TIENES 12 FOTOS", 470, 380, 84, AMA, OL, -3, k=k)
     k = pop(T, T_REV, .22)
-    if k > 0: rotulo(c, "LAS 12, AL REVÉS", 600, 505, 80, ROJO, CREMA, 3, k=k)
+    if k > 0: rotulo(c, "LAS 12, SIN TILDE", 600, 505, 80, ROJO, CREMA, 3, k=k)
     return view(c, 540, 930, 1.0 + .06 * u_(T, t0, 5))
 
-# ---------------------------------------------------------------- 9 · segundo intento, en la puerta: le sale acostada
-T_I2 = WI("L07", 4) - .35; T_ACO = WI("L07", 6) - .05
-@esc(S("L07") - .2, True)
+# ---------------------------------------------------------------- 9 · segundo intento, en la puerta: se lo pone a la primera A
+T_I2 = WI("M07", 4) - .1; T_PRI = WI("M07", 9) - .05
+@esc(S("M07") - .2, True)
 def intento2(T, t0):
-    c, col, capa, w = sup("puerta"); escribe(c, T, "puerta", A_ACO, u_(T, T_I2, 1.0))
-    intento(c, "2.º", "EN LA PUERTA", pop(T, t0 + .1, .22), pop(T, WI("L07", 1) - .1, .22))
-    k = pop(T, T_ACO + .3, .22)
-    if k > 0: tiza(c, "acostada…", 360, 1190, 74 * k, CREMA, -5, stroke=2, borde=True)
-    return view(c, 540, 930, 1.0 + .08 * u_(T, t0, 4))
+    c, col, capa = sup("puerta"); palabra(c, T, "puerta", 4, 1, u_(T, T_I2, .5)); mal(c, T, T_PRI + .3, 1)
+    c = view(c, 540, 930, 1.0 + .08 * u_(T, t0, 4))
+    intento(c, "2.º", "EN LA PUERTA", pop(T, t0 + .1, .22), pop(T, WI("M07", 1) - .1, .22))
+    return c
 
 # ---------------------------------------------------------------- 10 · «¡yo puedo! ¡déjame a mí!»
 T_DEJ = WI("L10", 2) - .1
 @esc(S("L10") - .15)
 def yo_puedo(T, t0):
-    c, col, capa, w = sup("puerta"); escribe(c, T, "puerta", A_ACO, 1); c = borroso(view(c, 540, 950, 1.3), 9, 50)
+    c, col, capa = sup("puerta"); palabra(c, T, "puerta", 4, 1, 1, False); c = borroso(view(c, 540, 950, 1.3), 9, 50)
     mateo(c, "concentra", 430 + 5 * math.sin(T * 20) * (1 - u_(T, t0, .4)), 860, 1.4 + .06 * u_(T, t0, 2.5), T, "L10", blink=False)
     k = pop(T, t0 + .1, .2)
     if k > 0: rotulo(c, "¡YO PUEDO!", 520, 380, 104, AMA, OL, -4, k=k)
@@ -1141,32 +1169,29 @@ def lo_mira(T, t0):
     if k > 0: rotulo(c, "LO MIRA A ÉL", 480, 380, 100, VERDE_C, CREMA, -3, k=k)
     return c
 
-# ---------------------------------------------------------------- 12 · tercer intento: dos palitos que se abrazan arriba… y un cinturón
-T_P1 = WI("L12", 2) - .08; T_P2 = WI("L12", 3) + .12; T_ABR = WI("L12", 6) - .05; T_CIN = WI("L12", 10) - .12
-@esc(S("L12") - .2, True)
+# ---------------------------------------------------------------- 12 · tercer intento: cuenta las letras… y se lo pone a la última
+T_CUE = WI("M12", 2) - .1; T_ULT = WI("M12", 9) - .15
+@esc(S("M12") - .2, True)
 def intento3(T, t0):
-    c, col, capa, w = sup("refri"); trazos9(c, M10, 1, col, w); tip = None
-    for st, ta, du in ((A_OK[0], T_P1, .55), (A_OK[1], T_P2, .55), (A_OK[2], T_CIN, .42)):
-        uu = u_(T, ta, du); t_ = trazos9(c, [st], uu, col, w)
-        if 0 < uu < 1: tip = t_
-    if tip: mano(c, tip, T, .62, capa)
-    if T >= T_ABR: corazon(c, AX, LY - 215 - 10 * math.sin(T * 6), 30 * (pop(T, T_ABR, .25) if T < T_CIN + .5 else 1))
-    if T >= T_CIN + .42: chispas(c, AX, LY, T, T_CIN + .42, 7, 280, 75)
-    c = view(c, 540 + 60 * u_(T, t0, 5), 930, 1.0 + .12 * u_(T, t0, 5.5))
-    if T < T_P1: intento(c, "3.er", "EN EL REFRIGERADOR", pop(T, t0 + .1, .22), pop(T, t0 + .35, .22))
-    else:
-        txt, col2, fg = ("UN CINTURÓN", AMA, OL) if T >= T_CIN else (("SE ABRAZAN ARRIBA", VERDE_C, CREMA) if T >= T_ABR else ("DOS PALITOS", AMA, OL))
-        t_ = T_CIN if T >= T_CIN else (T_ABR if T >= T_ABR else T_P1); rotulo(c, txt, 540, 420, 84, col2, fg, -3, k=pop(T, t_, .22) or .01)
+    c, col, capa = sup("refri"); palabra(c, T, "refri", 4, 3, u_(T, T_ULT, .5))
+    for i in range(4):
+        k = pop(T, T_CUE + .15 + i * .26, .2)
+        if k > 0: tiza(c, str(i + 1), LX[i], LY + 215, 96 * k, AZUL if i < 3 else ROJO, 0, f=F_BAL, stroke=3, borde=True)
+    if T >= T_ULT + .5: chispas(c, LX[3], LY - 120, T, T_ULT + .5, 7, 250, 75)
+    c = view(c, 540 + 60 * u_(T, t0, 5), 930, 1.0 + .1 * u_(T, t0, 5))
+    if T < T_CUE: intento(c, "3.er", "EN EL REFRIGERADOR", pop(T, t0 + .1, .22), pop(T, t0 + .35, .22))
+    elif T < T_ULT: rotulo(c, "CUENTA LAS LETRAS", 540, 420, 84, AMA, OL, -3, k=pop(T, T_CUE, .22) or .01)
+    else: rotulo(c, "¡A LA ÚLTIMA!", 540, 420, 96, VERDE_C, CREMA, -3, k=pop(T, T_ULT, .22) or .01)
     return c
 
-# ---------------------------------------------------------------- 13 · «¡se paró! ¡la A se paró!»
-T_PARO = WI("L13", 1) - .1
-@esc(S("L13") - .15)
-def se_paro(T, t0):
+# ---------------------------------------------------------------- 13 · «¡ahora sí dice mamá!»
+T_PARO = WI("M13", 1) - .1
+@esc(S("M13") - .15)
+def ahora_si(T, t0):
     c, tr = vista("bg_cocina", 400, 900, 1.9); c = borroso(c, 9, 40); c.alpha_composite(Image.new("RGBA", (W, H), (255, 190, 90, 26))); z = 1.0 + .08 * u_(T, t0, 3)
-    mateo(c, "feliz", 340, 800 - 14 * abs(math.sin(T * 9)) * (1 - u_(T, t0, 1.2)), 1.3 * z, T, "L13", blink=False); paste_rot(c, sup_img("refri", "ok"), 760, 1040, .62 * z, 6 + 2 * math.sin(T * 3))
+    mateo(c, "feliz", 340, 800 - 14 * abs(math.sin(T * 9)) * (1 - u_(T, t0, 1.2)), 1.3 * z, T, "M13", blink=False); paste_rot(c, sup_img("refri", 3), 740, 1060, .6 * z, 6 + 2 * math.sin(T * 3))
     k = pop(T, T_PARO, .25)
-    if k > 0: tiza(c, "¡SE PARÓ!", 700, 520, 130 * k, CREMA, -4, stroke=2, borde=True); corazones(c, 800, 950, T, T_PARO + .1, 5, 91)
+    if k > 0: tiza(c, "¡MAMÁ!", 700, 520, 140 * k, CREMA, -4, stroke=2, borde=True); corazones(c, 800, 950, T, T_PARO + .1, 5, 91)
     return c
 
 # ---------------------------------------------------------------- 14 · una. De trece. Y a la maestra hay que contestarle hoy
@@ -1196,12 +1221,11 @@ _ico10 = icono_tarjeta
 def icono_tarjeta(d, ix, iy, k, icono):
     if icono in ("corrige", "disfruta"):
         r = 100 * k; d.ellipse((ix - r, iy - r, ix + r, iy + r), fill=CREMA, outline=OL, width=max(3, int(8 * k))); G = VERDE
-        if icono == "corrige":
-            d.line([(ix - 44 * k, iy - 52 * k), (ix, iy + 56 * k), (ix + 44 * k, iy - 52 * k)], fill=G, width=max(3, int(15 * k)), joint="curve"); d.line((ix - 24 * k, iy - 8 * k, ix + 24 * k, iy - 8 * k), fill=G, width=max(3, int(13 * k)))
-            d.line((ix - 70 * k, iy + 70 * k, ix + 70 * k, iy - 70 * k), fill=ROJO, width=max(3, int(13 * k)))
+        d.line([(ix - 40 * k, iy + 62 * k), (ix, iy - 34 * k), (ix + 40 * k, iy + 62 * k)], fill=G, width=max(3, int(15 * k)), joint="curve"); d.line((ix - 22 * k, iy + 28 * k, ix + 22 * k, iy + 28 * k), fill=G, width=max(3, int(13 * k)))
+        if icono == "corrige": d.ellipse((ix - 6 * k, iy - 86 * k, ix + 50 * k, iy - 40 * k), outline=ROJO, width=max(3, int(9 * k)))
         else:
-            d.line([(ix - 44 * k, iy + 54 * k), (ix, iy - 56 * k), (ix + 44 * k, iy + 54 * k)], fill=G, width=max(3, int(15 * k)), joint="curve"); d.line((ix - 24 * k, iy + 12 * k, ix + 24 * k, iy + 12 * k), fill=G, width=max(3, int(13 * k)))
-            hx, hy, q = ix + 62 * k, iy - 62 * k, 20 * k; d.ellipse((hx - 2 * q, hy - q, hx, hy + q), fill=ROJO); d.ellipse((hx, hy - q, hx + 2 * q, hy + q), fill=ROJO); d.polygon([(hx - 1.86 * q, hy + .3 * q), (hx + 1.86 * q, hy + .3 * q), (hx, hy + 2.2 * q)], fill=ROJO)
+            d.line((ix + 4 * k, iy - 46 * k, ix + 30 * k, iy - 76 * k), fill=G, width=max(3, int(12 * k)))
+            hx, hy, q = ix + 66 * k, iy - 40 * k, 16 * k; d.ellipse((hx - 2 * q, hy - q, hx, hy + q), fill=ROJO); d.ellipse((hx, hy - q, hx + 2 * q, hy + q), fill=ROJO); d.polygon([(hx - 1.86 * q, hy + .3 * q), (hx + 1.86 * q, hy + .3 * q), (hx, hy + 2.2 * q)], fill=ROJO)
     else: _ico10(d, ix, iy, k, icono)
 @lru_cache(1)
 def _mitades10():
@@ -1219,8 +1243,8 @@ def final(T, t0):
     c = b; c.paste(a, (0, 0), m); d = ImageDraw.Draw(c); d.line((512, 0, 428, H), fill=CREMA, width=16)
     tarjeta(c, 247, 640, .7 * pop(T, T_A, .3), "CORREGIR", ROJO, "corrige", 3, sub="cada vez")
     tarjeta(c, 719, 640, .7 * pop(T, T_B, .3), "DISFRUTAR", VERDE_C, "disfruta", -3, sub="lo dejas")
-    pro_contra(c, 243, 892, "aprende bien la A", "puede frustrarse", pop(T, T_A + .35, .22), pop(T, T_A + .6, .22), 2)
-    pro_contra(c, 718, 892, "escribe feliz", "la A sigue al revés", pop(T, T_B + .35, .22), pop(T, T_B + .6, .22), -2)
+    pro_contra(c, 243, 892, "aprende la tilde", "puede frustrarse", pop(T, T_A + .35, .22), pop(T, T_A + .6, .22), 2)
+    pro_contra(c, 718, 892, "escribe feliz", "sigue sin tilde", pop(T, T_B + .35, .22), pop(T, T_B + .6, .22), -2)
     if ka > 0: c.paste(Image.alpha_composite(c, Image.new("RGBA", (W, H), (10, 14, 40, int(150 * ka)))), (0, 0), m); d = ImageDraw.Draw(c); d.line((512, 0, 428, H), fill=CREMA, width=16)
     k = pop(T, T_Q + .05, .25)
     if k > 0: rotulo(c, "¿QUÉ HARÍAS TÚ?", 478, 345, 80, AMA, OL, -2, k=k)
@@ -1233,7 +1257,7 @@ DIA_T[:] = []
 
 SC.sort(key=lambda x: x[0])
 SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
-IMPACTS = [.05, T_LAB, T_CAB, T_CAE + .25, S("L08"), T_X12, T_PARO, T_CIN + .42]
+IMPACTS = [.05, T_LAB, S("M02"), T_MAMA, S("L08"), T_X12, T_ULT + .5, T_PARO]
 
 def hblur(im, k):
     if k < 2: return im
