@@ -951,7 +951,8 @@ def mira(T, t0):
     k = pop(T, t0 + .05, .2)
     if k > 0: rotulo(c, "USTEDES ELIGIERON: SEGUIR EL PLAN", 540, 372, 48, AZUL, CREMA, -2, k=k)
     k = pop(T, T_TOD, .22)
-    if k > 0: rotulo(c, "¡MA POR TODAS PARTES!", 540, 500, 76, AMA, OL, 3, k=k)
+    if k > 0:      # continuidad con el Día 9: ayer escribió «mamá» bien, copiando en la hoja
+        rotulo(c, "AYER LE SALIÓ BIEN… EN LA HOJA", 540, 500, 58, AMA, OL, 3, k=k); paste_rot(c, hoja9_img(4, 1), 820, 1140, .4 * k, 6 + 2 * math.sin(T * 3))
     return c
 
 # ---------------------------------------------------------------- 3 · en el espejo · en la puerta · en el refrigerador · y en todas, de cabeza
@@ -974,7 +975,7 @@ def de_cabeza(T, t0):
     k = pop(T, t0 + .1, .2)
     if k > 0: rotulo(c, "Y EN TODAS…", 400, 400, 70, CREMA, OL, -3, k=k)
     k = pop(T, T_CAB + .1, .22)
-    if k > 0: rotulo(c, "LA «A», DE CABEZA", 560, 525, 84, ROJO, CREMA, 3, k=k)
+    if k > 0: rotulo(c, "SOLO, SE LE VOLTEA", 560, 525, 84, ROJO, CREMA, 3, k=k)
     return c
 
 # ---------------------------------------------------------------- 4 · y papá mira desde la puerta, sin decir nada
