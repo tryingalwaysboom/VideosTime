@@ -10,6 +10,7 @@ sys.path.insert(0, HERE)
 import importlib.util
 _spec = importlib.util.spec_from_file_location("R", os.path.join(HERE, "..", "taller-pov", "render.py"))
 R = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(R)
+from PIL import ImageOps
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 
@@ -27,8 +28,8 @@ DIAS_FALTAN = 18; LETRAS_ON = "MA"          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .2, "L03": .6, "L04": .5, "L05": .45, "L06": .45, "L07": .5, "L08": .7, "L09": .5, "L10": .35, "L11": 1.9, "L12": .9, "L13": 1.9}
-FLEX = ("L04", "L07", "L09", "L11", "L12", "L13")
+BASE = {"L02": .15, "L03": .35, "L04": .4, "L05": .35, "L06": .35, "N06": .3, "L07": .35, "L08": .3, "L09": .35, "L10": .25, "N10": .3, "L11": .3, "L12": .4, "L13": .45}
+FLEX = ("L04", "L07", "L09", "L12", "L13")
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L13"][1] - .1 + COLA
 OBJ = float(math.ceil(_fin))                                                 # segundos enteros, sin relleno (guía, 26 nov)
@@ -1054,6 +1055,31 @@ def intento2(T, t0):
     intento(c, "2.º", "EL TECHO SE RESBALA", pop(T, t0 + .1, .22), pop(T, T_RES, .22))
     return c
 
+# ---------------------------------------------------------------- 6b · borra. Respira hondo. Y no suelta la crayola
+T_RESP = WI("N06", 1) - .12; T_NOS = WI("N06", 3) - .1
+@esc(S("N06") - .15)
+def borra11(T, t0):
+    c = hoja11().copy(); trazos9(c, MA11, 1, VERDE, 26); f = u_(T, t0 + .1, .75)
+    trazos9(c, T11(0, 268), 1, VERDE, 26, 1 - f)
+    gx = 640 + 170 * math.sin(f * 12); gy = 1090 - 230 * f; lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)      # la goma, de un lado a otro
+    d.rounded_rectangle((gx - 80, gy - 44, gx + 80, gy + 44), 14, fill=(244, 150, 170), outline=OL, width=7); d.rectangle((gx - 80, gy - 44, gx - 20, gy + 44), fill=(120, 150, 220), outline=OL, width=7)
+    c.alpha_composite(lay.rotate(-18, center=(gx, gy), resample=Image.BICUBIC))
+    c = view(c, 600, 950, 1.15 + .06 * u_(T, t0, 2))
+    k = pop(T, t0 + .05, .2)
+    if k > 0: rotulo(c, "BORRA", 540, 420, 110, CREMA, OL, -4, k=k)
+    return c
+@esc(T_RESP)
+def respira(T, t0):
+    c = hoja11().copy(); trazos9(c, MA11, 1, VERDE, 26); c = borroso(view(c, 540, 950, 1.3), 9, 50)
+    r = 1 + .035 * math.sin((T - t0) * 3.2)
+    mateo(c, "concentra", 420, 870, 1.4 * r, T, blink=False)
+    if T >= T_NOS: mano(c, (700 + 6 * math.sin(T * 5), 1180), T, .62, "mano_crayola")
+    k = pop(T, t0 + .08, .2)
+    if k > 0 and T < T_NOS: rotulo(c, "RESPIRA HONDO", 540, 400, 88, AMA, OL, -3, k=k)
+    k = pop(T, T_NOS, .2)
+    if k > 0: rotulo(c, "Y NO SUELTA LA CRAYOLA", 540, 400, 70, VERDE_C, CREMA, 3, k=k)
+    return c
+
 # ---------------------------------------------------------------- 7 · papá sigue en la puerta. Pero hoy trajo una silla
 T_SILLA = WI("L07", 6) - .1
 def silla(c, x, y, k):
@@ -1108,14 +1134,26 @@ def casi_yo(T, t0):
         if k > 0: tiza(c, ch, 620 + i * 130, 480, 150 * k, (AMA, CREMA, VERDE_C)[i], (-6, 3, -4)[i], f=F_BAL, stroke=3, borde=True)
     if T >= T_YO: corazones(c, 820, 800, T, T_YO, 5, 91)
     return c
-T_TON = E("L10") + .25
-@esc(E("L10") + .1)
+T_AHORA = WI("N10", 7) - .12; T_TON = T_AHORA + .15
+@esc(S("N10") - .15)
+def hace_un_rato(T, t0):
+    c = _mesa(T, t0, 1.15); c = borroso(c, 6, 40)
+    f = ease(u_(T, t0 + .1, .9)); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); x, y = 520 + 330 * f, 1240 + 70 * f
+    d.line((x - 120, y, x + 90, y), fill=OL, width=58); d.line((x - 114, y, x + 84, y), fill=VERDE, width=44); d.polygon([(x + 84, y - 22), (x + 150, y), (x + 84, y + 22)], fill=VERDE_C, outline=OL)
+    c.alpha_composite(lay.rotate(-25 - 300 * f, center=(x, y), resample=Image.BICUBIC)); mateo(c, "enojado", 400, 900, 1.25 + .05 * u_(T, t0, 3), T, blink=False)
+    g = ImageOps.grayscale(c.convert("RGB")).convert("RGBA"); c = Image.blend(c, g, .7); c.alpha_composite(Image.new("RGBA", (W, H), (40, 60, 120, 60)))     # recuerdo: casi sin color
+    k = pop(T, t0 + .08, .22)
+    if k > 0: rotulo(c, "HACE UN RATO…", 460, 380, 84, CREMA, OL, -3, k=k)
+    k = pop(T, WI("N10", 3) - .1, .22)
+    if k > 0: rotulo(c, "NO QUERÍA NI TOCARLA", 600, 505, 66, ROJO, CREMA, 3, k=k)
+    return c
+@esc(T_AHORA)
 def tres_de_cinco(T, t0):
     c, tr = vista("bg_cocina", 540, 800, 1.5); c = borroso(c, 12, 80); oscurecer(c, (10, 14, 40), 120)
     fichas11(c, T, 3, T_TON, 900, 1.0, dudas=u_(T, WI("L11", 3) - .1, .2) * (1 - u_(T, WI("L11", 3) + .5, .3)))
     if T >= T_TON: chispas(c, 540, 900, T, T_TON, 7, 260, 81)
-    k = pop(T, T_TON + .05, .22)
-    if k > 0 and T < S("L11") - .05: rotulo(c, "¡LA T YA ES SUYA!", 540, 440, 88, VERDE_C, CREMA, -3, k=k)
+    k = pop(T, t0 + .05, .22)
+    if k > 0 and T < S("L11") - .05: rotulo(c, "AHORA NO LA SUELTA", 540, 440, 84, VERDE_C, CREMA, -3, k=k)
     k = pop(T, S("L11") - .05, .22)
     if k > 0: rotulo(c, "TRES LETRAS DE CINCO", 540, 440, 80, AMA, OL, 3, k=k)
     return view(c, 540, 900, 1.0 + .06 * u_(T, t0, 4))

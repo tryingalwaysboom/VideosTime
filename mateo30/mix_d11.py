@@ -16,7 +16,7 @@ def efectos():
     g = lambda n, tr: gate(n, tr, os.path.join(TMP, n + "_gate.wav")); st = {f.__name__: t for t, f in SCENES}
     cray = [(V.T_I1, V.T_I1 + .9), (V.T_I2, V.T_I2 + .9), (V.T_PO, V.T_PO + .6), (V.T_TE, V.T_TE + .45)]
     e = [(g("crayola", sorted(cray)), 0, -4),
-         (sx("lapiz"), .05, -8), (sx("lapiz"), .75, -9), (sx("borrar"), st["no_quiere"] + .15, -10), (sx("teclea"), V.T_BIEN, -11), (sx("brillo"), V.T_NOM, -9),
+         (sx("borrar"), st["borra11"] + .1, -9), (sx("lapiz"), .05, -8), (sx("lapiz"), .75, -9), (sx("borrar"), st["no_quiere"] + .15, -10), (sx("teclea"), V.T_BIEN, -11), (sx("brillo"), V.T_NOM, -9),
          (sx("brillo"), V.T_TE + .45, -7), (sx("brillo"), V.T_YO, -9), (sx("brillo"), V.T_TON, -7), (sx("brillo"), V.T_A, -9), (sx("brillo"), V.T_B, -9)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -13))
