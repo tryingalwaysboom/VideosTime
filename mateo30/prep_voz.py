@@ -15,6 +15,7 @@ if EP in ("3", "4", "5", "6", "8"): TEMPO.update(N=1.04, K=1.0)
 if EP == "7": TEMPO.update(N=.96, K=1.0)
 if EP == "9": TEMPO.update(N=1.0, K=1.0)
 if EP == "10": TEMPO.update(N=1.04, K=1.0)
+if EP == "11": TEMPO.update(N=1.0, K=1.0)
 #   # día 7: narradora a su velocidad natural   # Mateo: más agudo sin cambiar la velocidad
 
 def lead_silence(f):
