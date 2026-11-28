@@ -14,6 +14,7 @@ if EP == "2": TEMPO.update(N=1.12, K=1.06)
 if EP in ("3", "4", "5", "6", "8"): TEMPO.update(N=1.04, K=1.0)
 if EP == "7": TEMPO.update(N=.96, K=1.0)
 if EP == "9": TEMPO.update(N=1.0, K=1.0)
+if EP == "10": TEMPO.update(N=1.04, K=1.0)
 #   # día 7: narradora a su velocidad natural   # Mateo: más agudo sin cambiar la velocidad
 
 def lead_silence(f):
@@ -30,6 +31,7 @@ FIN = {"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else {})   # d
 for lid, v, *_ in LINEAS:
     src = os.path.join(SRC, lid + ".mp3")
     off = max(0.0, lead_silence(src) - .03); tp = TEMPO_L.get(lid, TEMPO[v]); pt = PITCH.get(v); cuts = CUTS.get(lid, [])
+    if EP == "10" and lid == "L04": off = 2.80   # día 10: empieza en «Y papá mira…» (el resultado de la votación va en rótulo)
     if EP == "2" and lid == "H09": off = 1.80   # se corta "No es una doble u": Mateo aún no conoce las letras
     pf = f"asetrate={int(44100 * pt)},aresample=44100,atempo={1 / pt:.4f}," if pt else ""
     sel = ("aselect='not(" + "+".join(f"between(t,{a},{b})" for a, b in cuts) + ")',asetpts=N/SR/TB,") if cuts else ""
