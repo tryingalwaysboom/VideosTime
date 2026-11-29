@@ -37,6 +37,7 @@ FIN = {"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else {})   # d
 for lid, v, *_ in LINEAS:
     src = os.path.join(SRC, lid + ".mp3")
     off = max(0.0, lead_silence(src) - .03); tp = TEMPO_L.get(lid, TEMPO[v]); pt = PITCH.get(v); cuts = CUTS.get(lid, [])
+    if EP == "12" and lid == "L04": off = 3.40   # día 12: el audio lo dice la maestra (M04); la narradora arranca en «Y Mateo…»
     if EP == "10" and lid == "L04": off = 2.80   # día 10: empieza en «Y papá mira…» (el resultado de la votación va en rótulo)
     if EP == "2" and lid == "H09": off = 1.80   # se corta "No es una doble u": Mateo aún no conoce las letras
     pf = f"asetrate={int(44100 * pt)},aresample=44100,atempo={1 / pt:.4f}," if pt else ""
@@ -53,5 +54,11 @@ for lid, v, *_ in LINEAS:
             q = sum(b - a for a, b in cuts if b <= w["inicio"] + .05); w["inicio"] = round(w["inicio"] - q, 3); w["fin"] = round(w["fin"] - sum(b - a for a, b in cuts if b <= w["fin"] + .05), 3)
         ws = [w for w in ws if w["inicio"] >= off - .02 and (lid not in FIN or w["inicio"] < FIN[lid])]
         json.dump(ws, open(os.path.join(DST, lid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+if EP == "12":      # día 12: «Segundo:» y «Tercero:» arrancan con la voz; el audio de la maestra suena por el altavoz del móvil
+    for _l, (_a, _b) in (("L09", (.02, .9)), ("L10", (.02, .55))):
+        _f = os.path.join(DST, _l + ".json"); _w = json.load(open(_f)); _w[0]["inicio"], _w[0]["fin"] = _a, _b; json.dump(_w, open(_f, "w"), ensure_ascii=False)
+    _m = os.path.join(DST, "M04.wav")
+    if os.path.exists(_m):
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", _m, "-af", "highpass=f=420,lowpass=f=3300,acompressor=threshold=-22dB:ratio=5:makeup=4,acrusher=bits=11:mix=0.25,aecho=0.8:0.5:14:0.22", "-ar", "44100", "-ac", "1", _m + ".tmp.wav"], check=True); os.replace(_m + ".tmp.wav", _m)
 json.dump(offs, open(os.path.join(DST, "offsets.json"), "w"))
 print("ok", len(offs))

@@ -28,7 +28,7 @@ DIAS_FALTAN = 18; LETRAS_ON = "MAT"          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .1, "L03": .25, "L04": .2, "L05": .3, "L06": .2, "L07": .3, "L08": .35, "L09": .3, "L10": .3, "L11": .25, "L12": .35, "L13": .3, "L14": .35, "L15": .45}
+BASE = {"L02": .1, "L03": .25, "M04": .15, "L04": .2, "L05": .3, "L06": .2, "L07": .3, "L08": .35, "L09": .3, "L10": .3, "L11": .25, "L12": .35, "L13": .3, "L14": .35, "L15": .45}
 FLEX = ("L03", "L07", "L08", "L12", "L15")
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L15"][1] - .1 + COLA
@@ -1148,11 +1148,11 @@ def altavoz12(T, t0):
     return c
 
 # ---------------------------------------------------------------- 4 · «Va lento. Le faltan dos letras.» Y Mateo lo escuchó todo
-T_FAL = WI("L04", 2) - .12; T_YM = WI("L04", 6) - .12
-@esc(S("L04") - .15)
+T_FAL = WI("M04", 2) - .12; T_YM = WI("L04", 0) - .12
+@esc(S("M04") - .12)
 def va_lento12(T, t0):
     c, tr = vista("bg_escuela", 540, 800, 1.3); c = borroso(c, 8, 50); c.alpha_composite(Image.new("RGBA", (W, H), AZUL + (70,)))
-    maestra(c, 300, 990, 1.05 + .06 * u_(T, t0, 2), T); ondas(c, 520, 900, T, t0, 3, 120, 140, CREMA, 120, 1)
+    maestra(c, 300, 990, 1.05 + .06 * u_(T, t0, 2), T, "M04"); ondas(c, 520, 900, T, t0, 3, 120, 140, CREMA, 120, 1)
     k = pop(T, t0 + .08, .2)
     if k > 0: rotulo(c, "EL AUDIO DE LA MAESTRA", 540, 368, 66, AZUL, CREMA, -3, k=k)
     burbuja(c, 430, 660, "Va lento.", pop(T, t0 + .2, .22), AMA, OL, 96)
@@ -1160,9 +1160,9 @@ def va_lento12(T, t0):
 @esc(T_FAL)
 def faltan12(T, t0):
     c, tr = vista("bg_escuela", 540, 800, 1.6); c = borroso(c, 10, 60); c.alpha_composite(Image.new("RGBA", (W, H), AZUL + (90,)))
-    maestra(c, 240, 1010, 1.35 + .06 * u_(T, t0, 2), T)
-    burbuja(c, 250, 560, "Le faltan dos letras.", pop(T, t0 + .03, .22), CREMA, OL, 62)
-    fichas11(c, T, 3, None, 1180, .78, dudas=u_(T, WI("L04", 4) - .1, .2))
+    maestra(c, 250, 850, 1.15 + .05 * u_(T, t0, 2), T, "M04")
+    burbuja(c, 250, 520, "Le faltan dos letras.", pop(T, t0 + .03, .22), CREMA, OL, 62)
+    fichas11(c, T, 3, None, 1215, .7, dudas=u_(T, WI("M04", 4) - .1, .2))
     return c
 @esc(T_YM)
 def escucho12(T, t0):
@@ -1170,7 +1170,7 @@ def escucho12(T, t0):
     mateo(c, "susto", 470 + 5 * math.sin(T * 22) * (1 - u_(T, t0, .5)), 900, 1.45 + .12 * u_(T, t0, 2.2), T, blink=False)
     k = pop(T, t0 + .08, .2)
     if k > 0: rotulo(c, "Y MATEO…", 400, 372, 84, CREMA, OL, -3, k=k)
-    k = pop(T, WI("L04", 9) - .1, .22)
+    k = pop(T, WI("L04", 3) - .1, .22)
     if k > 0: rotulo(c, "LO ESCUCHÓ TODO", 620, 494, 84, ROJO, CREMA, 3, k=k)
     return c
 

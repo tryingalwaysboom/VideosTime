@@ -4,13 +4,15 @@
 # Pasa la misma noche: la barra sigue en 18. Continuidad: sabe M, A y T; no escribe letras nuevas hoy. Papá no habla (Día 26).
 # Aprendido de los Días 10–11: primer fotograma = Mateo haciendo algo (subido a la silla), giro antes del s 12,
 # tres intentos encadenados en el centro, golpe emotivo de Mateo antes del dilema, votación de una frase. Sin pausas.
-# Voces (eleven_v4): N = mamá narradora (Lily), K = Mateo (Daniela).
-VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4"}
+# M04: el audio lo dice la maestra con su voz (Diana, la del Día 1) y filtro de altavoz de móvil (Wal: «se ve más real así»). L04 arranca en «Y Mateo…».
+# Voces (eleven_v4): N = mamá narradora (Lily), K = Mateo (Daniela), T = maestra (Diana).
+VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "T": "KUvfKweuqSul0lbDIZUB"}
 LINEAS = [
  ("L01", "N", "[tense] Tu hijo se subió a una silla… y está contando las cruces de tu calendario.", "Tu hijo se subió a una *silla…* y está contando las *cruces* de tu *calendario.*"),
  ("L02", "K", "[worried, small kid] Mami… ¿cuántos días me quedan?", "Mami… ¿cuántos *días* me *quedan?*"),
  ("L03", "N", "[guilty] Le mandaste sus tres letras a la maestra. Y pusiste su audio en altavoz.", "Le mandaste sus *tres letras* a la *maestra.* Y pusiste su audio en *altavoz.*"),
- ("L04", "N", "Va lento. Le faltan dos letras. Y Mateo lo escuchó todo.", "«Va *lento.* Le faltan *dos* letras.» Y Mateo lo escuchó *todo.*"),
+ ("M04", "T", "[calm, matter-of-fact teacher leaving a voice message] Va lento. Le faltan dos letras.", "«Va *lento.* Le faltan *dos* letras.»"),
+ ("L04", "N", "Va lento. Le faltan dos letras. Y Mateo lo escuchó todo.", "Y Mateo lo escuchó *todo.*"),
  ("L05", "N", "Ahora mira las cruces… y se tapa los oídos.", "Ahora mira las *cruces…* y se tapa los *oídos.*"),
  ("L06", "K", "[scared kid, covering ears] No quiero oír. Son muchas cruces.", "¡No quiero *oír!* Son muchas *cruces.*"),
  ("L07", "N", "[warm, playful] Su dinosaurio le deja una carta: las cruces asustan, los dinos no. Pega uno por cada día.", "Su *dinosaurio* le deja una *carta:* «Las cruces *asustan,* los dinos *no.* Pega *uno* por cada día.»"),
