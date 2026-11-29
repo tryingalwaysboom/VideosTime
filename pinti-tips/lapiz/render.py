@@ -257,86 +257,171 @@ def garabato(b, t, t0, x0, y0, w=520, h=300):
     ImageDraw.Draw(b).line(pts, fill=A.ROJO, width=18, joint="curve")
 def chk(b, t, x, y, s=190, t0=.7): put(b, A.check(s), x, y, pop(t, t0, .4), 6)
 
+
+from manos import mano, Z
+def mano_en(b, tipo, tx, ty, s=.6, rot=0, grip=200):
+    im = Z.pencil_hand(grip) if tipo == "z" else mano(tipo)
+    w, h = im.size; im2 = im.resize((max(1, int(w * s)), max(1, int(h * s))), Image.BILINEAR) if abs(s - 1) > 1e-3 else im
+    R = int(max(w, h) * s * 1.05); can = Image.new("RGBA", (2 * R, 2 * R), (0, 0, 0, 0)); can.paste(im2, (R - int(600 * s), R - int(900 * s)), im2)
+    if rot: can = can.rotate(rot, resample=Image.BICUBIC)
+    b.paste(can, (int(tx - R), int(ty - R)), can)
+def hoja_esc(base, cx, cy, s, rot, t, t0, dur, lineas, modo="limpia", mano=True, ms=.55, seed=3):
+    lineas = list(lineas); full = A.letra(tuple(lineas), modo, seed); prog = u_(t, t0, dur); n = len(lineas)
+    k = prog * n; li = min(int(k), n - 1); frac = 1.0 if prog >= 1 else k - li
+    out = Image.new("RGBA", (720, 900), (0, 0, 0, 0)); fx = A.font("hand", 150); xr = 120
+    for i, txt in enumerate(lineas):
+        y0 = 210 + i * 150 - 150; wl = fx.getlength(txt) * (1.04 if modo != "limpia" else 1.0)
+        if i < li or prog >= 1: x1 = 720
+        elif i == li: x1 = int(120 + frac * (wl + 20)); xr = 120 + frac * wl
+        else: continue
+        out.alpha_composite(full.crop((0, y0, x1, y0 + 190)), (0, y0))
+    h = A.hoja().copy(); h.alpha_composite(out); put(base, h, cx, cy, s, rot)
+    if mano:
+        px, py = (xr if prog < 1 else 120 + fx.getlength(lineas[-1])), 210 + li * 150 - 18 + bob(t, 4, 5)
+        if prog >= 1: py = 210 + (n - 1) * 150 - 18
+        dx, dy = (px - 360) * s, (py - 450) * s; th = math.radians(rot)
+        tx = cx + dx * math.cos(th) + dy * math.sin(th); ty = cy - dx * math.sin(th) + dy * math.cos(th)
+        mano_en(base, "z", tx + 10, ty, ms, 0, 200)
+def planta(b, t, t0, cx, cy, s=1.0):
+    d = ImageDraw.Draw(b); u = ease(u_(t, t0, 2.4)); hmax = 520 * s
+    d.polygon([(cx - 130 * s, cy), (cx + 130 * s, cy), (cx + 100 * s, cy + 160 * s), (cx - 100 * s, cy + 160 * s)], fill=(214, 120, 80), outline=A.OL)
+    d.rounded_rectangle((cx - 150 * s, cy - 26 * s, cx + 150 * s, cy + 10 * s), 12, fill=(236, 150, 100), outline=A.OL, width=8)
+    top = cy - 20 * s - hmax * u; d.line((cx, cy - 20 * s, cx, top), fill=(60, 150, 80), width=int(26 * s))
+    for j, (fr, side) in enumerate(((.35, -1), (.6, 1), (.85, -1))):
+        if u > fr:
+            k = ease((u - fr) / .25); y = cy - 20 * s - hmax * fr * u / max(u, .01) * 1.0; y = cy - 20 * s - hmax * fr; sz = 120 * s * k
+            d.ellipse((cx + (0 if side > 0 else -2 * sz) , y - sz * .5, cx + (2 * sz if side > 0 else 0), y + sz * .5), fill=(90, 190, 110), outline=A.OL, width=8)
+    if u > .9: d.ellipse((cx - 60 * s, top - 60 * s, cx + 60 * s, top + 60 * s), fill=A.ROSA, outline=A.OL, width=8); d.ellipse((cx - 22 * s, top - 22 * s, cx + 22 * s, top + 22 * s), fill=A.AMA, outline=A.OL, width=6)
+def pinza(b, cx, cy, ang, abre=.0, s=1.0, col=(150, 160, 175)):
+    d = ImageDraw.Draw(b); L = 520 * s; sp = (30 + 70 * abre) * s; th = math.radians(ang)
+    for sg in (-1, 1):
+        p0 = (cx - math.sin(th) * L * -1 + sg * 34 * s * math.cos(th), cy - L * math.cos(th) * 0 + 0)
+    def pt(l, off): return (cx + math.sin(th) * l + math.cos(th) * off, cy - math.cos(th) * l + math.sin(th) * off)
+    for sg in (-1, 1): d.line([pt(0, sg * 4 * s), pt(-L, sg * sp)], fill=col, width=int(22 * s)); d.line([pt(0, sg * 4 * s), pt(-L, sg * sp)], fill=A.OL, width=3)
+def rayas(b, cx, cy, t, n=7, r0=240, r1=330, col=A.ROJO):
+    d = ImageDraw.Draw(b)
+    for j in range(n):
+        a = math.radians(-160 + j * 22 + 8 * math.sin(t * 14 + j)); d.line((cx + math.cos(a) * r0, cy + math.sin(a) * r0, cx + math.cos(a) * r1, cy + math.sin(a) * r1), fill=col, width=14)
+def lb(txt, x, y, b, t, t0, size=48): put(b, A.texto(txt, size, (255, 255, 255), 8), x, y, pop(t, t0, .3), 0)
+
 def S00(b, t, T):
-    bg(b, "cielo", t); titulo(b, "AGARRA MAL\n*EL LÁPIZ", t, -1, 300, 120); per(b, "n", "feliz", t, 540, 960, .85)
-    put(b, A.lapiz(560, 60), 930, 700 + bob(t, 8, 1.2), .7, 55)
+    bg(b, "cielo", t); titulo(b, "AGARRA MAL\n*EL LÁPIZ", t, -1, 300, 120); mano_en(b, "puno", 740, 1245 + bob(t, 6, 1.6), .9, 0 + bob(t, 3, 1.2))
+    put(b, A.estrella(90), 250, 760, pop(t, .2) , 8); put(b, A.estrella(70), 880, 640, pop(t, .5), -10)
 def S01(b, t, T):
-    bg(b, "alerta", t); put(b, A.sello("NO LO CORRIJAS ASÍ", 960, 280, A.ROJO, 100), 540, 500 + bob(t, 4, 1.5), pop(t, 0, .3), -4); per(b, "m", "preocupado", t, 540, 880, .85)
+    bg(b, "alerta", t); titulo(b, "NO HAGAS\n*ESTO", t, 0, 290, 110); mano_en(b, "puno", 740, 1230, .95); put(b, A.xmark(420), 440, 800 + bob(t, 6, 1.5), pop(t, .15, .35), 6)
 def S02(b, t, T):
-    bg(b, "lila", t); per(b, "m", "preocupado", t, 400, 890, .8); frase(b, t, "¡Corrígelo ya!", 600, 590, 84, .2, tail="left"); titulo(b, "ALGUIEN\n*TE LO DIJO", t, 0, 290, 96)
+    bg(b, "lila", t); per(b, "n", "preocupado", t, 540, 960, .85); escritorio(b, t)
+    frase(b, t, "¡Corrígelo ya!", 300, 520, 76, .2, tail="right"); frase(b, t, "¡Así no se escribe!", 690, 700, 62, .9, tail="left")
 def S03(b, t, T):
-    bg(b, "alerta", t); titulo(b, "SE LE VA A\n*QUEDAR MAL", t, 0, 290, 96); put(b, A.sello("PARA SIEMPRE", 800, 280, A.ROJO, 130), 540, 760, pop(t, .4, .3), -4); put(b, A.xmark(240), 540, 1080, pop(t, .8), 6)
+    bg(b, "alerta", t); put(b, A.sello("PARA SIEMPRE", 820, 260, A.ROJO, 130), 540, 360, pop(t, .05, .3), -4); hoja_esc(b, 540, 920, .78, bob(t, 2, 1), t, 0, .01, ["el sol", "mi casa"], "fea", mano=False)
 def S04(b, t, T):
-    bg(b, "menta", t); per(b, "m", "neutral", t, 540, 880, .85, shirt=(60, 160, 110)); frase(b, t, "¡Agárralo bien!", 600, 590, 80, .3, tail="left"); titulo(b, "LA MAESTRA\n*TE LO DIJO", t, 0, 290, 96)
+    bg(b, "menta", t); per(b, "m", "neutral", t, 540, 880, .85, shirt=(60, 160, 110)); frase(b, t, "¡Agárralo bien!", 600, 590, 80, .3, tail="left"); titulo(b, "LA MAESTRA", t, 0, 290, 110)
 def S05(b, t, T):
-    bg(b, "amarillo", t); per(b, "m", "neutral", t, 540, 880, .85, shirt=(214, 120, 90)); frase(b, t, "¡Así no se hace!", 600, 590, 76, .2, tail="left"); titulo(b, "LA ABUELA\n*TAMBIÉN", t, 0, 290, 104)
+    bg(b, "amarillo", t); per(b, "m", "neutral", t, 540, 880, .85, shirt=(214, 120, 90)); frase(b, t, "¡Así no se hace!", 600, 590, 76, .2, tail="left"); titulo(b, "LA ABUELA", t, 0, 290, 110)
 def S06(b, t, T):
     bg(b, "amarillo", t); put(b, A.sello("MITO", 760, 300, A.ROJO, 200), 540, 760, pop(t, .05, .3), -5); put(b, A.xmark(260), 840, 1090, pop(t, .5), 8)
 def S07(b, t, T):
-    bg(b, "noche", t); per(b, "n", "triste", t, 540, 880, .85); titulo(b, "PRESIONARLO LE HACE\n*ODIAR ESCRIBIR", t, 0, 290, 72, NOCHE)
+    bg(b, "noche", t); per(b, "n", "triste", t, 540, 880, .85); frase(b, t, "¡No quiero escribir!", 560, 540, 70, .3, tail="left"); put(b, A.gota(70), 380, 1000 + 40 * ((t * 1.2) % 1), 1, 0)
 def S08(b, t, T):
-    bg(b, "cielo", t); titulo(b, "HASTA LOS\n*4 O 5 AÑOS", t, 0, 290, 110); numero(b, 4, t, 300, 800, .55); numero(b, 5, t, 780, 800, .55); put(b, A.texto("O", 120, (255, 255, 255), 12), 540, 800, pop(t, .3))
+    bg(b, "cielo", t); per(b, "n", "feliz", t, 300, 920, .55); per(b, "n", "feliz", t, 790, 880, .72); numero(b, 4, t, 300, 520, .35); numero(b, 5, t, 790, 450, .35); titulo(b, "AÑOS", t, 0, 290, 110)
 def S09(b, t, T):
-    bg(b, "crema", t); titulo(b, "ES NORMAL\n*CON TODO EL PUÑO", t, 0, 290, 84); put(b, tarjeta("PUÑO", 640, 420, 110), 540, 800 + bob(t, 6, 1.2), pop(t, .2, .3), -3); chk(b, t, 830, 620, 200, .6)
+    bg(b, "crema", t); titulo(b, "ES NORMAL", t, 0, 290, 110); hoja_esc(b, 540, 860, .62, 0, t, 0, .01, ["mi casa"], "fea", mano=False)
+    mano_en(b, "puno", 640 + 10 * math.sin(t * 6), 1000 + 8 * math.cos(t * 8), .72, 0); chk(b, t, 850, 540, 200, .6)
 def S10(b, t, T):
-    bg(b, "durazno", t); titulo(b, "ES NORMAL\n*CON 4 DEDOS", t, 0, 290, 90); put(b, tarjeta("4 DEDOS", 640, 420, 100), 540, 800 + bob(t, 6, 1.2), pop(t, .1, .3), 3); chk(b, t, 830, 620, 200, .4)
+    bg(b, "durazno", t); titulo(b, "ES NORMAL", t, 0, 290, 110); hoja_esc(b, 540, 860, .62, 0, t, 0, .01, ["el sol"], "fea", mano=False)
+    mano_en(b, "cuatro", 640 + 10 * math.sin(t * 6), 1000 + 8 * math.cos(t * 8), .72, 0); chk(b, t, 850, 540, 200, .4)
 def S11(b, t, T):
-    bg(b, "menta", t); titulo(b, "LA MANO MADURA\n*POCO A POCO", t, 0, 290, 88); progreso(b, t, .3, 820)
+    bg(b, "menta", t); titulo(b, "POCO A POCO", t, 0, 290, 110); planta(b, t, .2, 540, 1080, 1.0)
 def S12(b, t, T):
-    bg(b, "lila", t); titulo(b, "PRIMERO EL HOMBRO\n*LUEGO LA MUÑECA", t, 0, 290, 74)
-    put(b, tarjeta("HOMBRO", 420, 300, 70), 300, 800 + bob(t, 6, 1.2), pop(t, .1, .3), -4); put(b, tarjeta("MUÑECA", 420, 300, 70), 780, 800 + bob(t, 6, 1.2, 1), pop(t, 1.0, .3), 4)
-    numero(b, 1, t, 300, 600, .3); numero(b, 2, t - .9, 780, 600, .3)
+    bg(b, "lila", t); per(b, "n", "feliz", t, 360, 900, .7)
+    k = abs(math.sin(t * 5)) if t < 1.6 else 0; d = ImageDraw.Draw(b)
+    for sx in (-1, 1):
+        r = 70 + 22 * k; d.ellipse((360 + sx * 200 - r, 1090 - r, 360 + sx * 200 + r, 1090 + r), outline=A.ROJO, width=12)
+    mano_en(b, "tres", 800, 1130, .5, 18 * math.sin(max(0, t - 1.4) * 5) if t > 1.4 else 0); put(b, A.flecha_curva(180, A.ROJO), 800, 600, pop(t, 1.5), 0)
 def S13(b, t, T):
-    bg(b, "amarillo", t); titulo(b, "AL FINAL\n*LOS DEDOS", t, 0, 290, 110); put(b, tarjeta("DEDOS", 520, 320, 90), 540, 800 + bob(t, 6, 1.2), pop(t, .1, .3), -3); numero(b, 3, t, 300, 600, .3); chk(b, t, 800, 620, 180, .6)
+    bg(b, "amarillo", t); titulo(b, "LOS DEDOS", t, 0, 290, 110); mano_en(b, "z", 700, 1230, 1.0, 0, 120 + int(60 * abs(math.sin(t * 4)))); chk(b, t, 300, 800, 200, .8)
 def S14(b, t, T):
-    bg(b, "alerta", t); titulo(b, "SI LO OBLIGAS\n*APRIETA MÁS", t, 0, 290, 96); put(b, A.lapiz(760, 70), 540, 820, 1, -35 + bob(t, 5, 3)); shake(t, .3, 10, .5)
-    d = ImageDraw.Draw(b)
-    for j in range(3): d.arc((380 + j * 40, 560 + j * 30, 700 - j * 40, 880 - j * 30), 200 + 20 * j, 250 + 20 * j, fill=A.ROJO, width=12)
+    bg(b, "alerta", t); mano_en(b, "puno", 700 + 14 * math.sin(t * 38), 1230 + 8 * math.cos(t * 41), 1.0, 0); rayas(b, 460, 760, t, 8, 250, 340); put(b, A.gota(90), 250, 700 + 50 * ((t * 1.3) % 1), 1, 0)
 def S15(b, t, T):
-    bg(b, "noche", t); per(b, "n", "triste", t, 540, 880, .85); titulo(b, "SE CANSA Y\n*RECHAZA ESCRIBIR", t, 0, 290, 80, NOCHE)
+    bg(b, "noche", t); per(b, "n", "triste", t, 540, 960, .85); put(b, A.bateria(380, max(.08, .7 - .3 * t)), 540, 560 + bob(t, 5, 1), pop(t, 0, .3), 0)
 def S16(b, t, T):
     bg(b, "cielo", t); titulo(b, "¿QUÉ SÍ\n*PUEDES HACER?", t, 0, 290, 110); per(b, "m", "feliz", t, 480, 880, .85); put(b, A.bombilla(260), 850, 660 + bob(t, 6, 1.4), pop(t, .5, .4), 0)
+def regla(b, cx, cy, s=1.0, k=1.0):
+    d = ImageDraw.Draw(b); w = 640 * s; d.rounded_rectangle((cx - w / 2, cy - 70 * s, cx + w / 2, cy + 70 * s), 18, fill=(255, 236, 160), outline=A.OL, width=8)
+    for j in range(0, 13): x = cx - w / 2 + 40 * s + j * (w - 80 * s) / 12; d.line((x, cy - 70 * s, x, cy - (20 if j % 2 else 0) * s - 36 * s + (0 if j % 2 else -10) * s * 0), fill=A.OL, width=5)
 def S17(b, t, T):
-    bg(b, "menta", t); titulo(b, "CRAYONES\n*CORTITOS", t, 0, 290, 104); numero(b, 1, t, 540, 740, .6); put(b, crayon(), 520, 1110 + bob(t, 6, 1.3), pop(t, .5, .3), -6)
+    bg(b, "menta", t); insignia(b, 1, t, 0, 170, 330, 1.0); titulo(b, "CRAYONES\nCORTITOS", t, 0, 300, 100)
+    regla(b, 540, 1130); L = 300 if t > .9 else 560
+    put(b, crayon((226, 72, 59), L), 540 + (0 if t > .9 else 0), 880 + bob(t, 5, 1.4), 1.0 if t > .9 else 1.0, -4)
+    if .9 < t < 1.5: estrellas(b, t, .9, (540, 880), 6, 200)
+    lb("3 CM", 540, 1010, b, t, 1.0, 60)
 def S18(b, t, T):
-    bg(b, "durazno", t); titulo(b, "SOLO LOS AGARRA\n*CON LOS DEDOS", t, 0, 290, 74); put(b, crayon((90, 150, 235), 300), 500, 800 + bob(t, 6, 1.3), pop(t, .1, .3), -8); put(b, A.texto("3 CM", 120, (255, 255, 255), 12), 540, 1050, pop(t, .6)); chk(b, t, 830, 640, 180, .9)
+    bg(b, "durazno", t); mano_en(b, "tres", 700, 1230, 1.0, 0); put(b, crayon((90, 150, 235), 220), 330, 780 + bob(t, 6, 1.3), pop(t, .1, .3), -8); chk(b, t, 830, 560, 200, .9)
 def S19(b, t, T):
-    bg(b, "lila", t); titulo(b, "DIBUJAR EN\n*VERTICAL", t, 0, 290, 100); numero(b, 2, t, 540, 690, .45); pizarra(b, t, .2, 540, 1060, .95)
+    bg(b, "lila", t); insignia(b, 2, t, 0, 170, 330, 1.0); titulo(b, "VERTICAL", t, 0, 300, 110); pizarra(b, t, .1, 540, 1000, 1.15)
+    d = ImageDraw.Draw(b)
+    for j, x in enumerate((-190, 0, 190)):
+        u = ease(u_(t, .6 + j * .7, .6)); ys = 1000 - 150 * 1.15
+        if u > 0: d.line((540 + x * 1.15, ys, 540 + x * 1.15, ys + 345 * u), fill=(255, 255, 255), width=18)
+    ph = u_(t, .6, 2.1); j = min(2, int(ph * 3)); fr = ease(u_(t, .6 + j * .7, .6)); mano_en(b, "z", 540 + (-190 + 190 * j) * 1.15 + 10, 1000 - 172 + 345 * fr, .6, 0, 200)
 def S20(b, t, T):
-    bg(b, "menta", t); titulo(b, "FORTALECE\n*LA MUÑECA", t, 0, 290, 110); put(b, A.check(300), 540, 820, pop(t, .3, .4), 6); estrellas(b, t, .6, (540, 820), 6, 270)
+    bg(b, "menta", t); titulo(b, "MUÑECA FUERTE", t, 0, 290, 96); pizarra(b, t, .05, 540, 960, 1.15); d = ImageDraw.Draw(b)
+    u = u_(t, .3, 2.2); n = int(70 * u)
+    pts = [(540 + 130 * math.sin(j / 70 * 2 * math.pi * 2.2) , 960 + 90 * math.cos(j / 70 * 2 * math.pi * 2.2) - 20) for j in range(n)]
+    if len(pts) > 1: d.line(pts, fill=(255, 255, 255), width=16, joint="curve")
+    if pts: mano_en(b, "z", pts[-1][0] + 10, pts[-1][1], .6, 0, 200)
+    chk(b, t, 850, 650, 180, 1.8)
 def S21(b, t, T):
-    bg(b, "amarillo", t); titulo(b, "JUEGOS DE\n*PINZA", t, 0, 290, 110); numero(b, 3, t, 540, 820, .7)
+    bg(b, "amarillo", t); insignia(b, 3, t, 0, 170, 330, 1.0); titulo(b, "PINZAS", t, 0, 300, 120)
+    y = 1000 + 60 * math.sin(t * 3); put(b, A.estrella(10), -50, -50, 0)
+    d = ImageDraw.Draw(b); d.ellipse((540 - 62, 1100 - 62, 540 + 62, 1100 + 62), fill=A.ROJO, outline=A.OL, width=9)
+    ab = max(0, math.sin(t * 3)); pinza(b, 540, 1030 - 70 * (1 - ab), 0, ab, 1.0)
 def S22(b, t, T):
-    bg(b, "cielo", t); titulo(b, "POMPONES\n*CON PINZAS", t, 0, 290, 100); pompones(b, t, 540, 800)
+    bg(b, "cielo", t); d = ImageDraw.Draw(b); cols = [A.ROJO, A.AMA, A.VERDE, (90, 150, 235), A.ROSA]
+    d.rounded_rectangle((560, 1080, 960, 1230), 50, fill=CREAM, outline=A.OL, width=10)
+    for j, c in enumerate(cols):
+        u = ease(u_(t, .1 + j * .45, .9)); x = 120 + j * 70 + (800 - 120 - j * 70) * u * (1 if u > 0 else 0)
+        x = 140 + j * 80 + (760 - 140 - j * 80 + (0 if u >= 1 else 0)) * u; y = 1130 - 380 * math.sin(math.pi * u) * (1 if 0 < u < 1 else 0) - (0 if u < 1 else 0)
+        if u >= 1: x = 640 + j * 55; y = 1100
+        d.ellipse((x - 56, y - 56, x + 56, y + 56), fill=c, outline=A.OL, width=9)
 def S23(b, t, T):
-    bg(b, "durazno", t); titulo(b, "TAPAS Y\n*PLASTILINA", t, 0, 290, 110); bolitas(b, t, 540, 740)
+    bg(b, "durazno", t); d = ImageDraw.Draw(b); k = 1 + .12 * math.sin(t * 7)
+    cx, cy = 400, 800; rx, ry = 200 * k, 170 / k; d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=(90, 150, 235), outline=A.OL, width=10)
+    cx2, cy2 = 720, 980; rx, ry = 140 / k, 120 * k; d.ellipse((cx2 - rx, cy2 - ry, cx2 + rx, cy2 + ry), fill=A.VERDE, outline=A.OL, width=10)
+    for j, (x, y) in enumerate(((330, 1120), (560, 1160))):
+        rr = 80; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=(214, 150, 92), outline=A.OL, width=9)
+        a = t * 3 + j; d.line((x, y, x + math.cos(a) * 62, y + math.sin(a) * 62), fill=A.OL, width=8); d.ellipse((x - 44, y - 44, x + 44, y + 44), outline=A.OL, width=7)
 def S24(b, t, T):
-    bg(b, "lila", t); titulo(b, "CORRIGE UNA\n*SOLA VEZ", t, 0, 290, 100); numero(b, 4, t, 540, 820, .7)
+    bg(b, "lila", t); insignia(b, 4, t, 0, 170, 330, 1.0); per(b, "m", "feliz", t, 400, 880, .8); frase(b, t, "Mira, así", 760, 640, 80, .3, tail="left"); mano_en(b, "tres", 820, 1160, .5, 0)
 def S25(b, t, T):
-    bg(b, "menta", t); titulo(b, "CON CARIÑO\n*NO EN CADA TRAZO", t, 0, 290, 84); put(b, A.corazon(340), 540, 820 + bob(t, 10, 1.6), pop(t, .3, .4) * (1 + .05 * math.sin(t * 8)), 0)
+    bg(b, "menta", t); hoja_esc(b, 540, 860, .8, -4, t, .2, 2.0, ["mi casa", "el sol"], "limpia", True, .6)
+    for j in range(4): put(b, A.corazon(80 + 20 * j), 160 + j * 240, (1500 - 340 * ((t * .5 + j * .27) % 1)), 1, 0)
 def S26(b, t, T):
-    bg(b, "amarillo", t); titulo(b, "ELOGIA EL\n*ESFUERZO", t, 0, 290, 104); numero(b, 5, t, 540, 800, .6); estrellas(b, t, .5, (540, 800), 6, 280)
+    bg(b, "amarillo", t); insignia(b, 5, t, 0, 170, 330, 1.0); per(b, "n", "orgulloso", t, 540, 900, .85); estrellas(b, t, .3, (540, 900), 6, 360)
 def S27(b, t, T):
-    bg(b, "cielo", t); per(b, "n", "orgulloso", t, 540, 880, .85); titulo(b, "SE SIENTE\n*CAPAZ", t, 0, 290, 110); estrellas(b, t, .3, (540, 900), 6, 340)
+    bg(b, "cielo", t); per(b, "n", "feliz", t, 360, 900, .7); frase(b, t, "¡Lo logré!", 700, 560, 84, .3, tail="left"); hoja_esc(b, 780, 1050, .5, 6, t, .2, 1.2, ["mi casa"], "limpia", False)
 def S28(b, t, T):
-    bg(b, "menta", t); titulo(b, "DIBUJAR MÁS\n*ENTRENA LA MANO", t, 0, 290, 88); put(b, A.hoja(), 540, 880, pop(t, .1, .3) * .95, -3); garabato(b, t, .5, 300, 760, 480, 200)
+    bg(b, "menta", t); hoja_esc(b, 540, 860, .85, -5, t, .2, 2.4, ["el sol", "la luna", "mi casa"], "limpia", True, .6); estrellas(b, t, 2.4, (540, 860), 6, 470)
 def S29(b, t, T):
-    bg(b, "lila", t); titulo(b, "PASADOS LOS\n*6 O 7 AÑOS", t, 0, 290, 100); put(b, A.calendario(640, 560, 5), 540, 850 + bob(t, 6, 1.2), pop(t, .2, .35), -3)
+    bg(b, "lila", t); titulo(b, "6 O 7 AÑOS", t, 0, 290, 110); put(b, A.calendario(640, 560, 5), 540, 850 + bob(t, 6, 1.2), pop(t, .2, .35), -3)
 def S30(b, t, T):
-    bg(b, "noche", t); per(b, "n", "triste", t, 540, 880, .85); titulo(b, "LE DUELE LA MANO\n*O SE CANSA MUCHO", t, 0, 290, 68, NOCHE)
+    bg(b, "noche", t); mano_en(b, "tres", 700, 1230, 1.0, 6 * math.sin(t * 10)); rayas(b, 460, 800, t, 8, 230, 320); frase(b, t, "¡Ay, me duele!", 540, 420, 76, .3, tail="left")
 def S31(b, t, T):
-    bg(b, "menta", t); per(b, "m", "feliz", t, 540, 880, .85, shirt=(60, 160, 110)); titulo(b, "CONSÚLTALO CON\n*SU MAESTRA", t, 0, 290, 90); chk(b, t, 840, 640, 190, .6)
+    bg(b, "menta", t); per(b, "m", "feliz", t, 540, 880, .85, shirt=(60, 160, 110)); titulo(b, "LA MAESTRA", t, 0, 290, 110); chk(b, t, 840, 640, 190, .6)
 def S32(b, t, T):
-    bg(b, "cielo", t); per(b, "m", "feliz", t, 540, 880, .85, shirt=(60, 130, 200)); titulo(b, "O UN TERAPEUTA\n*OCUPACIONAL", t, 0, 290, 84); chk(b, t, 840, 640, 190, .6)
+    bg(b, "cielo", t); per(b, "m", "feliz", t, 540, 880, .85, shirt=(60, 130, 200)); titulo(b, "TERAPEUTA", t, 0, 290, 110); chk(b, t, 840, 640, 190, .6)
 def S33(b, t, T):
-    bg(b, "menta", t); put(b, A.sello("NO ES UN PROBLEMA", 960, 280, A.VERDE, 100), 540, 640, pop(t, .05, .3), -4); put(b, A.check(260), 540, 1030, pop(t, .6, .4), 6)
+    bg(b, "menta", t); put(b, A.sello("NO ES UN PROBLEMA", 960, 280, A.VERDE, 100), 540, 420, pop(t, .05, .3), -4); per(b, "n", "feliz", t, 540, 960, .8)
 def S34(b, t, T):
-    bg(b, "amarillo", t); put(b, A.sello("ES DESARROLLO", 940, 280, A.VERDE, 110), 540, 760, pop(t, .05, .3), -4)
+    bg(b, "amarillo", t); planta(b, t, 0, 540, 1080, 1.0); estrellas(b, t, .6, (540, 760), 6, 360)
 def S35(b, t, T):
-    bg(b, "cielo", t); frase(b, t, "¿Cómo agarra el\nlápiz tu hijo?", 540, 640, 80, .1, tail="left"); put(b, A.lapiz(700, 70), 540, 1000 + bob(t, 8, 1.2), pop(t, .5, .3), -30)
+    bg(b, "cielo", t); per(b, "n", "feliz", t, 540, 960, .8); frase(b, t, "¿Cómo agarra el\nlápiz tu hijo?", 540, 520, 76, .1, tail="left")
 def S36(b, t, T):
-    bg(b, "amarillo", t); frase(b, t, "¿Cómo agarra el\nlápiz tu hijo?", 540, 560, 76, 0, tail="left")
-    for j, (txt, x, t0) in enumerate((("PUÑO", 205, 1.2), ("4 DEDOS", 540, 2.4), ("3 DEDOS", 875, 3.6))): put(b, tarjeta(txt, 230, 290, 64), x, 960 + bob(t, 8, 1.2, j), pop(t, t0, .3), (-4, 0, 4)[j])
+    bg(b, "amarillo", t); frase(b, t, "¿Cómo agarra el\nlápiz tu hijo?", 540, 480, 76, 0, tail="left")
+    for j, (tp, x, t0, lab) in enumerate((("puno", 270, .3, "PUÑO"), ("cuatro", 590, 1.2, "4 DEDOS"), ("tres", 900, 2.1, "3 DEDOS"))):
+        k = pop(t, t0, .35)
+        if k > .05: mano_en(b, tp, x, 1150 + (1 - k) * 200, .5 * k + 0.001, 0)
+        lb(lab, x - 100, 1200, b, t, t0 + .25, 50)
 def S37(b, t, T):
     bg(b, "cielo", t); titulo(b, "DÉJALO EN\n*COMENTARIOS", t, 0, 300, 100); per(b, "m", "feliz", t, 540, 1580, .7)
 
