@@ -11,4 +11,4 @@ def calendario(c):
         if i < 11: j = lambda: r.uniform(-6, 6); d.line((x - 34 + j(), y - 30 + j(), x + 34 + j(), y + 32 + j()), fill=RO, width=13); d.line((x + 34 + j(), y - 30 + j(), x - 34 + j(), y + 32 + j()), fill=RO, width=13)
         elif i > 11: d.text((x, y), "?", font=font(F_BAL, 60), fill=(190, 194, 208, 255), anchor="mm")
     c.alpha_composite(lay.rotate(4, center=(cx, cy), resample=Image.BICUBIC))
-base(12, calendario, "timido", "Vio el calendario y preguntó:", "«¿cuántos días me QUEDAN?»").convert("RGB").save(os.path.join(HERE, "portada_mateo_dia12_9x16.jpg"), quality=93)
+base(12, calendario, "timido", "Vio el calendario y preguntó:", "«¿cuántos me QUEDAN?»").convert("RGB").save(os.path.join(HERE, "portada_mateo_dia12_9x16.jpg"), quality=93)
