@@ -227,14 +227,8 @@ def bg_sala(parede=False):
     d.ellipse((220, 1700, 1180, 2150), fill=(196, 52, 56)); d.ellipse((300, 1760, 1100, 2090), fill=(222, 92, 84))
     d.rounded_rectangle((90, 1130, 360, 1200), 10, fill=(130, 90, 60))                   # prateleira com quadros
     for i, c in enumerate([(244, 190, 80), (120, 180, 230), (240, 140, 160)]): d.rectangle((110 + i * 80, 1060, 170 + i * 80, 1130), fill=c)
-    if parede:   # frase na parede, giz de cera vermelho torto
-        txt = "PAPA NOEL"; f = font(F_AND, 112); x = 250
-        for i, ch in enumerate(txt):
-            if ch == " ": x += 70; continue
-            wd = d.textlength(ch, font=f); lay = Image.new("RGBA", (300, 300), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-            ld.text((150, 150), ch, font=f, fill=(222, 50, 46, 255), anchor="mm", stroke_width=3, stroke_fill=(190, 40, 40, 255))
-            lay = lay.rotate(random.Random(i).uniform(-9, 9), resample=Image.BICUBIC)
-            im.alpha_composite(lay, (int(x - 40), 700 + int(18 * math.sin(i * 1.3)) - 40 - 0)); x += wd + 14
+    if parede:
+        im2 = im.convert("RGBA"); kid_text(im2, (300, 1010), "PAPA NOEL", 100, seed=3, jit=1.15, width=15); im = im2
     return im.convert("RGB")
 
 @lru_cache(8)
@@ -304,14 +298,69 @@ def crayon_text(d, xy, text, size, col=(222, 50, 46), jitter=5, flipE=False, see
         x += wd if ch != " " else size * .36
     return last
 
-def paper(texto="", n=None, flipE=False, w=980, h=1100, seed=1, lines=True, erased_i=False):
+
+# ------------------------------------------------------------------ letra de criança de 5 anos (trazos con temblor, tamaños y ángulos desiguales)
+import numpy as np
+GL = {
+ "P": [[(.2, 1), (.2, 0)], [(.2, .02), (.55, -.02), (.82, .12), (.84, .3), (.6, .46), (.2, .48)]],
+ "A": [[(.02, 1), (.5, 0), (.98, 1)], [(.22, .66), (.78, .62)]],
+ "O": [[(.5, 0), (.18, .1), (.04, .5), (.2, .92), (.5, 1), (.82, .9), (.97, .5), (.8, .1), (.52, .0)]],
+ "N": [[(.1, 1), (.1, 0), (.9, 1), (.9, 0)]],
+ "E": [[(.86, .02), (.16, 0), (.16, 1), (.88, .98)], [(.16, .5), (.7, .5)]],
+ "L": [[(.16, 0), (.16, 1), (.86, .98)]],
+ "I": [[(.5, 0), (.5, 1)]],
+}
+def _stroke_pts(pts, rnd, amp):
+    pts = np.array(pts, float); out = []
+    for a, b in zip(pts[:-1], pts[1:]):
+        n = max(3, int(np.hypot(*(b - a)) * 14))
+        for i in range(n): out.append(a + (b - a) * i / n)
+    out.append(pts[-1]); out = np.array(out)
+    ph = rnd.uniform(0, 6.28); t = np.linspace(0, 1, len(out))
+    out[:, 0] += amp * np.sin(t * rnd.uniform(5, 9) + ph); out[:, 1] += amp * np.sin(t * rnd.uniform(5, 9) + ph * 1.7)
+    return out
+
+def kid_text(im, xy, text, size, col=(222, 50, 46), seed=0, flipE=False, prog=None, jit=1.0, alphas=None, width=None, hide=()):
+    """Escribe como una niña de 5 años. prog = nº de letras escritas (float: trazo parcial). Devuelve (x,y) de la punta del crayón y las posiciones x de cada letra."""
+    rnd = random.Random(seed); K = 2; x, y = xy; width = width or max(7, int(size * .13)); alphas = alphas or {}
+    pad = int(size * .6); wtot = int(len(text) * size * .95 + pad * 2); lay = Image.new("RGBA", (wtot * K, int(size * 2.2) * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    cx = pad; tip = (x, y); xs = []; li = 0; lastpt = None
+    for i, ch in enumerate(text):
+        if ch == " ": cx += size * (.42 + rnd.uniform(-.06, .1) * jit); continue
+        sc = 1 + rnd.uniform(-.16, .18) * jit; wch = size * .66 * sc; hch = size * sc; rot = math.radians(rnd.uniform(-9, 9) * jit)
+        by = size * 0.6 + rnd.uniform(-.09, .09) * size * jit + (hch - size) * 0; xs.append(cx + x - pad)
+        if prog is None or li < prog:
+            part = 1.0 if prog is None else min(1.0, prog - li)
+            if ch not in hide:
+                al = alphas.get(i, 1.0); colr = col + (int(255 * al),)
+                m = len(GL[ch])
+                for j, st in enumerate(GL[ch]):
+                    loc = 1.0 if part >= 1.0 else max(0.0, min(1.0, part * m - j))
+                    if loc <= 0: _stroke_pts([((1 - px) if (ch == "E" and flipE) else px, py) for px, py in st], rnd, .035 * jit); continue
+                    pts = [((1 - px) if (ch == "E" and flipE) else px, py) for px, py in st]
+                    P = _stroke_pts(pts, rnd, .035 * jit)
+                    if loc < 1.0: P = P[:max(2, int(len(P) * loc))]
+                    pp = [((cx + (p[0] - .5) * wch * math.cos(rot) - (p[1] - .5) * hch * math.sin(rot) + wch / 2) * K, (by + (p[0] - .5) * wch * math.sin(rot) + (p[1] - .5) * hch * math.cos(rot) + hch / 2 - size * .5) * K) for p in P]
+                    d.line(pp, fill=colr, width=int(width * K), joint="curve")
+                    for q in (pp[0], pp[-1]): d.ellipse((q[0] - width * K / 2, q[1] - width * K / 2, q[0] + width * K / 2, q[1] + width * K / 2), fill=colr)
+                    lastpt = pp[-1]
+        li += 1; cx += wch + size * (.14 + rnd.uniform(-.05, .12) * jit)
+    if lastpt is not None: tip = (x - pad + lastpt[0] / K, y - size * 1.1 + lastpt[1] / K)
+    lay = lay.resize((lay.width // K, lay.height // K), Image.LANCZOS)
+    nz = np.random.default_rng(seed + 5).random((lay.height, lay.width)); a = np.array(lay.split()[3], float) * (0.72 + 0.28 * nz)   # textura de cera
+    lay.putalpha(Image.fromarray(a.astype(np.uint8)))
+    im.alpha_composite(lay, (int(x - pad), int(y - size * 1.1)))
+    return tip, xs
+
+def paper(texto="", n=None, flipE=False, w=980, h=1100, seed=1, lines=True, jit=1.0):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     _blur_shadow(im, (30, 30, w - 30, h - 30), 22, 80, (10, 16))
-    d.rounded_rectangle((30, 30, w - 30, h - 30), 10, fill=(255, 254, 248)); d._image = im
+    d.rounded_rectangle((30, 30, w - 30, h - 30), 10, fill=(255, 254, 248))
     if lines:
         for y in range(180, h - 80, 74): d.line((60, y, w - 60, y), fill=(196, 214, 238), width=3)
-        d.line((120, 40, 120, h - 40), fill=(244, 170, 170), width=3)
-    last = crayon_text(d, (140, 420), texto, 122, flipE=flipE, seed=seed, n=n) if texto else (150, 420)
+        d.line((75, 40, 75, h - 40), fill=(244, 170, 170), width=3)
+    last = (110, 540)
+    if texto: last, _ = kid_text(im, (100, 520), texto, 104, flipE=flipE, seed=seed, prog=n, jit=jit)
     return im, last
 
 def comb(w=420, h=520):
@@ -345,25 +394,75 @@ def telefone(w=760, h=1240, nome="Tia Bia", pulso=0.0):
     return down(im)
 
 def bilhete(n_i=True, w=640, h=520, apagando=0.0):
-    """recado na geladeira. n_i: mostra o I. apagando 0..1: o I vai sumindo (borracha)."""
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d._image = im
+    """recado na geladeira (letra da Lara). El I se va borrando con 'apagando' 0..1."""
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     _blur_shadow(im, (20, 20, w - 20, h - 20), 14, 90, (6, 10))
     d.rectangle((20, 20, w - 20, h - 20), fill=(255, 254, 246)); d.rectangle((20, 20, w - 20, 56), fill=(250, 232, 190))
-    f = font(F_AND, 118); x = 70; rnd = random.Random(3); I_pos = None
-    for i, ch in enumerate("PAPAI"):
-        wd = d.textlength(ch, font=f) + 4; dy = rnd.uniform(-5, 5)
-        if ch == "I" and i == 4:
-            I_pos = (x, 190 + dy)
-            if n_i and apagando < 1:
-                lay = Image.new("RGBA", (90, 160), (0, 0, 0, 0)); ImageDraw.Draw(lay).text((45, 80), "I", font=f, fill=(222, 50, 46, int(255 * (1 - apagando))), anchor="mm")
-                im.alpha_composite(lay, (int(x - 45 + wd / 2), int(190 + dy - 80)))
-            if apagando > 0: d.ellipse((x - 4, 170, x + wd + 6, 250), fill=(244, 238, 230, int(150 * min(1, apagando * 2)))) if False else None
-        else: d.text((x, 190 + dy), ch, font=f, fill=(222, 50, 46, 255), anchor="lm", stroke_width=2, stroke_fill=(222, 50, 46, 255))
-        x += wd
-    x = 70
-    for i, ch in enumerate("NOEL"):
-        wd = d.textlength(ch, font=f) + 4; d.text((x, 340 + rnd.uniform(-5, 5)), ch, font=f, fill=(222, 50, 46, 255), anchor="lm", stroke_width=2, stroke_fill=(222, 50, 46, 255)); x += wd
+    kid_text(im, (60, 200), "PAPAI", 112, seed=7, jit=.8, alphas={4: max(0.0, 1 - apagando * 1.1)} if n_i else None, hide=() if n_i else ("I",))
+    kid_text(im, (60, 350), "NOEL", 112, seed=9, jit=.8)
     return im
 
 def ima(cx, cy, r=34, col=ROJO):
     return (cx, cy, r, col)
+
+
+# ───────────── mano escribiendo (agarre en pinza: pulgar + índice sujetan el crayón, medio por debajo, anular/meñique curvados) ─────────────
+SK = (243, 198, 158); SK_SH = (208, 152, 110); SK_HI = (252, 222, 192)
+
+def _stamp(layer, pts, ws, K):
+    d = ImageDraw.Draw(layer)
+    for (a, b, wa, wb) in zip(pts[:-1], pts[1:], ws[:-1], ws[1:]):
+        n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 2))
+        for i in range(n + 1):
+            t = i / n; x = a[0] + (b[0] - a[0]) * t; y = a[1] + (b[1] - a[1]) * t; r = (wa + (wb - wa) * t) / 2
+            d.ellipse(((x - r) * K, (y - r) * K, (x + r) * K, (y + r) * K), fill=255)
+
+def _flat(size, col, mask):
+    l = Image.new("RGBA", size, col + (255,)); l.putalpha(mask); return l
+
+def _limb(im, pts, ws, K, nail=None):
+    """sombra (más ancha, borde) → piel → brillo suave arriba-izquierda (solo el alfa se difumina). Sin contornos negros."""
+    sz = im.size; mk = lambda p, w: (lambda L: (_stamp(L, p, w, K), L)[1])(Image.new("L", sz, 0))
+    m_sh = mk(pts, [w + 9 for w in ws]).filter(ImageFilter.GaussianBlur(1.6 * K)); m_sk = mk(pts, ws).filter(ImageFilter.GaussianBlur(1.0 * K))
+    m_hi = mk([(x - 5, y - 6) for x, y in pts], [w * .42 for w in ws]).filter(ImageFilter.GaussianBlur(8 * K)); m_hi = ImageChops.multiply(m_hi, m_sk)
+    im.alpha_composite(_flat(sz, SK_SH, m_sh)); im.alpha_composite(_flat(sz, SK, m_sk)); im.alpha_composite(_flat(sz, SK_HI, m_hi.point(lambda v: int(v * .8))))
+    if nail:
+        (nx, ny), (nr, ang) = nail; nl = Image.new("RGBA", (int(nr * 4 * K), int(nr * 4 * K)), (0, 0, 0, 0)); dd = ImageDraw.Draw(nl); c0 = nr * 2 * K
+        dd.ellipse((c0 - nr * .62 * K, c0 - nr * .95 * K, c0 + nr * .62 * K, c0 + nr * .95 * K), fill=(251, 216, 206, 255)); nl = nl.rotate(-ang, resample=Image.BICUBIC)
+        im.alpha_composite(nl, (int(nx * K - c0), int(ny * K - c0)))
+
+@lru_cache(2)
+def hand_write(crayon_key=0):
+    """Devuelve (sprite RGBA, (tip_x, tip_y)) — la PUNTA del crayón está en tip. Crayón incluido, inclinado 24° (cuerpo hacia abajo-derecha)."""
+    K = 2; Wc, Hc = 1000, 1500; T = (330, 170); a = math.radians(24)
+    dv = (math.sin(a), math.cos(a)); nv = (math.cos(a), -math.sin(a))
+    A_ = lambda s, o=0: (T[0] + dv[0] * s + nv[0] * o, T[1] + dv[1] * s + nv[1] * o)
+    im = Image.new("RGBA", (Wc * K, Hc * K), (0, 0, 0, 0))
+    _limb(im, [A_(760, 100), A_(1000, 150), A_(1350, 215)], [150, 188, 214], K)                   # antebrazo: muñeca estrecha que ensancha
+    _limb(im, [A_(430, 40), A_(560, 66), A_(690, 96)], [205, 245, 190], K)                        # dorso de la mano
+    _limb(im, [A_(520, -15), A_(450, -40)], [130, 110], K)                                         # eminencia tenar (base del pulgar)
+    _limb(im, [A_(470, 178), A_(395, 205), A_(338, 192), A_(318, 180)], [76, 68, 58, 50], K, nail=((A_(322, 180)[0] - 2, A_(322, 180)[1] - 4), (14, 20)))   # anular curvado
+    _limb(im, [A_(545, 208), A_(470, 238), A_(420, 226), A_(400, 214)], [64, 58, 50, 44], K, nail=((A_(404, 214)[0] - 2, A_(404, 214)[1] - 3), (12, 25)))   # meñique curvado
+    _limb(im, [A_(450, 122), A_(345, 74), A_(272, 16)], [74, 62, 50], K)                          # medio, debajo del crayón
+    cr = crayon_key if crayon_key else None
+    if cr is None:
+        cr = Image.new("RGBA", (70, 330), (0, 0, 0, 0)); d = ImageDraw.Draw(cr)
+        d.polygon([(35, 0), (62, 66), (8, 66)], fill=(190, 30, 36, 255)); d.rectangle((8, 66, 62, 310), fill=(214, 48, 49, 255))
+        for y in (110, 150, 190, 230): d.rectangle((8, y, 62, y + 14), fill=(250, 226, 200, 255))
+        d.rectangle((8, 66, 18, 310), fill=(240, 100, 100, 255))
+    crb = cr.resize((cr.width * K, cr.height * K), Image.BICUBIC); P = 330 * K
+    can = Image.new("RGBA", (2 * P, 2 * P), (0, 0, 0, 0)); can.alpha_composite(crb, (P - crb.width // 2, P)); can = can.rotate(math.degrees(a), resample=Image.BICUBIC, center=(P, P))
+    im.alpha_composite(can, (int(T[0] * K - P), int(T[1] * K - P)))
+    ti = A_(262, 22); _limb(im, [A_(530, 108), A_(430, 84), A_(342, 56), ti], [86, 74, 60, 48], K, nail=((ti[0] + 3, ti[1] - 8), (17, -14)))     # índice (afinado hacia la punta)
+    tt = A_(245, -30); _limb(im, [A_(545, -50), A_(435, -62), A_(330, -54), tt], [104, 84, 66, 52], K, nail=((tt[0] - 9, tt[1] - 4), (21, 20)))  # pulgar
+    d = ImageDraw.Draw(im)
+    def crease(s, o, w, col=(196, 140, 102, 200)):   # pliegue de articulación (perpendicular al dedo)
+        x, y = A_(s, o); dx, dy = nv[0] * w * .32, nv[1] * w * .32
+        d.line(((x - dx) * K, (y - dy + 3) * K, x * K, (y + 5) * K, (x + dx) * K, (y + dy + 3) * K), fill=col, width=3 * K, joint="curve")
+    crease(440, 100, 76); crease(392, 92, 70); crease(350, 66, 56); crease(318, 52, 50)    # índice
+    crease(430, -62, 82); crease(350, -58, 66)                                              # pulgar
+    for (s, o) in ((395, 128), (330, 150), (440, 160)):                                      # nudillos del dorso
+        x, y = A_(s, o + 30); d.arc(((x - 24) * K, (y - 10) * K, (x + 24) * K, (y + 12) * K), 200, 340, fill=(200, 146, 108, 190), width=3 * K)
+    for o in (95, 130, 165):                                                                 # tendones suaves hacia la muñeca
+        d.line([(A_(520, o)[0] * K, A_(520, o)[1] * K), (A_(660, o + 5)[0] * K, A_(660, o + 5)[1] * K)], fill=(224, 172, 132, 120), width=3 * K)
+    im = im.resize((Wc, Hc), Image.LANCZOS); return im, T

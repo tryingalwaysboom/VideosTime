@@ -51,7 +51,7 @@ def chunks():
     return out
 CH = chunks()
 def draw_caption(c, T):
-    cy, cx, maxw = 1372, 540, 900
+    cy, cx, maxw = 1372, 540, 800
     for idx, (t0, t1, g, who, lid) in enumerate(CH):
         nxt0 = CH[idx + 1][0] if idx + 1 < len(CH) else 1e9
         if not (t0 - .04 <= T < t1 + .3) or T >= nxt0 - .04: continue
@@ -129,16 +129,12 @@ def crayon_img():
     d.rectangle((8, 66, 18, 310), fill=(240, 100, 100, 255)); return im
 CRAYON = crayon_img()
 def mao(c, pose, tip_x, tip_y, s=1.0, tool=True, off=(40, 150), rot=0):
-    """mano con crayón: la punta del crayón queda en (tip_x, tip_y)."""
-    h, meta = A.hand(pose)
-    hx, hy = tip_x + off[0] * s, tip_y + off[1] * s
-    h2 = h.resize((int(h.width * s), int(h.height * s)), Image.BILINEAR)
-    px, py = meta["pinch"]; c.alpha_composite(h2, (int(hx - px * s), int(hy - py * s)))
+    """mano: si tool=True usa la mano de escritura (agarre en pinza con crayón); la PUNTA DEL CRAYÓN queda en (tip_x, tip_y)."""
     if tool:
-        cr = CRAYON.resize((int(CRAYON.width * s), int(CRAYON.height * s)), Image.BILINEAR).rotate(-12, resample=Image.BILINEAR, expand=True)
-        c.alpha_composite(cr, (int(tip_x - cr.width * .3), int(tip_y - 4 * s)))
-        # dedos encima del crayón
-        c.alpha_composite(h2.crop((int(px * s - 70 * s), int(py * s - 40 * s), int(px * s + 40 * s), int(py * s + 60 * s))), (int(hx - 70 * s), int(hy - 40 * s)))
+        h, T = A.hand_write(); h2 = h.resize((int(h.width * s), int(h.height * s)), Image.BILINEAR)
+        c.alpha_composite(h2, (int(tip_x - T[0] * s), int(tip_y - T[1] * s))); return
+    h, meta = A.hand(pose); h2 = h.resize((int(h.width * s), int(h.height * s)), Image.BILINEAR)
+    px, py = meta["pinch"]; c.alpha_composite(h2, (int(tip_x + off[0] * s - px * s), int(tip_y + off[1] * s - py * s)))
 
 def madeira(T, z0=1.0):
     im = Image.new("RGB", (W, H), (176, 122, 80)); d = ImageDraw.Draw(im)
@@ -163,10 +159,10 @@ def camfor(bg, T, t0, t1, k, fx=.5, fy=.5, z=(1.25, 1.45)):
     return A.cam(bg, T, t0, z0, z1, fx - .08 * (1 if up else -1) * 0, fx + (.08 if up else -.08), fy, fy, dur=max(.1, t1 - t0)).convert("RGBA")
 
 def sh_sala_wall(T, t0, t1, k, lid):
-    c = camfor(A.bg_sala(True), T, t0, t1, k, .35, .45, (1.22, 1.5)); u = (T - t0)
+    c = camfor(A.bg_sala(True), T, t0, t1, k, .5, .45, (1.22, 1.4)); u = (T - t0)
     char(c, "caio", T, 280 - 40 * (1 - ease(u / .4)), 1450, .85, rot=-5 * math.sin(T * 14) * (1 if lid == "L01" else 0)); char(c, "lara", T, 830, 1500, .78)
     return c
-def sh_wall_zoom(T, t0, t1, k, lid): return camfor(A.bg_sala(True), T, t0, t1, k, .4, .36, (1.5, 2.3))
+def sh_wall_zoom(T, t0, t1, k, lid): return camfor(A.bg_sala(True), T, t0, t1, k, .5, .4, (1.2, 1.4))
 def sh_close(kind):
     def f(T, t0, t1, k, lid):
         c = camfor(A.bg_sala(False), T, t0, t1, k, .45, .5, (1.5, 1.7)); c.alpha_composite(Image.new("RGBA", (W, H), (255, 240, 220, 60)))
@@ -181,17 +177,17 @@ def sh_mao_papel(T, t0, t1, k, lid):
     mao(c, "pinza", 330, 1500 - 520 * u, .95, True, (40, 150)); return c
 def sh_calendario(T, t0, t1, k, lid):
     c = camfor(A.bg_sala(False), T, t0, t1, k, .5, .5, (1.45, 1.5)); c.alpha_composite(Image.new("RGBA", (W, H), (60, 20, 30, 120)))
-    d = ImageDraw.Draw(c); x0, y0, w, h = 60, 520, 960, 900
+    d = ImageDraw.Draw(c); x0, y0, w, h = 90, 520, 840, 880
     d.rounded_rectangle((x0, y0, x0 + w, y0 + h), 40, fill=(255, 250, 238), outline=ROJO, width=10); d.rounded_rectangle((x0, y0, x0 + w, y0 + 150), 40, fill=ROJO)
     d.rectangle((x0, y0 + 100, x0 + w, y0 + 150), fill=ROJO); d.text((x0 + w / 2, y0 + 78), "30 DIAS", font=font(F_ANTON, 100), fill=(255, 255, 255), anchor="mm")
-    cw, ch = 150, 128
+    cw, ch = 124, 120
     for i in range(30):
         r, cc = divmod(i, 6); t_i = S("L06") + .55 + i * .08; uu = back((T - t_i) / .22) if T >= t_i else 0
         if uu <= 0: continue
-        cx = x0 + 45 + cc * (cw + 3) + cw / 2; cy = y0 + 190 + r * (ch + 8) + ch / 2; s = .9 * uu
+        cx = x0 + 42 + cc * (cw + 4) + cw / 2; cy = y0 + 190 + r * (ch + 10) + ch / 2; s = .9 * uu
         col = (255, 205, 70) if i == 0 else ((234, 246, 236) if (i % 2) else (252, 232, 232))
         d.rounded_rectangle((cx - cw / 2 * s, cy - ch / 2 * s, cx + cw / 2 * s, cy + ch / 2 * s), 22, fill=col, outline=(200, 80, 80) if i == 0 else (210, 190, 180), width=4)
-        d.text((cx, cy), str(i + 1), font=font(F_ANTON, 62 * s), fill=(150, 30, 30) if i == 0 else (90, 70, 70), anchor="mm")
+        d.text((cx, cy), str(i + 1), font=font(F_ANTON, 56 * s), fill=(150, 30, 30) if i == 0 else (90, 70, 70), anchor="mm")
     if T > S("L06") + 1.0:
         pu = back((T - S("L06") - 1.0) / .3); d.rounded_rectangle((x0 + 20, y0 + 150, x0 + 175 + 20, y0 + 190), 12, fill=(222, 50, 46)); d.text((x0 + 108, y0 + 170), "HOJE", font=font(PB, 26), fill=(255, 255, 255), anchor="mm")
     return c
@@ -199,11 +195,10 @@ TXT = {"L07": ("PAPA NOEL", False, 1), "L10": ("PAPAI NOEL", True, 2), "L13": ("
 def sh_papel(lid):
     def f(T, t0, t1, k, _lid):
         txt, flip, seed = TXT[lid]; c = madeira(T)
-        a, b = S(lid), E(lid); prog = clamp((T - a - .1) / max(.5, (b - a) - .5)); letters = len(txt.replace(" ", "")); n = int(prog * letters + .001) + (1 if prog > 0 else 0)
-        n = min(n, letters); zoom = 1.0 + .05 * (T - t0) / max(.1, t1 - t0)
-        p, last = A.paper(txt, n=n, flipE=flip, seed=seed); spr(c, p, 540, 900, .98 * zoom, 0)
-        tip = (540 + (last[0] - 440) * .98 * zoom, 900 + (last[1] - 550) * .98 * zoom + 70)
-        if prog < 1: mao(c, "pinza", tip[0], tip[1] - 30 + 6 * math.sin(T * 30), .9, True, (40, 150))
+        a, b = S(lid), E(lid); prog = clamp((T - a - .1) / max(.5, (b - a) - .5)); letters = len(txt.replace(" ", "")); n = prog * letters; zoom = 1.0 + .05 * (T - t0) / max(.1, t1 - t0)
+        p, last = A.paper(txt, n=n if prog < 1 else None, flipE=flip, seed=seed, jit=(.55 if lid == 'L13' else 1.0)); spr(c, p, 540, 900, .98 * zoom, 0)
+        tip = (540 + (last[0] - 490) * .98 * zoom, 900 + (last[1] - 550) * .98 * zoom)
+        if prog < 1: mao(c, "pinza", tip[0], tip[1] + 3 * math.sin(T * 30), .9, True, (40, 150))
         else:
             if lid == "L10":  # el E virado: círculo rojo que pulsa
                 u = clamp((T - b + .4) / .3); d = ImageDraw.Draw(c); px = 540 + 215; r = 85 * (1 + .06 * math.sin(T * 10))
@@ -228,10 +223,10 @@ def sh_telefone(T, t0, t1, k, lid):
 def sh_pente(T, t0, t1, k, lid):
     c = camfor(A.bg_sala(False), T, t0, t1, k, .5, .5, (1.5, 1.5)); c.alpha_composite(Image.new("RGBA", (W, H), (255, 244, 220, 150)))
     u = back((T - t0) / .35); d = ImageDraw.Draw(c)
-    d.rounded_rectangle((70, 520, 1010, 1260), 50, fill=(255, 252, 244), outline=(255, 190, 90), width=10)
-    spr(c, A.comb(), 330, 880, 1.1 * u, rot=0); d.text((600, 880), "=", font=font(F_ANTON, 200), fill=(120, 90, 60), anchor="mm")
-    p = Image.new("RGBA", (360, 420), (0, 0, 0, 0)); pd = ImageDraw.Draw(p); pd.text((180, 210), "E", font=font(F_AND, 360), fill=(222, 50, 46, 255), anchor="mm"); spr(c, p, 820, 880, 1.0 * back((T - t0 - .3) / .35))
-    d.text((540, 1170), "UM RISCO E TRÊS DENTES", font=font(PB, 44), fill=(120, 80, 60), anchor="mm"); return c
+    d.rounded_rectangle((80, 520, 940, 1260), 50, fill=(255, 252, 244), outline=(255, 190, 90), width=10)
+    spr(c, A.comb(), 290, 880, 1.05 * u, rot=0); d.text((530, 880), "=", font=font(F_ANTON, 200), fill=(120, 90, 60), anchor="mm")
+    p = Image.new("RGBA", (360, 420), (0, 0, 0, 0)); pd = ImageDraw.Draw(p); pd.text((180, 210), "E", font=font(F_AND, 360), fill=(222, 50, 46, 255), anchor="mm"); spr(c, p, 760, 880, 1.0 * back((T - t0 - .3) / .35))
+    d.text((510, 1170), "UM RISCO E TRÊS DENTES", font=font(PB, 40), fill=(120, 80, 60), anchor="mm"); return c
 def sh_geladeira(noite=False, apagar=False, lara=False, close=False):
     def f(T, t0, t1, k, lid):
         c = camfor(A.bg_cozinha(noite), T, t0, t1, k, .45, .5, (1.45, 1.7) if not close else (1.9, 2.2)); u = back((T - t0) / .4)
@@ -258,28 +253,27 @@ def sh_porta(T, t0, t1, k, lid):
     d = ImageDraw.Draw(c); vignette(c, 150); return c
 def sh_split(T, t0, t1, k, lid):
     c = camfor(A.bg_cozinha(False), T, t0, t1, k, .5, .5, (1.3, 1.35)); c.alpha_composite(Image.new("RGBA", (W, H), (20, 10, 40, 150))); d = ImageDraw.Draw(c)
-    cards = [("CORRIGIR", (214, 48, 49), 30, 1), ("DEIXAR", (236, 96, 146), 555, 0)]
-    for name, col, x0, left in cards:
-        xs, ys, w, h = x0, 320, 495, 940
+    cards = [("CORRIGIR", (214, 48, 49), 70, 1), ("DEIXAR", (236, 96, 146), 550, 0)]
+    for name, col, xs, left in cards:
+        ys, w, h = 320, 400, 940
         d.rounded_rectangle((xs, ys, xs + w, ys + h), 40, fill=(255, 250, 240), outline=col, width=10)
-        b = A.bilhete(apagando=1.0); spr(c, b, xs + w / 2, 700, .7)
+        b = A.bilhete(apagando=1.0); spr(c, b, xs + w / 2, 690, .58)
         if left:
-            # I vermelho escrito por cima + lápis
             tt = clamp((T - S("L20") - .5) / .6)
             if tt > 0:
-                f = font(F_AND, 80); d.text((xs + 400 + 0, 645), "I", font=f, fill=(20, 150, 90) if False else (30, 140, 80), anchor="mm")
-            mao(c, "pinza", xs + 410, 700, .5, True, (40, 150))
+                im2 = Image.new("RGBA", (300, 200), (0, 0, 0, 0)); tip, _ = A.kid_text(im2, (60, 140), "I", 80, col=(30, 140, 80), seed=4, jit=.5, prog=tt)
+                c.alpha_composite(im2, (int(xs + 214), int(655 - 120)))
+            mao(c, "pinza", xs + 298, 690, .42, True, (30, 130))
         else:
-            ch = char_heart(T); spr(c, ch, xs + w / 2, 1060, 1.0)
-            char(c, "lara", T, xs + w / 2, 1010, .5, "hope", bob=0)
-        # tarjeta de una palabra (aparece con la palabra)
+            spr(c, char_heart(T), xs + w / 2, 1040, .9)
+            char(c, "lara", T, xs + w / 2, 960, .46, "hope", bob=0)
         wi = WI("L21", 1) if left else WI("L21", 3); u = back((T - wi + .1) / .25) if T >= wi - .1 else 0
-        if T >= S("L21") - .05 and u <= 0: u = .0
         if u > 0 or T >= wi:
-            u = max(u, 0.01); ww, hh = 440 * u, 130 * u; cx, cy = xs + w / 2, 1190
+            u = max(u, 0.01); ww, hh = 370 * u, 120 * u; cx, cy = xs + w / 2, 1190
             d.rounded_rectangle((cx - ww / 2, cy - hh / 2, cx + ww / 2, cy + hh / 2), 30, fill=col, outline=(255, 255, 255), width=6)
-            d.text((cx, cy + 4), name, font=font(F_ANTON, 82 * u), fill=(255, 255, 255), anchor="mm")
-    d.line((540, 320, 540, 1260), fill=(255, 255, 255), width=8)
+            d.text((cx, cy + 4), name, font=font(F_ANTON, 72 * u), fill=(255, 255, 255), anchor="mm")
+    d.line((510, 320, 510, 1260), fill=(255, 255, 255), width=8)
+    z = 1 + .03 * clamp((T - t0) / max(.1, t1 - t0)); bw, bh = W / z, H / z; c = c.resize((W, H), Image.BILINEAR, box=((W - bw) / 2, (H - bh) / 2, (W + bw) / 2, (H + bh) / 2))
     return c
 def char_heart(T):
     im = Image.new("RGBA", (220, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(im); col = (236, 70, 120, 255)
@@ -287,14 +281,14 @@ def char_heart(T):
     s = 1 + .08 * math.sin(T * 9); return im.resize((int(220 * s * .8), int(200 * s * .8)), Image.BILINEAR)
 
 SPEC = {"L01": [sh_sala_wall, sh_close("caio")], "L02": [sh_close("lara")], "L03": [sh_two, sh_wall_zoom, sh_sala_wall], "L04": [sh_mao_papel],
-        "L05": [sh_close("lara")], "L06": [sh_calendario], "L07": [sh_papel("L07"), sh_close("lara")], "L08": [sh_close("caio")], "L09": [sh_close("lara")],
+        "L05": [sh_close("lara"), sh_two], "L06": [sh_calendario], "L07": [sh_papel("L07"), sh_close("lara")], "L08": [sh_close("caio")], "L09": [sh_close("lara")],
         "L10": [sh_papel("L10")], "L11": [sh_crumple, sh_lara_sad], "L12": [sh_telefone, sh_pente], "L13": [sh_papel("L13"), sh_close("lara"), sh_papel("L13")],
-        "L14": [sh_geladeira()], "L15": [sh_geladeira(True)], "L16": [sh_geladeira(False, lara=True)], "L17": [sh_lara_sad, sh_geladeira(False, close=True)],
+        "L14": [sh_geladeira(), sh_geladeira(close=True)], "L15": [sh_geladeira(True)], "L16": [sh_geladeira(False, lara=True), sh_geladeira(False, close=True)], "L17": [sh_lara_sad, sh_geladeira(False, close=True)],
         "L18": [sh_porta], "L19": [sh_close("lara")], "L20": [sh_split], "L21": [sh_split]}
 def build_shots():
     out = []
     for lid in IDS:
-        a, b = span(lid); n = max(1, round((b - a) / 2.0)); fs = SPEC[lid]
+        a, b = span(lid); n = max(1, math.ceil((b - a) / 2.45)); fs = SPEC[lid]
         if lid in ("L20", "L21"): n = 1
         for i in range(n): out.append((a + (b - a) * i / n, a + (b - a) * (i + 1) / n, fs[i % len(fs)], i, lid))
     return out

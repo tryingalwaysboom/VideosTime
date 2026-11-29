@@ -4,10 +4,22 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.argv = [sys.argv[0]]
 import render_d1 as D
 SFX = os.path.join(HERE, "..", "descargas", "mateo_sfx"); VOZ = os.path.join(HERE, "voz_d1"); S, E, WI, TOTAL = D.S, D.E, D.WI, D.TOTAL
 # (archivo, tiempo, duración máx, volumen, atrás_offset)
-ev = [("whoosh", S("L03") - .05, 1.0, .5), ("crayola", S("L07") + .1, E("L07") - S("L07") - .5, .55), ("crayola", S("L10") + .1, E("L10") - S("L10") - .5, .55),
-      ("crayola", S("L13") + .1, E("L13") - S("L13") - .5, .55), ("rasgar", S("L11") + .1, 1.4, .6), ("timbre", S("L12") - .45, .9, .45),
-      ("brillo", E("L13") - .35, 1.2, .45), ("whoosh", S("L14") + .2, .6, .4), ("borrar", S("L15") + 1.4, 1.0, .6), ("whoosh", S("L20") - .08, 1.0, .5),
-      ("brillo", WI("L21", 1) - .05, .8, .45), ("brillo", WI("L21", 3) - .05, .8, .45)]
+def shot(fname, lid=None, nth=0):
+    l = [s for s in D.SHOTS if fname in s[2].__qualname__ and (lid is None or s[4] == lid)]; return l[nth]
+ev = []
+t0, t1 = shot("sh_two", "L03")[:2]; ev.append(("whoosh", t0 - .03, .9, .5))
+for t0, t1, fn, k, lid in D.SHOTS:   # crayola solo mientras se escribe (planos de papel), recortado a la voz de la línea
+    if "sh_papel" in fn.__qualname__:
+        a, b = max(t0, S(lid)) + .1, min(t1, E(lid)) - .4
+        if b - a > .4: ev.append(("crayola", a, b - a, .55))
+ev.append(("rasgar", shot("sh_crumple")[0] + .12, 1.3, .6))
+ev.append(("timbre", shot("sh_telefone", "L12")[0] + .08, .9, .45))
+ev.append(("brillo", E("L13") - .4, 1.2, .45))
+g = [s for s in D.SHOTS if s[4] == "L14"][0]; ev.append(("whoosh", g[0] + .2, .6, .4))
+ev.append(("borrar", S("L15") + 1.4, 1.0, .6))
+ev.append(("whoosh", shot("sh_split", "L20")[0] - .03, 1.0, .5))
+ev += [("brillo", WI("L21", 1) - .05, .8, .45), ("brillo", WI("L21", 3) - .05, .8, .45)]
+for e in ev: print(f"{e[0]:8s} {e[1]:6.2f} dur {e[2]:.2f}")
 ins = []; fl = []; n = 0
 for lid, *_ in D.LINEAS:
     ins += ["-i", os.path.join(VOZ, lid + ".wav")]; fl.append(f"[{n}:a]adelay={int(S(lid) * 1000)}|{int(S(lid) * 1000)},volume=1.0[v{n}]"); n += 1
