@@ -28,11 +28,19 @@ def shake(t, t0, amp=22, dur=.45):
     if 0 <= t - t0 < dur:
         k = (1 - (t - t0) / dur) ** 2; SHK[0] += math.sin((t - t0) * 70) * amp * k; SHK[1] += math.cos((t - t0) * 83) * amp * .7 * k
 
-def put(base, im, cx, cy, s=1.0, rot=0.0, a=1.0):
+from PIL import ImageFilter
+def _sombra(im):
+    pad = 28; big = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    big.paste(im.getchannel("A").point(lambda v: int(v * .30)), (pad, pad)); al = big.getchannel("A") if False else None
+    sh = Image.new("RGBA", big.size, (30, 22, 48, 0)); sh.putalpha(Image.new("L", big.size, 0)); a = Image.new("L", big.size, 0); a.paste(im.getchannel("A").point(lambda v: int(v * .30)), (pad, pad))
+    sh.putalpha(a.filter(ImageFilter.GaussianBlur(9))); return sh, pad
+def put(base, im, cx, cy, s=1.0, rot=0.0, a=1.0, shadow=True):
     if s <= 0.02 or a <= 0.02: return
     if abs(s - 1) > 1e-3: im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.BILINEAR)
     if rot: im = im.rotate(rot, resample=Image.BICUBIC, expand=True)
     if a < 1: im = im.copy(); im.putalpha(im.getchannel("A").point(lambda v: int(v * a)))
+    if shadow and im.width > 120 and im.height > 60 and a >= .99:
+        sh, pad = _sombra(im); base.paste(sh, (int(cx - im.width / 2) - pad + 4, int(cy - im.height / 2) - pad + 14), sh)
     base.paste(im, (int(cx - im.width / 2), int(cy - im.height / 2)), im)
 
 _HC = {}
@@ -53,9 +61,33 @@ def _tile(name):
         for gx in range(0, W + 240, 120):
             ox = 60 if (gy // 120) % 2 else 0; d.ellipse((gx + ox - 14, gy - 14, gx + ox + 14, gy + 14), fill=c2)
     return im
+@lru_cache(None)
+def _viñeta():
+    yy, xx = np.mgrid[0:H, 0:W]; d = np.sqrt(((xx - W / 2) / (W * .75)) ** 2 + ((yy - H * .45) / (H * .62)) ** 2)
+    a = np.clip((d - .55) * 95, 0, 70).astype(np.uint8); im = Image.new("RGBA", (W, H), (40, 30, 70, 0)); im.putalpha(Image.fromarray(a)); return im
+@lru_cache(None)
+def _colina(name):
+    c = PAL[name][1]; dk = tuple(int(v * .86) for v in c); lt = tuple(min(255, int(v * 1.04)) for v in c)
+    im = Image.new("RGBA", (W, 520), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for col, amp, ph, y0 in ((dk, 46, 0, 90), (lt, 34, 2.1, 190)):
+        pts = [(x, y0 + amp * math.sin(x / 150 + ph)) for x in range(0, W + 1, 12)] + [(W, 520), (0, 520)]
+        d.polygon(pts, fill=col + (255,))
+    return im.resize((W, 260), Image.LANCZOS)
 def bg(base, name, t, sp=16):
     ox = int(t * sp) % 120; oy = int(t * sp * .6) % 120
     base.paste(_tile(name).crop((ox, oy, ox + W, oy + H)), (0, 0))
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov, "RGBA"); rnd = random.Random(7)
+    for k in range(16):
+        x0 = rnd.randint(40, W - 40); y0 = rnd.randint(180, 1500); v = rnd.uniform(.25, .6); f = rnd.uniform(.6, 1.4); r = rnd.randint(12, 30); kind = k % 3
+        x = x0 + math.sin(t * v * 2 + k) * 26; y = (y0 - t * 38 * v * 2) % 1500 + 150
+        if 330 < y < 1020 and 120 < x < 960: continue
+        col = (255, 255, 255, 120)
+        if kind == 0: d.ellipse((x - r, y - r, x + r, y + r), outline=col, width=6)
+        elif kind == 1: d.line((x - r, y, x + r, y), fill=col, width=7); d.line((x, y - r, x, y + r), fill=col, width=7)
+        else: d.polygon([(x, y - r), (x + r * .3, y - r * .3), (x + r, y), (x + r * .3, y + r * .3), (x, y + r), (x - r * .3, y + r * .3), (x - r, y), (x - r * .3, y - r * .3)], fill=col)
+    base.paste(ov, (0, 0), ov)
+    vg = _viñeta(); base.paste(vg, (0, 0), vg)
+    h = _colina(name); base.paste(h, (0, H - 260), h)
 
 def escritorio(base, t=0, color=(214, 150, 92)):
     d = ImageDraw.Draw(base); d.rectangle((0, 1150, W, H), fill=color); d.rectangle((0, 1150, W, 1170), fill=(238, 184, 130)); d.line((0, 1150, W, 1150), fill=A.OL, width=7)
