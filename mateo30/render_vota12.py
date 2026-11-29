@@ -157,16 +157,17 @@ def balanza(c, x, y, T, k=1.0):
     d.polygon([(x - 50 * k, y + 170 * k), (x + 50 * k, y + 170 * k), (x, y)], fill=(150, 110, 60), outline=OL)
     x1, y1 = x - L * math.cos(a), y - L * math.sin(a); x2, y2 = x + L * math.cos(a), y + L * math.sin(a)
     d.line((x1, y1, x2, y2), fill=OL, width=int(14 * k))
-    for (px, py, txt, col) in ((x1, y1, "📅", AZUL), (x2, y2, "🤗", ROJO)):
+    for (px, py, txt, col) in ((x1, y1, "EL PLAZO", AZUL), (x2, y2, "NO IMPORTA", ROJO)):
         d.line((px, py, px, py + 80 * k), fill=OL, width=6)
-        d.pieslice((px - 80 * k, py + 40 * k, px + 80 * k, py + 160 * k), 0, 180, fill=col, outline=OL, width=6)
+        d.pieslice((px - 110 * k, py + 20 * k, px + 110 * k, py + 160 * k), 0, 180, fill=col, outline=OL, width=6)
+        d.text((px, py + 220 * k), txt, font=font(D.F_ANTON, int(52 * k)), fill=CREMA, anchor="mm", stroke_width=5, stroke_fill=OL)
     d.ellipse((x - 18 * k, y - 18 * k, x + 18 * k, y + 18 * k), fill=AMA, outline=OL, width=5)
 
 def sc_empate(T):
     """'¡Mami! ¡Está casi empatado!': la encuesta real en grande, Mateo emocionado debajo."""
     c = pizarra()
-    mateo(c, "susto" if T < .6 else "feliz", W / 2, 1000, 1.05, T, "V01")
-    encuesta(c, T, W / 2, 470 + 6 * math.sin(T * 3), 960, pop(T, 0, .3), -2, 2, 1.0)
+    mateo(c, "susto" if T < .6 else "feliz", W / 2, 1080, 1.0, T, "V01")
+    encuesta(c, T, W / 2, 430 + 6 * math.sin(T * 3), 940, pop(T, 0, .3), -2, 2, 1.0)
     te = WT("V01", "empatado!") - .2
     if T >= te: tiza(c, "¡CASI EMPATE!", W / 2, 150, int(100 * pop(T, te, .3)), AMA, -3, f=D.F_ANTON, borde=True)
     return zoomcam(c, T, 0, 1.0, 1.06, 2.5, W / 2, 800)
@@ -187,9 +188,9 @@ def sc_dia12(T):
 def sc_tu(T):
     """'¿Tú qué me dirías? ¡Vota… y cuéntame por qué en los comentarios!'"""
     t0 = S("V03") - .15; c = pizarra(); tc = WT("V03", "comentarios!") - .3
-    mateo(c, "timido" if T < WT("V03", "Vota…") - .1 else "feliz", W / 2, 940, 1.1, T, "V03")
+    mateo(c, "timido" if T < WT("V03", "Vota…") - .1 else "feliz", W / 2, 1060, 1.0, T, "V03")
     if T < tc:
-        encuesta(c, T, W / 2, 420 + 5 * math.sin(T * 3), 900, pop(T, t0 + .05, .3), 2, 2, pop(T, WT("V03", "Vota…") - .2, .3))
+        encuesta(c, T, W / 2, 420 + 5 * math.sin(T * 3), 880, pop(T, t0 + .05, .3), 2, 2, pop(T, WT("V03", "Vota…") - .2, .3))
         if T >= WT("V03", "Vota…") - .2: rotulo(c, "¡VOTA!", W / 2, 150, 80, AMA, OL, -3, k=pop(T, WT("V03", "Vota…") - .2, .3))
     else:
         rotulo(c, "¡CUÉNTAME POR QUÉ!", W / 2, 200, 66, ROJO, CREMA, -2, k=pop(T, tc, .3))
