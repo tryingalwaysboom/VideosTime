@@ -163,8 +163,8 @@ def sc_salio(T):
 def sc_fiebre(T):
     """'Mateo tiene fiebre… y aun así quiere practicar.': termómetro 38,5° y luego la crayola."""
     t0 = S("W02") - .15; c = pizarra(); tp = WT("W02", "practicar.") - .3
-    mateo(c, "timido", W / 2, 860, 1.25, T)
-    termometro(c, 560, 380, .85 * pop(T, WT("W02", "fiebre…") - .25, .3))
+    mateo(c, "timido", W / 2, 920, 1.2, T)
+    termometro(c, 700, 300, .7 * pop(T, WT("W02", "fiebre…") - .25, .3))
     if T >= tp:
         D.put(c, "crayola", 820, 1180, .5, rot=30 + 3 * math.sin(T * 30))
         rotulo(c, "¡QUIERE PRACTICAR!", W / 2, 640, 60, AMA, OL, 3, k=pop(T, tp, .3))
@@ -190,9 +190,9 @@ def sc_comenta(T):
     if k > 0:
         sombra(c, (W / 2 - 220, 760 - 385, W / 2 + 220, 760 + 385), 20, 110, 18); paste_rot(c, fr, W / 2, 760, k, -3)
     flecha(c, W / 2, 360, T, pop(T, t0 + .1, .3))
-    rotulo(c, "DÍA 13 · YA EN EL PERFIL", W / 2, 150, 56, AMA, OL, -2, k=pop(T, t0, .3))
+    if T < tc: rotulo(c, "DÍA 13 · YA EN EL PERFIL", W / 2, 150, 56, AMA, OL, -2, k=pop(T, t0, .3))
     if T >= tc:
-        rotulo(c, "¡NO TE OLVIDES DE COMENTAR!", W / 2, 1210, 50, ROJO, CREMA, 2, k=pop(T, tc, .3))
+        rotulo(c, "¡NO TE OLVIDES DE COMENTAR!", W / 2, 150, 50, ROJO, CREMA, -2, k=pop(T, tc, .3))
         for i, (x, y) in enumerate(((200, 560), (880, 700), (210, 1000))):
             burbuja(c, x, y - 8 * math.sin(T * 4 + i), .7, pop(T, tc + i * .1, .3))
     return zoomcam(c, T, t0, 1.0, 1.06, 3.0, W / 2, 760)
