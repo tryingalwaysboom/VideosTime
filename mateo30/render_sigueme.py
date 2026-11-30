@@ -159,7 +159,7 @@ def pon_cabecera(c, T, cy, k, aro=False):
 def sc_hola(T):
     """'¡Hola! ¿Ya me sigues en mi página nueva?': Mateo feliz saluda."""
     c = pizarra(); tp = WT("S01", "página") - .2
-    mateo(c, "feliz", W / 2, 820, 1.3, T, "S01")
+    mateo(c, "feliz", W / 2, 920, 1.2, T, "S01")
     rotulo(c, "¿YA ME SIGUES?", W / 2, 260, 80, AMA, OL, -3, k=pop(T, WT("S01", "sigues") - .2, .3))
     if T >= tp: rotulo(c, "MI PÁGINA NUEVA", W / 2, 400, 60, ROJO, CREMA, 3, k=pop(T, tp, .3))
     return zoomcam(c, T, 0, 1.0, 1.08, 2.8, W / 2, 820)
@@ -182,7 +182,7 @@ def sc_seguir(T):
     """'¡Búscame y dale a seguir! Así no te pierdes ningún día.': el botón Seguir latiendo y una flecha."""
     t0 = S("S03") - .15; c = pizarra()
     pos = pon_cabecera(c, T, 470, pop(T, t0, .3), aro=True)
-    if pos: flecha(c, pos[0], pos[1] - 20, T, pop(T, WT("S03", "seguir!") - .3, .3))
+    if pos: flecha(c, pos[0], pos[1] + 120, T, .9 * pop(T, WT("S03", "seguir!") - .3, .3), rot=180)
     rotulo(c, "¡DALE A SEGUIR!", W / 2, 150, 76, AMA, OL, -3, k=pop(T, WT("S03", "seguir!") - .3, .3))
     mateo(c, "feliz", W / 2, 1060, .9, T, "S03")
     dd = ImageDraw.Draw(c)
