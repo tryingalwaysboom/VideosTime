@@ -1,0 +1,9 @@
+Serie "Tú decides su vida" (Luna). Generador en Python + Pillow + ffmpeg.
+Voces/alineación: descargas/vida_ep1f, vida_ep2b, vida_ep3b (voz.mp3 + voz.json).
+Ep.3 (actual): copiar vida_serie/ a /home/claude/vida y fonts/ a /home/claude/fonts,
+  python3 patch_ep3.py   (genera make_ep3.py desde ep2v3_scenes.py + ep3_new.py + ep3_T.txt)
+  THEME=C python3 make_ep3.py stills 1.0 5.0   (revisar fotogramas)
+  THEME=C python3 make_ep3.py render salida.mp4
+Para un ep nuevo: copiar ep3_new.py/ep3_T.txt/patch_ep3.py y cambiar guion, tiempos T y carpeta de voz (VD).
+Estado: bebé niña llamada Luna, hab. fija pastel, HUD Día/Edad/Padrinos; Padrinos = seguidores (257 el 30/11).
+Ep.3 vota Conejito vs Osito. Portadas deben ser distintas entre episodios y caber en recorte 3:4 centrado.
