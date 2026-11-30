@@ -387,17 +387,22 @@ def S28(b, t, T):
 def S29(b, t, T):
     bg(b, "amarillo", t); titulo(b, "MAÑANA,\n*DISTINTO", t, 0, 290, 118); put(b, A.sol(420), 540, 900 + bob(t, 8, 1.4), pop(t, .15, .4), t * 20)
 def S30(b, t, T):
-    bg(b, "crema", t); titulo(b, "APRENDE A LEER\nY ESCRIBIR\n*CON PINTI", t, 0, 320, 96); put(b, A.kid("feliz"), 540, 1010 + bob(t, 7), .75 * pop(t, .2, .4), bob(t, 1.5, .8))
+    bg(b, "menta", t); numero(b, 3, t, 540, 640, .8); titulo(b, "HOY: SOLO\n*TRES LETRAS", t, .1, 1010, 100)
 def S31(b, t, T):
-    bg(b, "amarillo", t); titulo(b, "ACTIVIDADES\n*ASÍ", t, 0, 290, 112)
-    for j, (x, c, r) in enumerate(((210, "a", -6), (540, "e", 0), (870, "o", 6))): put(b, tarjeta(c, 230, 330, 260), x, 900 + bob(t, 6, 1.2, j), pop(t, .1 + j * .12, .3), r)
+    bg(b, "amarillo", t); titulo(b, "BIEN\n*HECHAS", t, 0, 290, 118)
+    for j, (x, r) in enumerate(((210, -6), (540, 0), (870, 6))): put(b, tarjeta("a", 230, 330, 260), x, 900 + bob(t, 6, 1.2, j), pop(t, .1 + j * .12, .3), r)
+    chk(b, t, 540, 690, 160, .8)
 def S32(b, t, T):
-    bg(b, "menta", t); titulo(b, "CORTAS Y\n*DIVERTIDAS", t, 0, 290, 112); put(b, A.kid("risa"), 540, 920 + bob(t, 7), .85 * pop(t, .1, .4), bob(t, 2, 1)); estrellas(b, t, .4, (540, 860), 6, 340)
+    bg(b, "cielo", t); titulo(b, "MAÑANA,\n*OTRA VEZ", t, 0, 290, 118); put(b, A.sol(420), 540, 900 + bob(t, 8, 1.4), pop(t, .15, .4), t * 20)
 def S33(b, t, T):
-    bg(b, "cielo", t); titulo(b, "ENLACE EN\n*MI PERFIL", t, 0, 300, 124); put(b, A.texto("@escribirconpinti", 72, (255, 255, 255), 9, "baloo"), 540, 700, pop(t, .4)); per(b, "m", "feliz", t, 540, 1010, .75)
+    bg(b, "menta", t); titulo(b, "MEJORA\n*SIN PELEAR", t, 0, 290, 108); hoja_esc(b, 540, 960, .72, 0, t, .1, 1.5, ["a a a a"], "limpia", True, .4); estrellas(b, t, 1.2, (540, 960), 6, 330)
+def S34(b, t, T):
+    bg(b, "lila", t); per(b, "m", "neutral", t, 540, 880, .85); frase(b, t, "¿Qué le cuesta\nmás?", 540, 520, 70, .2, tail="left")
+def S35(b, t, T):
+    bg(b, "cielo", t); titulo(b, "DÉJALO EN\n*COMENTARIOS", t, 0, 300, 108); per(b, "m", "feliz", t, 540, 1000, .75)
 
-_W = [0,4,8,13,17,21,25,28,34,41,45,51,56,61,65,70,75,81,86,91,96,102,109,116,122,126,130,137,143,146,151,159,162,165]
-_F = [globals()["S%02d" % i] for i in range(34)]
+_W = [0,4,8,13,17,21,25,28,34,41,45,51,56,61,65,70,75,81,86,91,96,102,109,116,122,126,130,137,143,146,151,154,157,160,166,175]
+_F = [globals()["S%02d" % i] for i in range(36)]
 SHOTS = [(w, f, [('golpe' if i % 2 else 'brillo', 0.15, -10)], i == 0) for i, (w, f) in enumerate(zip(_W, _F))]
 
 def _b(i): return ta(i) - 0.04
