@@ -12,7 +12,7 @@ TMP = os.path.join(HERE, "tmp2"); os.makedirs(TMP, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
 J = json.load(open(os.path.join(DESC, "voz.json"), encoding="utf-8"))
 def ta(i): return J[i]["inicio"]
-TOTAL = float(math.ceil(J[-1]["fin"] + 0.6))
+TOTAL = float(math.ceil(J[-1]["fin"] + 0.2))
 WORDS = [(x["p"].strip('"“”'), x["inicio"], x["fin"]) for x in J]
 
 # ---------------------------------------------------------------- utilidades
