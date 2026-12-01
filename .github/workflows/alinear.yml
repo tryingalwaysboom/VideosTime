@@ -21,7 +21,7 @@ jobs:
           m = WhisperModel("medium", device="cpu", compute_type="int8")
           for marca in glob.glob("descargas/**/alinear.txt", recursive=True):
               carpeta = os.path.dirname(marca)
-              lang = open(marca).read().strip(); lang = lang if lang in ("en", "es", "pt") else "es"
+              lang = open(marca).read().strip(); lang = lang if lang in ("en", "es", "pt", "de") else "es"
               for mp3 in sorted(glob.glob(os.path.join(carpeta, "*.mp3"))):
                   if os.path.exists(mp3[:-4] + ".json"): continue   # ya alineado
                   segs, _ = m.transcribe(mp3, language=lang, word_timestamps=True, beam_size=5)
