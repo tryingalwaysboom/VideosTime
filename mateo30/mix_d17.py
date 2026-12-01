@@ -14,15 +14,15 @@ def gate(nombre, tramos, out):
 
 def efectos():
     g = lambda n, tr: gate(n, tr, os.path.join(TMP, n + "_gate.wav")); st = {f.__name__: t for t, f in SCENES}
-    # la crayola solo mientras la punta se mueve: la E copiada debajo (palo y tres dientes)
-    cray = [(st["copia17"] + .5, V.T_TRES - .2), (V.T_TRES, V.T_TRES + .9)]
+    # la crayola solo mientras la punta se mueve: los tres intentos escritos a mano y la raya del techo
+    cray = [(S("R05") + .1, V.T_LAM - .15), (V.T_YLAE + .12, E("R05") + .12), (S("R06") + .05, V.T_COMO + .1), (V.T_TRU + .3, V.T_CADA + .4),
+            (V.T_P1 + .08, V.T_P2 - .04), (V.T_P2 + .08, V.T_P3 - .04), (V.T_P3 + .08, V.T_P4 - .04), (V.T_P4 + .1, V.T_FIN9)]
     e = [(g("crayola", sorted(cray)), 0, -8),
          (sx("teclea"), .15, -9), (sx("borrar"), V.T_YEL + .15, -9), (sx("brillo"), st["ayer17"] + .2, -11), (sx("borrar"), V.T_HOYLA + .15, -9),
          (sx("brillo"), st["buzon17"] + .75, -10), (sx("lapiz"), V.T_SEME + .1, -10),
-         (sx("teclea"), V.T_ARMA + .1, -11), (sx("teclea"), V.T_ARMA + .5, -11), (sx("borrar"), V.T_ARMA + 1.15, -11),
-         (sx("teclea"), st["meta17"] + .3, -11), (sx("teclea"), st["meta17"] + .7, -11), (sx("borrar"), V.T_YSE - .05, -11),
-         (sx("brillo"), V.T_CIN + .1, -10), (sx("teclea"), V.T_P1 + .3, -10), (sx("teclea"), V.T_P2 + .3, -10), (sx("teclea"), V.T_P3 + .3, -10), (sx("teclea"), V.T_P4 + .3, -10),
-         (sx("brillo"), V.T_P4 + .6, -9), (sx("brillo"), V.T_LOA + .5, -9), (sx("brillo"), V.T_SIN + .05, -8), (sx("brillo"), V.T_YANO + .05, -11),
+         (sx("teclea"), V.T_LAM + .25, -11), (sx("borrar"), E("R05") - .1, -11), (sx("teclea"), V.T_COMO + .12, -11), (sx("borrar"), E("R06") - .2, -11),
+         (sx("brillo"), V.T_REG + .1, -10), (sx("teclea"), V.T_PISO, -10), (sx("teclea"), V.T_TECHO, -10),
+         (sx("brillo"), V.T_FIN9, -9), (sx("brillo"), V.T_TOD10 + .1, -8), (sx("brillo"), V.T_YANO + .05, -11),
          (sx("teclea"), V.T_YCON + .1, -11), (sx("brillo"), V.T_A, -9), (sx("brillo"), V.T_B, -9)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -13))

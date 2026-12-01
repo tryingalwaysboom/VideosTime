@@ -28,8 +28,8 @@ DIAS_FALTAN = 13; LETRAS_ON = "MAT"          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .1, "L03": .2, "L04": .15, "L05": .25, "L06": .2, "L07": .12, "L08": .25, "L09": .3, "L10": .12, "L11": .25, "M11": .2, "L12": .3, "L13": .25, "L14": .35}
-FLEX = ("L02", "L04", "L07", "L08", "L10", "L12")
+BASE = {"L02": .1, "L03": .2, "R04": .15, "R05": .25, "R06": .2, "R07": .12, "R08": .25, "R09": .3, "R10": .12, "M11": .2, "L12": .3, "R13": .25, "L14": .35}
+FLEX = ("L02", "R04", "R07", "R08", "R10", "L12")
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L14"][1] - .1 + COLA
 OBJ = float(math.ceil(_fin))                                                 # segundos enteros, sin relleno (guía, 26 nov)
@@ -1338,53 +1338,76 @@ def _peine(n, roto):
 def peine(c, cx, cy, s, rot=0, n=3, roto=False): paste_rot(c, _peine(n, roto), cx, cy, s, rot)
 
 
-# ================================================================ ESCENAS DEL DÍA 17 — «El rompecabezas» (ganó QUE LA TERMINE HOY)
-# MOLDE de los Días 10, 11 y 16: lección con error → corrección → regla dicha en voz (el ORDEN de las letras, con el truco de cada una); carta de Rex;
-# tres intentos con los pedazos (TAME, META, MATE); papá mudo en la puerta (trae la cinta); victoria; la E copiada bien (se enciende en la barra y se queda).
+# ================================================================ ESCENAS DEL DÍA 17 — «La regla» (ganó QUE LA TERMINE HOY) · VERSIÓN 2: TODO ESCRITURA
+# MOLDE de los Días 10, 11 y 16: lección NUEVA con error → corrección → truco dicho en voz (todas las letras del mismo tamaño: cada una toca el piso y el techo);
+# carta de Rex; tres intentos ESCRITOS a mano (le crecen, se le van cuesta arriba, del piso al techo); papá mudo en la puerta (trae la regla); victoria; la E se enciende y se queda.
 from PIL import ImageChops
-SX17 = (195, 425, 655, 885); PY17 = 760; CINTA = (238, 216, 150); CINTA_S = (204, 178, 110)
-_LET17 = {"M": [[(40, 230), (42, 50), (110, 150), (178, 50), (180, 230)]], "A": [[(40, 230), (110, 50), (180, 230)], [(72, 162), (148, 162)]],
-          "T": [[(40, 52), (180, 52)], [(110, 52), (110, 230)]], "E": [[(54, 50), (54, 230)], [(54, 50), (172, 50)], [(54, 140), (160, 140)], [(54, 230), (172, 230)]]}
-@lru_cache(8)
-def _pieza(ch):
-    """Un pedazo de hoja rasgada con una letra de Mateo a crayola."""
-    K = 2; w, h = 220, 280; im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(ord(ch) * 7)
-    P = [(x, 8 + r.uniform(0, 14)) for x in range(10, w - 5, 28)] + [(w - 8 - r.uniform(0, 14), y) for y in range(20, h - 5, 30)] + [(x, h - 8 - r.uniform(0, 14)) for x in range(w - 12, 5, -28)] + [(8 + r.uniform(0, 14), y) for y in range(h - 20, 10, -30)]
-    P = [(x * K, y * K) for x, y in P]; d.polygon([(x + 8 * K, y + 10 * K) for x, y in P], fill=(120, 88, 56, 150)); d.polygon(P, fill=(252, 251, 246)); d.line(P + [P[0]], fill=(196, 176, 142), width=4 * K, joint="curve")
-    for st in _LET17[ch]:
-        pts = [(x * K, y * K) for x, y in st]; d.line(pts, fill=VERDE, width=24 * K, joint="curve")
-        for p in pts: d.ellipse((p[0] - 12 * K, p[1] - 12 * K, p[0] + 12 * K, p[1] + 12 * K), fill=VERDE)
-    return im.resize((w, h), Image.LANCZOS)
-def pieza(c, ch, cx, cy, s=1.0, rot=0): paste_rot(c, _pieza(ch), cx, cy, s, rot)
+PISO = 1200; TECHO = 940; HX0, HY0, HX1, HY1 = 40, 690, 1040, 1270; LAPIZ = (63, 127, 208); REGLA = (250, 206, 84); REGLA_S = (214, 164, 50)
+E17C = _e16(540, (-152, 0, 152), 281)
+def L17(ch, cx, base, h, w, seed):
+    """Trazos de una letra de Mateo a crayola, apoyada en «base», de alto h y ancho w."""
+    j = 1.2 + h / 160
+    if ch == "M": return [letraM(cx - w / 2, base - h, w, h, seed, j=round(j, 2))]
+    if ch == "A": return [_poli([(cx - w / 2, base), (cx, base - h), (cx + w / 2, base)], 9, seed, j), _poli([(cx - w * .3, base - h * .36), (cx + w * .3, base - h * .36)], 6, seed + 1, j * .8)]
+    if ch == "T": return [_poli([(cx, base - h), (cx, base)], 7, seed, j * .8), _poli([(cx - w / 2, base - h), (cx + w / 2, base - h)], 6, seed + 1, j * .8)]
+    x = cx - w / 2; return [_poli([(x, base - h), (x, base)], 8, seed, j * .8)] + [_poli([(x, y), (x + w, y + 2)], 6, seed + 1 + i, j * .7) for i, y in enumerate((base - h, base - h / 2, base))]
+def _pal(spec, seed): return [L17(ch, cx, b, h, w, seed + i * 7) for i, (ch, cx, b, h, w) in enumerate(spec)]
+SP1 = (("M", 150, PISO, 84, 84), ("A", 310, PISO, 150, 116), ("T", 490, PISO, 236, 150), ("E", 790, PISO, 420, 230))               # 1.º: le crecen
+SP2 = (("M", 170, PISO, 150, 124), ("A", 400, PISO - 132, 150, 120), ("T", 630, PISO - 264, 150, 124), ("E", 850, PISO - 400, 150, 112))   # 2.º: cuesta arriba
+CX3 = (190, 420, 650, 870)
+SP3 = tuple((ch, x, PISO, PISO - TECHO, 150) for ch, x in zip("MATE", CX3))                                                         # 3.º: del piso al techo
+W1, W2, W3 = _pal(SP1, 301), _pal(SP2, 341), _pal(SP3, 381)
+TECHO_L = _poli([(84, TECHO), (996, TECHO)], 16, 399, 1.0)
+ESC2 = [(60, PISO + 14), (285, PISO + 14), (285, PISO - 118), (515, PISO - 118), (515, PISO - 250), (745, PISO - 250), (745, PISO - 386), (1010, PISO - 386)]
 @lru_cache(1)
 def _hoja17():
-    """La mesa con una hoja limpia: arriba se arma el nombre con los pedazos; abajo, la raya para copiar la E."""
+    """La mesa con una hoja limpia y su raya de abajo: el «piso»."""
     im = Image.new("RGBA", (W, H), (214, 170, 116, 255)); d = ImageDraw.Draw(im); r = random.Random(17)
     for i in range(26): y = r.randint(0, H); d.line((0, y, W, y + r.randint(-20, 20)), fill=(204, 158, 104), width=r.randint(3, 7))
-    d.rounded_rectangle((54, 588, 1054, 1248), 18, fill=(150, 112, 74)); d.rounded_rectangle((40, 570, 1040, 1230), 18, fill=(250, 240, 214), outline=OL, width=7)
-    for x in SX17: d.rounded_rectangle((x - 104, PY17 - 134, x + 104, PY17 + 134), 14, outline=(206, 190, 150), width=5)
-    d.line((690, 1176, 1010, 1176), fill=(120, 140, 180), width=8)
+    d.rounded_rectangle((HX0 + 14, HY0 + 18, HX1 + 14, HY1 + 18), 18, fill=(150, 112, 74)); d.rounded_rectangle((HX0, HY0, HX1, HY1), 18, fill=(252, 251, 246), outline=OL, width=7)
+    d.line((84, PISO + 14, 996, PISO + 14), fill=(120, 140, 180), width=8)
     return im
-ESP17 = {"M": (250, 1420, -24), "A": (800, 1330, 18), "T": (520, 1520, 38), "E": (900, 1560, -14)}
-def puzzle17(T, orden, us, cinta=0.0, eus=None, mano_=True):
-    """Los pedazos: cada uno va de donde quedó tirado a su casilla (us = avance por pedazo, en el orden dado). Devuelve (lienzo, punta)."""
+def regla17(c, cx, cy, s=1.0, rot=0, largo=900):
+    """La regla amarilla de papá, con sus rayitas."""
+    K = 2; w, h = largo, 96; im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w * K - 1, h * K - 1), 10 * K, fill=REGLA, outline=OL, width=6 * K); d.line((8 * K, 14 * K, (w - 8) * K, 14 * K), fill=(255, 232, 150), width=6 * K)
+    for i, x in enumerate(range(24, w - 10, 22)):
+        l = 44 if i % 5 == 0 else 24; d.line((x * K, (h - 6) * K, x * K, (h - 6 - l) * K), fill=OL, width=3 * K)
+        if i % 5 == 0 and x < w - 40: d.text(((x + 12) * K, 30 * K), str(i // 5), font=font(F_BAL, 26 * K), fill=REGLA_S, anchor="mm")
+    paste_rot(c, im.resize((w, h), Image.LANCZOS), cx, cy, s, rot)
+def tramos(T, t0, t1, n, g=.04):
+    """n avances seguidos, repartidos entre t0 y t1 (un trazo tras otro, sin pausas)."""
+    d = (t1 - t0) / n; return [u_(T, t0 + i * d, max(.08, d - g)) for i in range(n)]
+def hoja17(T, WL=None, us=None, techo=0.0, regla_x=None, esc=0.0, mano_=True, brillo=None):
+    """La hoja con un intento escrito trazo a trazo (us = avance de cada trazo, en orden). techo = cuánto lleva la raya de arriba; devuelve (lienzo, punta)."""
     c = _hoja17().copy(); tip = None
-    for i, ch in enumerate(orden):
-        u = ease(clamp(us[i])); x0, y0, r0 = ESP17[ch]; x = x0 + (SX17[i] - x0) * u; y = y0 + (PY17 - y0) * u - 60 * math.sin(PI_ * u)
-        pieza(c, ch, x, y, 1.0, r0 * (1 - u) + (3, -2, 2, -3)[i] * u + 2 * math.sin(T * 5 + i) * (1 - u))
-    if cinta > 0:
-        for j, x in enumerate((310, 540, 770)):
-            k = pop(T, cinta + j * .14, .2)
+    if brillo is not None:                       # las dos rayas se iluminan: piso y/o techo
+        for y, k in ((PISO + 14, brillo[0]), (TECHO, brillo[1])):
             if k > 0:
-                t = Image.new("RGBA", (int(76 * k) + 2, int(230 * k) + 2), (0, 0, 0, 0)); ImageDraw.Draw(t).rounded_rectangle((0, 0, t.width - 1, t.height - 1), 8, fill=CINTA + (220,), outline=CINTA_S, width=4); paste_rot(c, t, x, PY17, 1.0, (8, -6, 5)[j])
-    if eus:
-        for st, u in zip(E17B, eus):
+                lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(lay).rounded_rectangle((70, y - 22, 1010, y + 22), 22, fill=AMA + (int(150 * k),)); c.alpha_composite(lay)
+    if techo > 0:
+        pts = parcial(TECHO_L, techo)
+        if len(pts) >= 2: ImageDraw.Draw(c).line(pts, fill=LAPIZ, width=8, joint="curve")
+        if 0 < techo < 1: tip = pts[-1]
+    if esc > 0:
+        pts = parcial(_poli(ESC2, 8, 5, .1), esc)
+        if len(pts) >= 2: ImageDraw.Draw(c).line(pts, fill=(240, 150, 40), width=9, joint="curve")
+    if WL:
+        k = 0; flat = [st for L in WL for st in L]
+        for st, u in zip(flat, us):
             t_ = trazos9(c, [st], u, VERDE, 22)
             if 0 < u < 1: tip = t_
+    if regla_x is not None: regla17(c, regla_x, TECHO - 52, 1.0, 0)
     if tip and mano_: mano(c, tip, T, .62, "mano_crayola")
     return c, tip
-E17B = [_poli([(846, 950), (846, 1166)], 7, 271, 2.0)] + [_poli([(846, y), (958, y + 2)], 5, 272 + i, 1.8) for i, y in enumerate((950, 1058, 1166))]
-E17C = _e16(540, (-152, 0, 152), 281)
+N1, N2, N3 = 9, 9, 9
+@lru_cache(1)
+def _full17():
+    c, _ = hoja17(0, W3, [1] * N3, techo=1, mano_=False); return c
+@lru_cache(2)
+def _mini17(solo_e=False):
+    im = _full17().crop((CX3[3] - 150, TECHO - 70, HX1, HY1) if solo_e else (HX0, HY0 + 150, HX1, HY1)); m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 18, fill=255)
+    im = im.copy(); ImageDraw.Draw(im).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 18, outline=OL, width=7); im.putalpha(m); return im
 @lru_cache(2)
 def _papel17(k):
     """Hojas para rasgar: 0 = la de los tres intentos de ayer; 1 = la E terminada, sola en su hoja."""
@@ -1455,9 +1478,9 @@ def pedazos17(T, t0):
     if k > 0: rotulo(c, "HOY LA HIZO PEDAZOS", 540, 395, 78, ROJO, CREMA, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 4 · su dinosaurio le deja una carta: «Se me rompió tu nombre. ¿Me lo armas?»
-T_SEME = WW("L04", "se") - .15
-@esc(S("L04") - .15, True)
+# ---------------------------------------------------------------- 4 · su dinosaurio le deja una carta: «Se me rompió tu nombre. ¿Me lo escribes de nuevo?»
+T_SEME = WW("R04", "se") - .15
+@esc(S("R04") - .15, True)
 def buzon17(T, t0):
     c = _mesa(T, t0, 1.05); caja(c, 520, 980, 1.2); rx, ry = ranura_xy(520, 980, 1.2); v = u_(T, t0 + .35, .5)
     if v > 0: sobre(c, rx + 10, ry - 20 - 400 * v, .4 + .5 * v, 6); chispas(c, rx, ry - 300, T, t0 + .75, 5, 220, 71)
@@ -1465,122 +1488,137 @@ def buzon17(T, t0):
     k = pop(T, t0 + .12, .22)
     if k > 0: rotulo(c, "SU DINOSAURIO LE DEJA UNA CARTA", 540, 395, 54, VERDE_C, CREMA, -3, k=k)
     return c
-C17 = mk_carta("L04", [("Se me rompió", (6, 7, 8), 500), ("tu nombre.", (9, 10), 680), ("¿Me lo armas?", (11, 12, 13), 860)], 47, rojas=()); T_H17 = E("L04") + .1
+C17 = mk_carta("R04", [("Se me rompió", (6, 7, 8), 470), ("tu nombre.", (9, 10), 630), ("¿Me lo escribes", (11, 12, 13), 790), ("de nuevo?", (14, 15), 950)], 47, rojas=()); T_H17 = E("R04") + .1
 @esc(T_SEME, True)
 def carta17(T, t0):
     c = _mesa(T, t0, 1.05); nota_base(c); carta(c, C17, T, T_H17)
     return view(c, 540, 800, 1.0 + .08 * u_(T, t0, 3))
 
-# ---------------------------------------------------------------- 5 · primer intento: arma «TAME»
-T_ARMA = WW("L05", "arma") - .2
-@esc(S("L05") - .2, True)
-def tame17(T, t0):
-    us = [u_(T, T_ARMA + i * .2, .4) for i in range(4)]; c, _ = puzzle17(T, "TAME", us); mal11(c, T, T_ARMA + 1.15, 960, PY17 - 170)
-    c = view(c, 540, 900, 1.0 + .1 * u_(T, t0, 2.4)); intento(c, "1.er", "«TAME»", pop(T, t0 + .1, .22), pop(T, T_ARMA + .9, .22))
+# ---------------------------------------------------------------- 5 · primer intento: las letras le crecen. La M chiquita… y la E gigante
+T_LAM = WW("R05", "la", 1) - .12; T_YLAE = WW("R05", "y") - .12
+def _us1(T): return tramos(T, S("R05") + .1, T_LAM - .15, 5) + tramos(T, T_YLAE + .12, E("R05") + .12, 4)
+@esc(S("R05") - .2, True)
+def crecen17(T, t0):
+    c, _ = hoja17(T, W1, _us1(T)); q = T >= WW("R05", "las") - .1; c = view(c, 420 if q else 540, 1010 if q else 1000, (1.32 if q else 1.0) + .08 * u_(T, t0, 3.5)); intento(c, "1.er", "LAS LETRAS LE CRECEN", pop(T, t0 + .1, .22), pop(T, WW("R05", "las") - .1, .22))
+    return c
+@esc(T_LAM)
+def chica17(T, t0):
+    c, _ = hoja17(T, W1, _us1(T)); d = ImageDraw.Draw(c); k = pop(T, t0 + .25, .25)
+    if k > 0:                                    # una flechita que mide lo chiquita que quedó
+        r = 86 * k * (1 + .04 * math.sin(T * 10)); d.ellipse((150 - r, PISO - 40 - r * .8, 150 + r, PISO - 40 + r * .8), outline=ROJO, width=8)
+    c = view(c, 300, 1110, 2.0 - .12 * u_(T, t0, 2)); rotulo(c, "LA M CHIQUITA…", 540, 400, 84, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_YLAE)
+def gigante17(T, t0):
+    c, _ = hoja17(T, W1, _us1(T)); mal11(c, T, E("R05") - .1, 960, 760)
+    c = view(c, 640, 990, 1.3 - .22 * u_(T, t0, E("R05") - t0)); rotulo(c, "…¡Y LA E GIGANTE!", 540, 400, 84, ROJO, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
     return c
 
-# ---------------------------------------------------------------- 6 · segundo: «META». Y se ríe sin querer
-T_META = WI("L06", 1) - .25; T_YSE = WW("L06", "y") - .1
-@esc(S("L06") - .2, True)
-def meta17(T, t0):
-    us = [u_(T, t0 + .25 + i * .18, .38) for i in range(4)]; c, _ = puzzle17(T, "META", us); mal11(c, T, T_YSE - .05, 960, PY17 - 170)
-    c = view(c, 540, 900, 1.0 + .1 * u_(T, t0, 2.4)); intento(c, "2.º", "«META»", pop(T, t0 + .1, .22), pop(T, T_META + .35, .22))
+# ---------------------------------------------------------------- 6 · segundo: se le van cuesta arriba. Como una escalera
+T_COMO = WW("R06", "como") - .12
+def _us2(T): return tramos(T, S("R06") + .05, T_COMO + .1, 9)
+@esc(S("R06") - .2, True)
+def arriba17(T, t0):
+    c, _ = hoja17(T, W2, _us2(T)); q = T >= WW("R06", "cuesta") - .1; c = view(c, 620 if q else 420, 980 if q else 1100, (1.3 if q else 1.15) + .06 * u_(T, t0, 3)); intento(c, "2.º", "SE LE VAN CUESTA ARRIBA", pop(T, t0 + .1, .22), pop(T, WW("R06", "se") - .1, .22))
     return c
-@esc(T_YSE)
-def rie17(T, t0):
-    c = cocina(); s = 1.5 + .08 * u_(T, t0, 2); mateo(c, "feliz", 540, 930 - 14 * abs(math.sin(T * 10)), s, T, blink=False)
+@esc(T_COMO)
+def escalera17(T, t0):
+    c, _ = hoja17(T, W2, _us2(T), esc=u_(T, t0 + .12, .5)); mal11(c, T, E("R06") - .2, 990, 760)
+    u = ease(u_(T, t0, .9)); c = view(c, 380 + 300 * u, 1100 - 190 * u, 1.3); rotulo(c, "COMO UNA ESCALERA", 540, 400, 80, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 7 · «¡Se me escapan del papel!»
+T_DELP = WW("R07", "del") - .1
+@esc(S("R07") - .15)
+def escapan17(T, t0):
+    c = cocina(10); s = 1.25 + .06 * u_(T, t0, 2); mateo(c, "enojado", 330, 930 - 10 * abs(math.sin(T * 9)), s, T, "R07", blink=False); v = u_(T, t0, 1.9)
+    for i, ch in enumerate("MATE"): tiza(c, ch, 650 + i * 95 + 60 * v, 1130 - i * 120 - 160 * v, 150, VERDE, -14 + i * 9 + 20 * v, f=F_BAL, stroke=3, borde=True)
     k = pop(T, t0 + .06, .22)
-    if k > 0: rotulo(c, "Y SE RÍE SIN QUERER", 540, 395, 80, AMA, OL, -3, k=k)
+    if k > 0: rotulo(c, "«¡SE ME ESCAPAN", 420, 375, 84, AMA, OL, -3, k=k)
+    k = pop(T, T_DELP, .22)
+    if k > 0: rotulo(c, "DEL PAPEL!»", 660, 500, 84, CREMA, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 7 · «¡Meta! ¡Llegué primero!»
-T_LLE = WW("L07", "llegué") - .1
-@esc(S("L07") - .15)
-def llegue17(T, t0):
-    c = cocina(10); s = 1.25 + .06 * u_(T, t0, 2); mateo(c, "feliz", 360, 900 - 18 * abs(math.sin(T * 9)), s, T, "L07", blink=False)
-    for i, ch in enumerate("META"): pieza(c, ch, 700 + (i % 2) * 190, 900 + (i // 2) * 250 + 6 * math.sin(T * 5 + i), .8, (-6, 5, 4, -5)[i])
-    k = pop(T, t0 + .06, .22)
-    if k > 0: rotulo(c, "«¡META!", 400, 375, 104, AMA, OL, -3, k=k)
-    k = pop(T, T_LLE, .22)
-    if k > 0: rotulo(c, "¡LLEGUÉ PRIMERO!»", 630, 500, 72, CREMA, OL, 3, k=k)
-    return c
-
-# ---------------------------------------------------------------- 8 · papá aparece en la puerta. Y hoy trae la cinta adhesiva
-T_YHOY = WW("L08", "y") - .1; T_CIN = WW("L08", "cinta") - .15
-@esc(S("L08") - .15)
+# ---------------------------------------------------------------- 8 · papá aparece en la puerta. Y hoy trae una regla
+T_YHOY = WW("R08", "y") - .1; T_REG = WW("R08", "y") + .25
+@esc(S("R08") - .15)
 def papa17(T, t0):
     z = 1.2 + .1 * u_(T, t0, 3); c = puerta(T, 540, 880, z, abierta=ease(u_(T, t0, .5)), papa=u_(T, t0 + .2, .4))
     k = pop(T, t0 + .1, .22)
     if k > 0: rotulo(c, "PAPÁ APARECE EN LA PUERTA", 540, 390, 62, CREMA, OL, -3, k=k)
     return c
 @esc(T_YHOY)
-def cinta_e17(T, t0):
-    z = 1.7 + .1 * u_(T, t0, 3); c = puerta(T, 560, 800, z, abierta=1, papa=1); k = pop(T, T_CIN, .3)
-    if k > 0: cinta17(c, 760, 1010 + 8 * math.sin(T * 5), 1.0 * k, 10 * math.sin(T * 3)); chispas(c, 760, 1010, T, T_CIN + .1, 5, 220, 172)
+def regla_e17(T, t0):
+    z = 1.7 + .1 * u_(T, t0, 3); c = puerta(T, 560, 800, z, abierta=1, papa=1); k = pop(T, t0 + .25, .3)
+    if k > 0: regla17(c, 700, 1040 + 8 * math.sin(T * 5), .78 * k, -58 + 5 * math.sin(T * 3), 620); chispas(c, 700, 1040, T, t0 + .35, 5, 240, 172)
     k = pop(T, t0 + .06, .22)
-    if k > 0: rotulo(c, "HOY TRAE LA CINTA", 540, 390, 80, AMA, OL, 3, k=k)
+    if k > 0: rotulo(c, "HOY TRAE UNA REGLA", 540, 390, 80, AMA, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 9 · tercer intento. Primero las montañas. Después la A. Luego el poste. Y al final, el peine (la regla, dicha en voz)
-T_P1 = WW("L09", "primero") - .12; T_P2 = WW("L09", "después") - .12; T_P3 = WW("L09", "luego") - .12; T_P4 = WW("L09", "y") - .12
-def _us9(T): return [u_(T, t + .12, .45) for t in (T_P1, T_P2, T_P3, T_P4)]
-@esc(S("L09") - .2, True)
+# ---------------------------------------------------------------- 9 · tercer intento. El truco: cada letra toca el piso… y toca el techo. Las montañas, la A, el poste y el peine
+T_TRU = WW("R09", "el") - .12; T_CADA = WW("R09", "cada") - .12; T_YTOCA = WW("R09", "y") - .12; T_TECHO = WW("R09", "techo") - .1; T_PISO = WW("R09", "piso") - .1
+T_P1 = WW("R09", "las") - .12; T_P2 = WW("R09", "la", 1) - .12; T_P3 = WW("R09", "el", 3) - .12; T_P4 = WW("R09", "y", 1) - .12; T_FIN9 = E("R09") + .05
+def _us3(T): return tramos(T, T_P1 + .08, T_P2 - .04, 1) + tramos(T, T_P2 + .08, T_P3 - .04, 2) + tramos(T, T_P3 + .08, T_P4 - .04, 2) + tramos(T, T_P4 + .1, T_FIN9, 4)
+def _techo(T): return u_(T, T_TRU + .3, T_CADA - T_TRU + .1)
+def _rx(T): return 540 - 1100 * (1 - ease(u_(T, T_TRU, .3))) + 1200 * ease(u_(T, T_P1 - .3, .3))
+@esc(S("R09") - .2, True)
 def tercero17(T, t0):
-    c, _ = puzzle17(T, "MATE", [0, 0, 0, 0]); c = view(c, 540, 1150, 1.0 + .1 * u_(T, t0, 2)); intento(c, "3.er", "CADA LETRA, SU TURNO", pop(T, t0 + .1, .22), pop(T, t0 + .4, .22))
+    c, _ = hoja17(T, None, None, techo=_techo(T), regla_x=_rx(T) if T >= T_TRU else None); c = view(c, 540, 1040, 1.0 + .1 * u_(T, t0, 2))
+    intento(c, "3.er", "EL TRUCO DE LA REGLA", pop(T, t0 + .1, .22), pop(T, T_TRU, .22))
+    return c
+def _marca(c, txt, y, k, col):
+    if k > 0: rotulo(c, txt, 880, y, 46, col, CREMA, -4, k=k)
+@esc(T_CADA, True)
+def piso17(T, t0):
+    p = .5 + .5 * math.sin(T * 12); c, _ = hoja17(T, None, None, techo=_techo(T), regla_x=_rx(T), brillo=(u_(T, T_PISO, .15) * (.6 + .4 * p), 0)); _marca(c, "PISO", PISO + 14, pop(T, T_PISO, .2), LAPIZ)
+    c = view(c, 600, 1130, 1.45 + .1 * u_(T, t0, 2)); rotulo(c, "CADA LETRA TOCA EL PISO…", 540, 400, 64, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_YTOCA)
+def techo17(T, t0):
+    p = .5 + .5 * math.sin(T * 12); c, _ = hoja17(T, None, None, techo=1, regla_x=_rx(T), brillo=(.5, u_(T, T_TECHO, .15) * (.6 + .4 * p))); _marca(c, "PISO", PISO + 14, 1, LAPIZ); _marca(c, "TECHO", TECHO, pop(T, T_TECHO, .2), ROJO)
+    c = view(c, 600, 1040, 1.3 - .1 * u_(T, t0, 2)); rotulo(c, "…Y TOCA EL TECHO", 540, 400, 84, AMA, OL, 3, k=pop(T, t0 + .05, .22) or .01)
     return c
 def _paso17(T, t0, i, txt, col, fg):
-    c, _ = puzzle17(T, "MATE", _us9(T)); c = view(c, 300 + SX17[i] * .45, 900, 1.25 + .1 * u_(T, t0, 2))
-    rotulo(c, txt, 540, 400, 70, col, fg, -3 if i % 2 == 0 else 3, k=pop(T, t0 + .04, .2) or .01)
+    c, _ = hoja17(T, W3, _us3(T), techo=1, regla_x=_rx(T) if T < T_P1 + .1 else None); c = view(c, 300 + CX3[i] * .45, 1010, 1.45 + .1 * u_(T, t0, 1.5))
+    rotulo(c, txt, 380, 400, 76, col, fg, -3 if i % 2 == 0 else 3, k=pop(T, t0 + .04, .2) or .01)
     return c
 @esc(T_P1, True)
-def paso1_17(T, t0): return _paso17(T, t0, 0, "PRIMERO: LAS MONTAÑAS", AMA, OL)
+def paso1_17(T, t0): return _paso17(T, t0, 0, "LAS MONTAÑAS", AMA, OL)
 @esc(T_P2, True)
-def paso2_17(T, t0): return _paso17(T, t0, 1, "DESPUÉS: LA A", CREMA, OL)
+def paso2_17(T, t0): return _paso17(T, t0, 1, "LA A", CREMA, OL)
 @esc(T_P3, True)
-def paso3_17(T, t0): return _paso17(T, t0, 2, "LUEGO: EL POSTE", AMA, OL)
+def paso3_17(T, t0): return _paso17(T, t0, 2, "EL POSTE", AMA, OL)
 @esc(T_P4, True)
-def paso4_17(T, t0):
-    c = _paso17(T, t0, 3, "Y AL FINAL: EL PEINE", VERDE_C, CREMA)
-    return c
+def paso4_17(T, t0): return _paso17(T, t0, 3, "Y EL PEINE", VERDE_C, CREMA)
 
-# ---------------------------------------------------------------- 10 · «¡M, A, T, E! ¡Lo armé yo!»
-T_LOA = WI("L10", 4) - .1
-@esc(S("L10") - .15)
+# ---------------------------------------------------------------- 10 · «¡M, A, T, E! ¡Todas del mismo tamaño! ¡Como los grandes!» (la E se enciende en la barra y se queda)
+T_TOD10 = WW("R10", "todas") - .12; T_GRA = WW("R10", "como") - .12
+@esc(S("R10") - .12)
 def mate17(T, t0):
     c = cocina(); c.alpha_composite(Image.new("RGBA", (W, H), (255, 190, 90, 26))); s = 1.3 + .06 * u_(T, t0, 2)
-    mateo(c, "feliz", 540, 1010 - 14 * abs(math.sin(T * 9)), s, T, "L10", blink=False)
+    mateo(c, "feliz", 540, 1010 - 14 * abs(math.sin(T * 9)), s, T, "R10", blink=False)
     for i, ch in enumerate("MATE"):
-        k = pop(T, WI("L10", i) - .08, .2)
+        k = pop(T, WI("R10", i) - .08, .2)
         if k > 0: tiza(c, ch, 350 + i * 128, 470, 150 * k, (AMA, CREMA, VERDE_C, (120, 180, 255))[i], (-6, 3, -4, 5)[i], f=F_BAL, stroke=3, borde=True)
     return c
-@esc(T_LOA)
-def arme17(T, t0):
-    c, _ = puzzle17(T, "MATE", [1, 1, 1, 1], cinta=t0 + .1); chispas(c, 540, PY17, T, t0 + .5, 7, 380, 173); c = view(c, 540, 860, 1.05 + .1 * u_(T, t0, 2)); cabeza(c, "timido", 190, 1255, .74, T, "L10")
-    k = pop(T, t0 + .06, .22)
-    if k > 0: rotulo(c, "«¡LO ARMÉ YO!»", 540, 395, 96, AMA, OL, -3, k=k)
+@esc(T_TOD10)
+def tamano17(T, t0):
+    p = .5 + .5 * math.sin(T * 12); c, _ = hoja17(T, W3, [1] * N3, techo=1, mano_=False, brillo=(.4 + .5 * p, .4 + .5 * p)); chispas(c, 540, 1060, T, t0 + .1, 7, 420, 173)
+    c = view(c, 540, 1040, 1.02 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡TODAS DEL MISMO TAMAÑO!", 540, 400, 62, AMA, OL, -3, k=k)
     return c
-
-# ---------------------------------------------------------------- 11 · y debajo copia la E. Tres dientes. Sin tacharla (la E se enciende en la barra y se queda)
-T_TRES = WW("L11", "tres") - .15; T_SIN = WW("L11", "sin") - .12
-def _eus11(T, t0): return (u_(T, t0 + .5, max(.5, T_TRES - t0 - .7)),) + tuple(u_(T, T_TRES + i * .3, .26) for i in range(3))
-@esc(S("L11") - .15, True)
-def copia17(T, t0):
-    c, tip = puzzle17(T, "MATE", [1, 1, 1, 1], cinta=-9, eus=_eus11(T, t0)); c = view(c, 820, 980, 1.5 + .1 * u_(T, t0, 3))
-    if T < T_TRES: rotulo(c, "DEBAJO COPIA LA E", 540, 400, 78, CREMA, OL, -3, k=pop(T, t0 + .08, .22) or .01)
-    else: rotulo(c, "TRES DIENTES", 540, 400, 92, VERDE_C, CREMA, 3, k=pop(T, T_TRES, .22) or .01)
-    return c
-@esc(T_SIN)
-def sintachar17(T, t0):
-    c, _ = puzzle17(T, "MATE", [1, 1, 1, 1], cinta=-9, eus=(1, 1, 1, 1), mano_=False); chispas(c, 900, 1060, T, t0 + .05, 7, 230, 174); c = view(c, 700, 960, 1.25 + .1 * u_(T, t0, 2))
+@esc(T_GRA)
+def grandes17(T, t0):
+    c = cocina(); s = 1.2 + .06 * u_(T, t0, 2); mateo(c, "feliz", 290, 900 - 18 * abs(math.sin(T * 9)), s, T, "R10", blink=False); paste_rot(c, _mini17(), 810, 1060 + 8 * math.sin(T * 5), .5, 5 + 2 * math.sin(T * 4))
     k = pop(T, t0 + .05, .22)
-    if k > 0: rotulo(c, "¡SIN TACHARLA!", 540, 395, 96, AMA, OL, -3, k=k)
+    if k > 0: rotulo(c, "¡COMO LOS GRANDES!»", 540, 395, 80, VERDE_C, CREMA, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 11b · «¡Mira, papá! ¡La peiné yo! ¡Ya no es fea!» (cierra «la E es fea» del Día 16)
+# ---------------------------------------------------------------- 11 · «¡Mira, papá! ¡La peiné yo! ¡Ya no es fea!» (cierra «la E es fea» del Día 16)
 T_PEI17 = WW("M11", "la") - .1; T_YANO = WW("M11", "ya") - .12
 @esc(S("M11") - .15)
 def mira17(T, t0):
-    c = cocina(); s = 1.25 + .06 * u_(T, t0, 2); mateo(c, "feliz", 360, 900 - 16 * abs(math.sin(T * 9)), s, T, "M11", blink=False); pieza(c, "E", 820, 1020 + 8 * math.sin(T * 5), 1.35, 6 + 3 * math.sin(T * 4))
+    c = cocina(); s = 1.25 + .06 * u_(T, t0, 2); mateo(c, "feliz", 290, 900 - 16 * abs(math.sin(T * 9)), s, T, "M11", blink=False); paste_rot(c, _mini17(True), 870, 1030 + 8 * math.sin(T * 5), .8, 6 + 3 * math.sin(T * 4))
     k = pop(T, t0 + .06, .22)
     if k > 0: rotulo(c, "«¡MIRA, PAPÁ!", 410, 375, 92, AMA, OL, -3, k=k)
     k = pop(T, T_PEI17, .22)
@@ -1588,7 +1626,7 @@ def mira17(T, t0):
     return c
 @esc(T_YANO)
 def nofea17(T, t0):
-    c, _ = puzzle17(T, "MATE", [1, 1, 1, 1], cinta=-9, eus=(1, 1, 1, 1), mano_=False); corazones(c, 900, 1000, T, t0 + .05, 5, 175); c = view(c, 780, 980, 1.5 + .12 * u_(T, t0, 2)); cabeza(c, "timido", 190, 1240, .76, T, "M11")
+    c = _full17().copy(); chispas(c, 870, 1070, T, t0 + .05, 6, 260, 175); c = view(c, 760, 1060, 1.5 + .12 * u_(T, t0, 2))
     k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "¡YA NO ES FEA!»", 540, 395, 96, VERDE_C, CREMA, -3, k=k)
     return c
@@ -1612,13 +1650,13 @@ def suyo17(T, t0):
     if k > 0: rotulo(c, "ESCRIBIR EL SUYO?»", 640, 500, 76, ROJO, CREMA, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 13 · te quedas con la cinta en la mano. Y con ganas de hacer una llamada
-T_YCON = WW("L13", "y") - .12
-@esc(S("L13") - .15)
+# ---------------------------------------------------------------- 13 · te quedas con la regla en la mano. Y con ganas de hacer una llamada
+T_YCON = WW("R13", "y") - .12
+@esc(S("R13") - .15)
 def quedas17(T, t0):
-    c, _ = puzzle17(T, "MATE", [1, 1, 1, 1], cinta=-9, eus=(1, 1, 1, 1), mano_=False); c = borroso(c, 5, 50); cinta17(c, 540, 1000 + 10 * math.sin(T * 4), 1.7 + .1 * u_(T, t0, 2), 14 * math.sin(T * 2.4))
+    c = borroso(_full17().copy(), 5, 50); regla17(c, 540, 1000 + 10 * math.sin(T * 4), 1.0 + .08 * u_(T, t0, 2), -24 + 5 * math.sin(T * 2.4), 820)
     k = pop(T, t0 + .06, .22)
-    if k > 0: rotulo(c, "TE QUEDAS CON LA CINTA…", 540, 395, 68, CREMA, OL, -3, k=k)
+    if k > 0: rotulo(c, "TE QUEDAS CON LA REGLA…", 540, 395, 68, CREMA, OL, -3, k=k)
     return c
 @esc(T_YCON)
 def llamada17(T, t0):
@@ -1668,12 +1706,12 @@ def final(T, t0):
         r = 58 * kv; d = ImageDraw.Draw(c); d.ellipse((480 - r, 640 - r, 480 + r, 640 + r), fill=AMA, outline=OL, width=8); d.text((480, 638), "o", font=font(F_BAL, 84 * kv), fill=OL, anchor="mm")
     return c
 
-# la barra: la E se enciende cuando la copia bien, sin tacharla, y ya se queda encendida
-DIA_T[:] = [(T_SIN, DIAS_FALTAN, "MATE")]
+# la barra: la E se enciende cuando el nombre queda entero, del piso al techo, y ya se queda encendida
+DIA_T[:] = [(T_TOD10, DIAS_FALTAN, "MATE")]
 
 SC.sort(key=lambda x: x[0])
 SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
-IMPACTS = [.05, T_YEL + .2, T_NOSA, T_HOYLA + .2, T_ARMA + 1.1, T_CIN, T_P4 + .5, T_LOA, T_SIN, T_BRU]
+IMPACTS = [.05, T_YEL + .2, T_NOSA, T_HOYLA + .2, E("R05") - .1, E("R06") - .05, T_REG, T_TECHO, T_FIN9, T_TOD10, T_BRU]
 
 def hblur(im, k):
     if k < 2: return im
