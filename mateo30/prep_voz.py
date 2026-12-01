@@ -15,7 +15,7 @@ if EP in ("3", "4", "5", "6", "8"): TEMPO.update(N=1.04, K=1.0)
 if EP == "7": TEMPO.update(N=.96, K=1.0)
 if EP == "9": TEMPO.update(N=1.0, K=1.0)
 if EP == "10": TEMPO.update(N=1.04, K=1.0)
-if EP in ("11", "12", "13", "14", "15", "16"): TEMPO.update(N=1.03, K=1.0)
+if EP in ("11", "12", "13", "14", "15", "16", "17"): TEMPO.update(N=1.03, K=1.0)
 #   # día 7: narradora a su velocidad natural   # Mateo: más agudo sin cambiar la velocidad
 
 def lead_silence(f):
@@ -26,7 +26,7 @@ def lead_silence(f):
 
 offs = {}
 CUTS = {"L01": [(1.80, 2.05), (2.48, 2.60)]} if EP == "4" else ({"L01": [(2.82, 3.8)]} if EP == "9" else {})   # día 9: fuera la pausa larga antes de «te lo dijo tu esposo»
-if EP in ("11", "12", "13", "14", "15", "16"):      # día 11: fluido, sin pausas — se recortan los silencios de dentro de cada frase a unos 0,3 s
+if EP in ("11", "12", "13", "14", "15", "16", "17"):      # día 11: fluido, sin pausas — se recortan los silencios de dentro de cada frase a unos 0,3 s
     import glob as _g
     for _f in _g.glob(os.path.join(SRC, "*.json")):
         _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + .15, 2), round(_w[i + 1]["inicio"] - .15, 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > .42]
