@@ -21,6 +21,7 @@ LINEAS = [
  ("L09", "N", "[building up] Tercer intento. Primero las montañas. Después la a. Luego el poste. Y al final, el peine.", "*Tercer* intento. Primero las *montañas.* Después la *A.* Luego el *poste.* Y al final, el *peine.*"),
  ("L10", "K", "[very excited, proud kid] Eme, a, te, e. ¡Lo armé yo!", "¡*M, A, T, E!* ¡Lo *armé* yo!"),
  ("L11", "N", "[proud, tender] Y debajo copia la e. Tres dientes. Sin tacharla.", "Y debajo *copia* la E. *Tres* dientes. *Sin* tacharla."),
+ ("M11", "K", "[proud, sweet kid] ¡Mira, papá! ¡La peiné yo! ¡Ya no es fea!", "¡*Mira,* papá! ¡La *peiné* yo! ¡Ya *no* es fea!"),
  ("L12", "K", "[curious, quiet kid] Mami… ¿Bruno sí sabe escribir el suyo?", "Mami… ¿*Bruno* sí sabe escribir el *suyo?*"),
  ("L13", "N", "Te quedas con la cinta en la mano. Y con ganas de hacer una llamada.", "Te quedas con la *cinta* en la mano. Y con ganas de hacer una *llamada.*"),
  ("L14", "N", "¿Hablas con la mamá de Bruno… o le dices que no le haga caso? Vota y dime por qué.", "¿*Hablas* con la mamá de Bruno… o le dices que *no* le haga caso? *Vota* y dime por *qué.*"),
