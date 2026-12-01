@@ -28,7 +28,7 @@ DIAS_FALTAN = 13; LETRAS_ON = "MAT"          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .1, "L03": .2, "L04": .15, "L05": .25, "L06": .2, "L07": .12, "L08": .25, "L09": .3, "L10": .12, "L11": .25, "L12": .3, "L13": .25, "L14": .35}
+BASE = {"L02": .1, "L03": .2, "L04": .15, "L05": .25, "L06": .2, "L07": .12, "L08": .25, "L09": .3, "L10": .12, "L11": .25, "M11": .2, "L12": .3, "L13": .25, "L14": .35}
 FLEX = ("L02", "L04", "L07", "L08", "L10", "L12")
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L14"][1] - .1 + COLA
@@ -1574,6 +1574,23 @@ def sintachar17(T, t0):
     c, _ = puzzle17(T, "MATE", [1, 1, 1, 1], cinta=-9, eus=(1, 1, 1, 1), mano_=False); chispas(c, 900, 1060, T, t0 + .05, 7, 230, 174); c = view(c, 700, 960, 1.25 + .1 * u_(T, t0, 2))
     k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "¡SIN TACHARLA!", 540, 395, 96, AMA, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 11b · «¡Mira, papá! ¡La peiné yo! ¡Ya no es fea!» (cierra «la E es fea» del Día 16)
+T_PEI17 = WW("M11", "la") - .1; T_YANO = WW("M11", "ya") - .12
+@esc(S("M11") - .15)
+def mira17(T, t0):
+    c = cocina(); s = 1.25 + .06 * u_(T, t0, 2); mateo(c, "feliz", 360, 900 - 16 * abs(math.sin(T * 9)), s, T, "M11", blink=False); pieza(c, "E", 820, 1020 + 8 * math.sin(T * 5), 1.35, 6 + 3 * math.sin(T * 4))
+    k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "«¡MIRA, PAPÁ!", 410, 375, 92, AMA, OL, -3, k=k)
+    k = pop(T, T_PEI17, .22)
+    if k > 0: rotulo(c, "¡LA PEINÉ YO!", 660, 500, 80, CREMA, OL, 3, k=k)
+    return c
+@esc(T_YANO)
+def nofea17(T, t0):
+    c, _ = puzzle17(T, "MATE", [1, 1, 1, 1], cinta=-9, eus=(1, 1, 1, 1), mano_=False); corazones(c, 900, 1000, T, t0 + .05, 5, 175); c = view(c, 780, 980, 1.5 + .12 * u_(T, t0, 2)); cabeza(c, "timido", 190, 1240, .76, T, "M11")
+    k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "¡YA NO ES FEA!»", 540, 395, 96, VERDE_C, CREMA, -3, k=k)
     return c
 
 # ---------------------------------------------------------------- 12 · el golpe: «Mami… ¿Bruno sí sabe escribir el suyo?»
