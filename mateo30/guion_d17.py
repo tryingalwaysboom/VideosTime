@@ -1,3 +1,5 @@
+# VERSIÓN 2 (todo escritura, con regla): Wal pidió que el vídeo sea de escritura, no de pegar pedazos. Lección: todas las letras del mismo tamaño, del piso al techo.
+# Las líneas R.. son nuevas; L01–L03, M11, L12 y L14 se reutilizan de la versión 1.
 # Temporada "Mateo: 30 días para no repetir" · DÍA 17 — «El rompecabezas» (ganó QUE LA TERMINE HOY). Guía: https://claude.ai/artifact/XNsi3CzRUyQwBaGKDFBZBU
 # Núcleo de la guía (Día 17): Bruno se burla en la salida y Mateo rompe todas sus hojas en casa; entre los trozos queda una E perfecta. Opciones: 👩 Hablas con su mamá / 🙈 Que no le haga caso. Barra: 13 días.
 # Enlace con el Día 16 (resultado A de la guía): terminó la E enfadado, pero bien hecha.
@@ -13,16 +15,15 @@ LINEAS = [
  ("L01", "N", "[serious, hooked] Un niño se burló de tu hijo… y él rompió todas sus hojas.", "Un niño se *burló* de tu hijo… y él *rompió* todas sus *hojas.*"),
  ("L02", "B", "[mocking kid, teasing] ¡Bebé! ¡No sabes ni tu nombre!", "¡*Bebé!* ¡No sabes ni tu *nombre!*"),
  ("L03", "N", "Ayer terminó la e. Hoy la hizo pedazos.", "Ayer *terminó* la E. Hoy la hizo *pedazos.*"),
- ("L04", "N", "[warmer] Su dinosaurio le deja una carta: se me rompió tu nombre. ¿Me lo armas?", "Su *dinosaurio* le deja una carta: «Se me *rompió* tu nombre. ¿Me lo *armas?»*"),
- ("L05", "N", "Primer intento: arma tame.", "*Primer* intento: arma *«TAME».*"),
- ("L06", "N", "[amused] Segundo: meta. Y se ríe sin querer.", "*Segundo:* *«META».* Y se *ríe* sin querer."),
- ("L07", "K", "[giggling, playful kid] ¡Meta! ¡Llegué primero!", "¡*Meta!* ¡Llegué *primero!*"),
- ("L08", "N", "Papá aparece en la puerta. Y hoy trae la cinta adhesiva.", "*Papá* aparece en la puerta. Y hoy trae la *cinta* adhesiva."),
- ("L09", "N", "[building up] Tercer intento. Primero las montañas. Después la a. Luego el poste. Y al final, el peine.", "*Tercer* intento. Primero las *montañas.* Después la *A.* Luego el *poste.* Y al final, el *peine.*"),
- ("L10", "K", "[very excited, proud kid] Eme, a, te, e. ¡Lo armé yo!", "¡*M, A, T, E!* ¡Lo *armé* yo!"),
- ("L11", "N", "[proud, tender] Y debajo copia la e. Tres dientes. Sin tacharla.", "Y debajo *copia* la E. *Tres* dientes. *Sin* tacharla."),
+ ("R04", "N", "[warmer] Su dinosaurio le deja una carta: se me rompió tu nombre. ¿Me lo escribes de nuevo?", "Su *dinosaurio* le deja una carta: «Se me *rompió* tu nombre. ¿Me lo *escribes* de nuevo?»"),
+ ("R05", "N", "Primer intento: las letras le crecen. La eme chiquita… y la e gigante.", "*Primer* intento: las letras le *crecen.* La M *chiquita…* y la E *gigante.*"),
+ ("R06", "N", "[amused] Segundo: se le van cuesta arriba. Como una escalera.", "*Segundo:* se le van cuesta *arriba.* Como una *escalera.*"),
+ ("R07", "K", "[frustrated, funny kid] ¡Se me escapan del papel!", "¡Se me *escapan* del *papel!*"),
+ ("R08", "N", "Papá aparece en la puerta. Y hoy trae una regla.", "*Papá* aparece en la puerta. Y hoy trae una *regla.*"),
+ ("R09", "N", "[building up] Tercer intento. El truco: cada letra toca el piso… y toca el techo. Las montañas, la a, el poste y el peine.", "*Tercer* intento. El *truco:* cada letra toca el *piso…* y toca el *techo.* Las *montañas,* la *A,* el *poste* y el *peine.*"),
+ ("R10", "K", "[very excited, proud kid] Eme, a, te, e. ¡Todas del mismo tamaño! ¡Como los grandes!", "¡*M, A, T, E!* ¡Todas del mismo *tamaño!* ¡Como los *grandes!*"),
  ("M11", "K", "[proud, sweet kid] ¡Mira, papá! ¡La peiné yo! ¡Ya no es fea!", "¡*Mira,* papá! ¡La *peiné* yo! ¡Ya *no* es fea!"),
  ("L12", "K", "[curious, quiet kid] Mami… ¿Bruno sí sabe escribir el suyo?", "Mami… ¿*Bruno* sí sabe escribir el *suyo?*"),
- ("L13", "N", "Te quedas con la cinta en la mano. Y con ganas de hacer una llamada.", "Te quedas con la *cinta* en la mano. Y con ganas de hacer una *llamada.*"),
+ ("R13", "N", "Te quedas con la regla en la mano. Y con ganas de hacer una llamada.", "Te quedas con la *regla* en la mano. Y con ganas de hacer una *llamada.*"),
  ("L14", "N", "¿Hablas con la mamá de Bruno… o le dices que no le haga caso? Vota y dime por qué.", "¿*Hablas* con la mamá de Bruno… o le dices que *no* le haga caso? *Vota* y dime por *qué.*"),
 ]
