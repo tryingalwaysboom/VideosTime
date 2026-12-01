@@ -8,7 +8,7 @@ for i in range(26):
     x, y, rr = r.uniform(0, W), r.uniform(150, 1750), r.uniform(30, 90); col = [(255, 214, 120), (255, 150, 180), (150, 220, 255), (255, 255, 255)][i % 4]; bd.ellipse((x - rr, y - rr, x + rr, y + rr), fill=col + (46,))
 bg.alpha_composite(bo.filter(ImageFilter.GaussianBlur(14)))
 glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse((90, 520, 990, 1420), fill=(255, 224, 140, 90)); bg.alpha_composite(glow.filter(ImageFilter.GaussianBlur(90)))
-c = bg; d = ImageDraw.Draw(c)
+c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(c)
 # número gigante del día en una insignia dorada
 d.ellipse((540 - 200, 270 - 0, 540 + 200, 270 + 400), fill=(8, 44, 40, 255)); d.ellipse((540 - 186, 284, 540 + 186, 656), fill=A.GOLD, outline=(255, 246, 226), width=10)
 d.text((540, 480), "1", font=A.font(A.F_ANTON, 330), fill=(22, 96, 76), anchor="mm")
@@ -27,4 +27,5 @@ cx, cy = 800, 740; d = ImageDraw.Draw(c); d.ellipse((cx - 70, cy - 70, cx + 70, 
 # banner del gancho (dentro de la zona central 3:4)
 d.rounded_rectangle((120, 1536, 960, 1650), 44, fill=(22, 96, 76, 255), outline=(255, 255, 255), width=7)
 d.text((540, 1594), "NUR EIN P?", font=A.font(A.F_ANTON, 88), fill=(255, 255, 255), anchor="mm")
+SC = .78; fg = c.resize((int(W * SC), int(H * SC)), Image.LANCZOS); bg.alpha_composite(fg, ((W - fg.width) // 2, (H - fg.height) // 2)); c = bg
 c.convert("RGB").save(os.path.join(D.HERE, "portada_tag1.jpg"), quality=92)
