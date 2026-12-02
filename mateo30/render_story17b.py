@@ -67,8 +67,8 @@ def sc_psst(T):
     mateo(c, "feliz", 300 - dx, 1000, s, T, "S01")
     k = pop(T, WW("S01", "parte") - .15, .3)
     if k > 0:
-        sombra(c, (790 - 200, 1000 - 360, 790 + 200, 1000 + 360), 20, 110, 18)
-        paste_rot(c, _PT, 790, 1000 + 8 * math.sin(T * 4), k, 6 * k - 2 * math.sin(T * 2))
+        sombra(c, (740 - 200, 1000 - 360, 740 + 200, 1000 + 360), 20, 110, 18)
+        paste_rot(c, _PT, 740, 1000 + 8 * math.sin(T * 4), k, 6 * k - 2 * math.sin(T * 2))
     p = 1 + .06 * math.exp(-T * 6) * math.cos(T * 22); rotulo(c, "¡PSST!", 300, 380, 120, AMA, OL, -5, k=p)
     k = pop(T, WW("S01", "parte") - .15, .25)
     if k > 0: rotulo(c, "¿YA VISTE LA PARTE 17?", 600, 520, 60, CREMA, OL, 3, k=k)
@@ -78,11 +78,18 @@ def corazon(d, cx, cy, r, col, ol=None):
     d.ellipse((cx - r, cy - r * .8, cx, cy + r * .2), fill=col); d.ellipse((cx, cy - r * .8, cx + r, cy + r * .2), fill=col)
     d.polygon([(cx - r * .97, cy - r * .15), (cx + r * .97, cy - r * .15), (cx, cy + r)], fill=col)
 
+def heart_pts(cx, cy, r, n=120):
+    pts = []
+    for i in range(n):
+        t = 2 * math.pi * i / n; x = 16 * math.sin(t) ** 3; y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        pts.append((cx + x * r / 16, cy - y * r / 16))
+    return pts
+
 def heart_img(r, col):
-    Q = 2; im = Image.new("RGBA", (int(r * 2.6 * Q), int(r * 2.6 * Q)), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c0 = r * 1.3 * Q
-    corazon(d, c0, c0 + 4 * Q, (r + 9) * Q, OL); corazon(d, c0, c0, r * Q, col)
-    d.ellipse((c0 - r * .62 * Q, c0 - r * .62 * Q, c0 - r * .28 * Q, c0 - r * .3 * Q), fill=(255, 255, 255, 150))
-    return im.resize((im.width // Q, im.height // Q), Image.LANCZOS)
+    Q = 2; S_ = int(r * 2.6 * Q); im = Image.new("RGBA", (S_, S_), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c0 = S_ / 2
+    d.polygon(heart_pts(c0, c0 + 6 * Q, (r + 12) * Q), fill=OL); d.polygon(heart_pts(c0, c0, r * Q), fill=col)
+    if col[0] > 240 and col[1] < 100: d.ellipse((c0 - r * .62 * Q, c0 - r * .55 * Q, c0 - r * .3 * Q, c0 - r * .25 * Q), fill=(255, 255, 255, 170))
+    return im.resize((S_ // Q, S_ // Q), Image.LANCZOS)
 _HG = heart_img(150, (254, 44, 85)); _HW = heart_img(150, (235, 235, 240))
 
 def mano_tap(c, x, y, T, t0):
@@ -94,8 +101,10 @@ def sc_like(T):
     """«No te olvides de darle me gusta»: un corazón gigante gris que, al tocarlo, se vuelve rojo y explota en corazones."""
     c = V.pizarra(); on = T >= TMG + .15
     k = pop(T, T3, .35) * (1 + (.08 * math.exp(-(T - TMG - .15) * 6) * math.cos((T - TMG) * 25) if on else .02 * math.sin(T * 6)))
-    paste_rot(c, _HG if on else _HW, W / 2, 900, k, 0)
-    if T >= T3 + .2: mano_tap(c, W / 2 + 60, 960, T, T3 + .2)
+    paste_rot(c, _HG if on else _HW, W / 2, 900, k * 1.8, 0)
+    if T < TMG + .15 and T >= T3 + .2:              # aros que invitan a tocar
+        dd = ImageDraw.Draw(c); u = ((T - T3) % .9) / .9; rr = 300 + 160 * u
+        dd.ellipse((W / 2 - rr, 900 - rr, W / 2 + rr, 900 + rr), outline=AMA + (int(255 * (1 - u)),), width=10)
     if on:
         r = random.Random(5); d = ImageDraw.Draw(c); u = T - TMG - .15
         for i in range(16):
@@ -132,7 +141,7 @@ def sc_coment(T):
             d.polygon([(x - w * .2, y + h / 2 - 3), (x, y + h / 2 - 3), (x - w * .28, y + h / 2 + 44 * k)], fill=CREMA, outline=OL)
             d.text((x, y), "¿QUÉ HAGO CON BRUNO?", font=V.font(V.F_BAL, int(56 * k)), fill=OL, anchor="mm")
     else:
-        msgs = [("Habla con su mamá", 220, 300, -3), ("¡No le hagas caso!", 860, 420, 3), ("¡Bien Mateo! 👏".replace(" 👏", ""), 260, 560, -2)]
+        msgs = [("Habla con su mamá", 220, 300, -3), ("¡No le hagas caso!", 760, 420, 3), ("¡Bien Mateo! 👏".replace(" 👏", ""), 260, 560, -2)]
         for i, (txt, x, y, rot) in enumerate(msgs):
             k = pop(T, TBRU + .5 + i * .35, .3)
             if k <= 0: continue
