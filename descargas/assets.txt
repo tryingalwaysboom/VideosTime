@@ -1099,3 +1099,10 @@ html/mixkitvid_clock.html https://mixkit.co/free-stock-video/clock/
 html/mixkitvid_ancient.html https://mixkit.co/free-stock-video/ancient/
 llivia/voz.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/1QzomZMK1m1rSAmLBA8W/tVo6RxtlsXeAGe5ogz3b/content.mp3?Expires=1796256000&KeyName=assets-cdn-key-1&Signature=PbPna4rzdkSAVR4naxN3uks9LH0=
 osm/n154.json https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A50%5D%3Bway%5B%22ref%22%3D%22N-154%22%5D%2842.40%2C1.90%2C42.48%2C2.00%29%3Bout%20geom%3B
+html/mixkit_horn.html https://mixkit.co/free-sound-effects/horn/
+html/mixkit_brake.html https://mixkit.co/free-sound-effects/brake/
+html/mixkit_stamp.html https://mixkit.co/free-sound-effects/stamp/
+html/mixkit_writing.html https://mixkit.co/free-sound-effects/writing/
+html/mixkit_paper.html https://mixkit.co/free-sound-effects/paper/
+html/mixkit_bell.html https://mixkit.co/free-sound-effects/bell/
+html/mixkit_car.html https://mixkit.co/free-sound-effects/car/
