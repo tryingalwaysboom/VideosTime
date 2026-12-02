@@ -28,12 +28,12 @@ DIAS_FALTAN = 18; LETRAS_ON = "MATE"          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .15, "L03": .2, "L04": .2, "L05": .15, "L06": .25, "L07": .2, "L08": .12, "L09": .15, "L10": .12, "L11": .15, "L12": .12, "L13": .3, "L14": .2}
-FLEX = ("L02", "L05", "L08", "L10", "L11", "L14")
+BASE = {"L02": .15, "M02": .12, "N03": .2, "L03": .2, "L04": .2, "L05": .15, "L06": .25, "L07": .2, "L08": .12, "L09": .15, "L10": .12, "N12": .2, "L13": .3, "N14": .3}
+FLEX = ("M02", "N03", "L05", "L08", "L10", "L13")
 COLA = .35
-R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L14"][1] - .1 + COLA
+R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["N14"][1] - .1 + COLA
 OBJ = float(math.ceil(_fin))                                                 # segundos enteros, sin relleno (guía, 26 nov)
-_extra = (OBJ - COLA) - (_tl["L14"][1] - .1)
+_extra = (OBJ - COLA) - (_tl["N14"][1] - .1)
 for _k in FLEX: R.GAP[_k] = BASE[_k] + _extra / len(FLEX)
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}      # la voz arranca en el fotograma 0
@@ -1484,6 +1484,15 @@ def suelo18(T, us=None, star=1.0, linea=1.0, mano_=None, hueco=0.0, ghost=0.0, p
     if tip and mano_: mano(c, tip, T, .62, "mano_tiza" if mano_ == "k" else "mano_tiza_mama")
     return c, tip
 N9 = 9
+DY2 = 270
+WP2 = [[(x, y + DY2) for x, y in st] for L in WP for st in L]; STAR2 = [(x, y + DY2) for x, y in STAR]; LINEA2 = [(x, y + DY2) for x, y in LINEA]
+def fila2(c, T, us, star):
+    tip = None; trazos9(c, [LINEA2], 1, (206, 214, 226), 12); t_ = trazos9(c, [STAR2], star, AMA, 16)
+    if 0 < star < 1: tip = t_
+    for st, u in zip(WP2, us):
+        t_ = trazos9(c, [st], u, TZ, 22)
+        if 0 < u < 1: tip = t_
+    if tip: mano(c, tip, T, .62, "mano_tiza")
 def tomas_h(c, hx, hy, s, T, lid):
     put(c, "tomas_neutral", hx, hy + 498 * s, s)
     if talk(lid, T): mouth(c, hx, hy + 150 * s, T, True, int(26 * s))
@@ -1508,7 +1517,7 @@ def cama18(T, t0):
     return c
 
 # ---------------------------------------------------------------- 2 · llamaste a la mamá de Bruno. «Son cosas de niños», te dijo
-T_SON = WW("L02", "son") - .12
+T_SON = S("M02") - .12
 def _tel(c, T, t0, txt2, col2):
     def pan(d, cx, cy, s):
         d.ellipse((cx - 110 * s, cy - 330 * s, cx + 110 * s, cy - 110 * s), fill=(150, 110, 190), outline=OL, width=8); d.text((cx, cy - 222 * s), "B", font=font(F_BAL, 150 * s), fill=CREMA, anchor="mm")
@@ -1524,7 +1533,23 @@ def llamaste18(T, t0):
 @esc(T_SON)
 def cosas18(T, t0):
     c = borroso(bg("bg_sala", T, t0, 1.22, 1.3, 4, .5, .4), 6, 60); movil(c, 330, 1130, .62, -8 + 2 * math.sin(T * 5), _tel(c, T, t0, "00:41", (170, 230, 180)))
+    ondas(c, 470, 900, T, t0, 3, 90, 110, CREMA, 190, 1)
     globo(c, 640, 640 + 6 * math.sin(T * 4), 720, 330, [("«Son cosas", OL), ("de niños»", ROJO)], pop(T, t0 + .05, .28), cola=(-1, 1), rot=3, sz=100)
+    return c
+
+# ---------------------------------------------------------------- 2b · pero desde ese día, Mateo ya no escribe delante de nadie (el porqué)
+T_MAT = WW("N03", "mateo") - .12
+@esc(S("N03") - .15)
+def desde18(T, t0):
+    c = _mesa(T, t0, 1.05); hoja_blanca(c, T, t0); put(c, "crayola", 560 + 3 * math.sin(T * 3), 930, 1.5, rot=-24); c = view(c, 540, 920, 1.0 + .1 * u_(T, t0, 2))
+    k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "DESDE ESE DÍA…", 540, 390, 92, CREMA, OL, -3, k=k)
+    return c
+@esc(T_MAT)
+def yano18(T, t0):
+    c = cocina(20); u = u_(T, t0, 2.4); s_ = 1.2 - .12 * u; mateo(c, "timido", 480 + 150 * u, 900, s_, T, blink=False)
+    k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "YA NO ESCRIBE DELANTE DE NADIE", 540, 390, 56, ROJO, CREMA, 3, k=k)
     return c
 
 # ---------------------------------------------------------------- 3 · en las doce está su nombre. Practica a escondidas
@@ -1676,34 +1701,24 @@ def cupotodo18(T, t0):
     if k > 0: rotulo(c, "¡MAMI, CUPO TODO!»", 540, 395, 84, VERDE_C, CREMA, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 11 · Tomás: «Oye… ¿y ese espacio que sobra para qué es?»
-T_ESE = WW("L11", "y") - .12
-@esc(S("L11") - .12)
-def tomas18(T, t0):
-    c = patio(20); s = .86 + .04 * u_(T, t0, 2); tomas_h(c, 560, 760, s, T, "L11")
-    k = pop(T, t0 + .05, .22)
-    if k > 0: rotulo(c, "«OYE…", 400, 385, 110, AMA, OL, -3, k=k)
+# ---------------------------------------------------------------- 12 · y por primera vez en días, escribe delante de ti. Sin esconderse
+T_ESC = WW("N12", "escribe") - .12; T_SIN = WW("N12", "sin") - .12
+def _us12(T): return tramos(T, T_ESC + .45, E("N12") + .15, 9)
+@esc(S("N12") - .15)
+def primera18(T, t0):
+    c = patio(10); s = 1.15 + .06 * u_(T, t0, 2); mateo(c, "feliz", 540, 930 - 10 * abs(math.sin(T * 7)), s, T, blink=False)
+    k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "POR PRIMERA VEZ EN DÍAS…", 540, 390, 66, AMA, OL, -3, k=k)
     return c
-@esc(T_ESE)
-def espacio18(T, t0):
-    c, _ = suelo18(T, [1] * N9, hueco=1); k = pop(T, t0 + .3, .3)
-    if k > 0: tiza(c, "?", 916, BP - 124, 190 * k * (1 + .06 * math.sin(T * 9)), AMA, -8, f=F_BAL, stroke=4, borde=True)
-    c = view(c, 780, 1040, 1.5 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
-    if k > 0: rotulo(c, "…¿Y ESE ESPACIO QUE SOBRA?»", 540, 395, 58, CREMA, OL, 3, k=k)
+@esc(T_ESC, True)
+def delante18(T, t0):
+    c, _ = suelo18(T, [1] * N9); fila2(c, T, _us12(T), u_(T, t0 + .05, .4)); c = view(c, 540, 1170, 1.22 + .04 * u_(T, t0, 2))
+    rotulo(c, "ESCRIBE DELANTE DE TI", 540, 395, 74, VERDE_C, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
     return c
-
-# ---------------------------------------------------------------- 12 · para la letra que le falta. Y Mateo se queda mirando el hueco
-T_YMAT = WW("L12", "y") - .12
-@esc(S("L12") - .15, True)
-def falta18(T, t0):
-    c, _ = suelo18(T, [1] * N9, hueco=1, ghost=u_(T, t0 + .3, .5) * (.6 + .4 * math.sin(T * 8) ** 2)); c = view(c, 760, 1040, 1.6 - .2 * u_(T, t0, 2))
-    rotulo(c, "PARA LA LETRA QUE LE FALTA", 540, 395, 62, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
-    return c
-@esc(T_YMAT)
-def mira18(T, t0):
-    c = patio(30); s = 1.5 + .08 * u_(T, t0, 2); mateo(c, "neutral", 540, 940, s, T, blink=True)
-    k = pop(T, t0 + .05, .22)
-    if k > 0: rotulo(c, "…Y SE QUEDA MIRANDO EL HUECO", 540, 395, 56, CREMA, OL, 3, k=k)
+@esc(T_SIN, True)
+def sin18(T, t0):
+    c, _ = suelo18(T, [1] * N9); fila2(c, T, _us12(T), 1); chispas(c, 540, BP + DY2 - 120, T, E("N12") + .1, 6, 380, 186); c = view(c, 590, 1180, 1.3 + .05 * u_(T, t0, 2))
+    rotulo(c, "SIN ESCONDERSE", 540, 395, 88, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
     return c
 
 # ---------------------------------------------------------------- 13 · esa noche, las doce hojas siguen debajo de la cama
@@ -1721,23 +1736,25 @@ def siguen18(T, t0):
     if k > 0: rotulo(c, "LAS 12 HOJAS SIGUEN AHÍ", 540, 390, 70, AMA, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 14 · Tomás, en voz baja: «Mamá… ¿le decimos que las vimos, o le guardamos el secreto?» · 15 · vota
-T_LE = WW("L14", "le") - .12; T_O = WW("L14", "o") - .12
+# ---------------------------------------------------------------- 14 · ¿le dices que las viste… o le guardas el secreto? (acaba aquí, sin «vota»)
+T_LE = S("N14") - .1; T_O = WW("N14", "o") - .12
 def _chips(c, T):
-    k = pop(T, T_LE, .25)
-    if k > 0: rotulo(c, "¿LE DECIMOS QUE LAS VIMOS…", 540, 385, 60, (63, 100, 190), CREMA, -3, k=k)
+    k = pop(T, T_LE + .05, .25)
+    if k > 0: rotulo(c, "¿LE DICES QUE LAS VISTE…", 540, 385, 66, (63, 100, 190), CREMA, -3, k=k)
     k = pop(T, T_O, .25)
-    if k > 0: rotulo(c, "…O LE GUARDAMOS EL SECRETO?", 540, 505, 58, ROJO, CREMA, 3, k=k)
-@esc(S("L14") - .12)
-def secreto18(T, t0):
-    c = bg("bg_noche", T, t0, 1.1, 1.2, 5, .5, .5); s = (.86 if T < T_O else 1.02) + .04 * u_(T, t0, 3); tomas_h(c, 540, 780 if T < T_O else 820, s, T, "L14")
-    c.alpha_composite(Image.new("RGBA", (W, H), (14, 18, 52, 50)))
-    if T < T_LE: rotulo(c, "«MAMÁ…", 540, 395, 104, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
-    _chips(c, T)
+    if k > 0: rotulo(c, "…O LE GUARDAS EL SECRETO?", 540, 505, 62, ROJO, CREMA, 3, k=k)
+@esc(T_LE)
+def dices18(T, t0):
+    c = _mad(23, 150).copy(); mini18(c, 34, 430, 1010 + 8 * math.sin(T * 4), 1.25 + .06 * u_(T, t0, 2), -6 + 2 * math.sin(T * 3)); c.alpha_composite(Image.new("RGBA", (W, H), (14, 18, 52, 60))); _chips(c, T)
     return c
+@esc(T_O)
+def guardas18(T, t0):
+    c = _mad(22, 150).copy(); cama13(c, 540, 1120, .6 + .03 * u_(T, t0, 2)); c.alpha_composite(Image.new("RGBA", (W, H), (14, 18, 52, 90))); zzz(c, 760, 800, T, t0); _chips(c, T)
+    return c
+
 SC.sort(key=lambda x: x[0])
 SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
-IMPACTS = [.05, T_SON + .1, T_CAE + .3, T_EST, T_SOB + .2, S("L10"), T_O]
+IMPACTS = [.05, T_SON + .1, T_CAE + .3, T_EST, T_SOB + .2, S("L10"), E("N12") + .1, T_O]
 
 def hblur(im, k):
     if k < 2: return im

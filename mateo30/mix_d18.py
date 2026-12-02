@@ -16,12 +16,12 @@ def efectos():
     g = lambda n, tr: gate(n, tr, os.path.join(TMP, n + "_gate.wav")); st = {f.__name__: t for t, f in SCENES}
     # crayola: la hoja a escondidas; lápiz (tiza en el piso): estrella, raya y las cuatro letras — solo mientras la punta se mueve
     cray = [(st["escond18"], st["mismo18"] - .1), (V.T_EMP + .1, V.T_YLA + .55), (V.T_YLA + .6, V.T_CAE + .25)]
-    tiza = [(V.T_YDIB + .15, V.T_EST + .6), (V.T_TU + .15, V.T_PEG - .1), (V.T_P1 + .2, V.T_P2 - .05), (V.T_P2 + .08, V.T_P3 - .04), (V.T_P3 + .08, V.T_P4 - .04), (V.T_P4 + .1, V.T_SOB + .5)]
+    tiza = [(V.T_YDIB + .15, V.T_EST + .6), (V.T_TU + .15, V.T_PEG - .1), (V.T_P1 + .2, V.T_P2 - .05), (V.T_P2 + .08, V.T_P3 - .04), (V.T_P3 + .08, V.T_P4 - .04), (V.T_P4 + .1, V.T_SOB + .5), (V.T_ESC + .05, E("N12") + .15)]
     e = [(g("crayola", sorted(cray)), 0, -9), (g("lapiz", sorted(tiza)), 0, -7),
          (sx("rasgar"), .02, -12), (sx("movil"), st["llamaste18"] + .1, -11), (sx("teclea"), V.T_SON + .05, -11),
          (sx("borrar"), st["mismo18"] + .35, -12), (sx("borrar"), st["mismo18"] + .65, -12), (sx("borrar"), st["mismo18"] + .95, -12), (sx("borrar"), V.T_CAE + .55, -10),
          (sx("brillo"), st["patio18"] + .3, -11), (sx("brillo"), st["truco18"] + .1, -10), (sx("brillo"), V.T_SOB + .9, -9), (sx("brillo"), V.T_MAMI + .1, -9),
-         (sx("teclea"), V.T_ESE + .3, -11), (sx("brillo"), st["falta18"] + .3, -12), (sx("teclea"), V.T_LE, -11), (sx("teclea"), V.T_O, -11)]
+         (sx("brillo"), E("N12") + .1, -10), (sx("teclea"), V.T_LE + .05, -11), (sx("teclea"), V.T_O, -11)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -14))
     return e

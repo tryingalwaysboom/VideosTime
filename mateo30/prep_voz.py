@@ -8,7 +8,7 @@ LINEAS = importlib.import_module("guion_d" + EP).LINEAS
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "descargas", sys.argv[1] if len(sys.argv) > 1 else "mateo_ep1")
 DST = os.path.join(HERE, "voz_d" + EP); os.makedirs(DST, exist_ok=True)
-TEMPO = {"N": 1.08, "K": 1.0, "T": 1.04, "P": 1.0, "B": 1.0, "A": 1.0}
+TEMPO = {"N": 1.08, "K": 1.0, "T": 1.04, "P": 1.0, "B": 1.0, "A": 1.0, "D": 1.0}
 PITCH = {"K": 1.13, "P": 1.28, "B": 1.25}
 if EP == "2": TEMPO.update(N=1.12, K=1.06)
 if EP in ("3", "4", "5", "6", "8"): TEMPO.update(N=1.04, K=1.0)
@@ -16,7 +16,7 @@ if EP == "7": TEMPO.update(N=.96, K=1.0)
 if EP == "9": TEMPO.update(N=1.0, K=1.0)
 if EP == "10": TEMPO.update(N=1.04, K=1.0)
 if EP in ("11", "12", "13", "14", "15", "16", "17"): TEMPO.update(N=1.03, K=1.0)
-if EP == "18": TEMPO.update(N=.97, K=1.0)      # sin «vota» al final: ritmo natural para no bajar de 62 s
+if EP == "18": TEMPO.update(N=1.0, K=1.0)
 #   # día 7: narradora a su velocidad natural   # Mateo: más agudo sin cambiar la velocidad
 
 def lead_silence(f):
@@ -34,7 +34,7 @@ if EP in ("11", "12", "13", "14", "15", "16", "17"):      # día 11: fluido, sin
         if _c: CUTS[os.path.basename(_f)[:-5]] = _c
 #      # pausas dentro del gancho: fuera, para que dure menos
 TEMPO_L = {"L01": 1.10} if EP == "4" else {}
-FIN = {"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else {})   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
+FIN = {"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {}))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
 for lid, v, *_ in LINEAS:
     src = os.path.join(SRC, lid + ".mp3")
     off = max(0.0, lead_silence(src) - .03); tp = TEMPO_L.get(lid, TEMPO[v]); pt = PITCH.get(v); cuts = CUTS.get(lid, [])
@@ -61,5 +61,9 @@ if EP == "12":      # día 12: «Segundo:» y «Tercero:» arrancan con la voz; 
     _m = os.path.join(DST, "M04.wav")
     if os.path.exists(_m):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", _m, "-af", "highpass=f=420,lowpass=f=3300,acompressor=threshold=-22dB:ratio=5:makeup=4,acrusher=bits=11:mix=0.25,aecho=0.8:0.5:14:0.22", "-ar", "44100", "-ac", "1", _m + ".tmp.wav"], check=True); os.replace(_m + ".tmp.wav", _m)
+if EP == "18":      # día 18: la mamá de Bruno suena por el altavoz del teléfono
+    _m = os.path.join(DST, "M02.wav")
+    if os.path.exists(_m):
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", _m, "-af", "highpass=f=380,lowpass=f=3400,acompressor=threshold=-22dB:ratio=4:makeup=4,aecho=0.8:0.4:12:0.18,volume=3.5dB", "-ar", "44100", "-ac", "1", _m + ".tmp.wav"], check=True); os.replace(_m + ".tmp.wav", _m)
 json.dump(offs, open(os.path.join(DST, "offsets.json"), "w"))
 print("ok", len(offs))
