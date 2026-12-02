@@ -19,7 +19,7 @@ jobs:
             [ -f "$nombre" ] && continue
             mkdir -p "$(dirname "$nombre")"
             curl -sSfL --retry 3 -A "Mozilla/5.0" -o /tmp/src.mp4 "$url" || { echo "fallo $nombre"; continue; }
-            ffmpeg -v error -y -ss "${ss:-0}" -i /tmp/src.mp4 -t 8 -an -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30" -c:v libx264 -crf 20 -preset veryfast -pix_fmt yuv420p "$nombre" && echo "ok $nombre"
+            ffmpeg -nostdin -v error -y -ss "${ss:-0}" -i /tmp/src.mp4 -t 8 -an -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30" -c:v libx264 -crf 20 -preset veryfast -pix_fmt yuv420p "$nombre" && echo "ok $nombre"
           done < clips.txt
       - name: Guardar
         run: |
