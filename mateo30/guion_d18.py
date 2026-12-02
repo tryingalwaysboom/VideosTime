@@ -5,6 +5,7 @@
 # Lección NUEVA: el nombre arranca en la orilla (empieza en medio y la E no le cabe). Truco dicho en voz: la estrella a la izquierda.
 # Aprendido del Día 17: el gancho perdió 35 % en 4 s → gancho con pregunta y escritura visible desde el segundo 0; el truco se explica MIENTRAS escribe, no antes.
 # Detalle discutible: la mamá no le dice que encontró las hojas. El hueco que sobra prepara la O. Sin «mañana», sin «repetir» en voz.
+# Cambios de Wal (2 dic, 19:11): la barra dice «DÍA 18» (ya no «faltan X días»); el vídeo acaba en la última opción, sin «Vota y dime por qué» (para subir el % de vista completa).
 # Voces (eleven_v4): N = mamá narradora (Lily), K = Mateo (Daniela), P = Tomás.
 VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "P": "Lb6lk8BScSZnmQ7fS97u"}
 LINEAS = [
@@ -22,5 +23,4 @@ LINEAS = [
  ("L12", "N", "Para la letra que le falta. Y Mateo se queda mirando el hueco.", "Para la letra que le *falta.* Y Mateo se queda mirando el *hueco.*"),
  ("L13", "N", "Esa noche, las doce hojas siguen debajo de la cama.", "Esa *noche,* las doce hojas siguen debajo de la *cama.*"),
  ("L14", "P", "[whispering older kid] Mamá… ¿le decimos que las vimos, o le guardamos el secreto?", "Mamá… ¿le *decimos* que las vimos, o le guardamos el *secreto?*"),
- ("L15", "N", "Vota y dime por qué.", "*Vota* y dime por *qué.*"),
 ]

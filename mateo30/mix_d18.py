@@ -21,7 +21,7 @@ def efectos():
          (sx("rasgar"), .02, -12), (sx("movil"), st["llamaste18"] + .1, -11), (sx("teclea"), V.T_SON + .05, -11),
          (sx("borrar"), st["mismo18"] + .35, -12), (sx("borrar"), st["mismo18"] + .65, -12), (sx("borrar"), st["mismo18"] + .95, -12), (sx("borrar"), V.T_CAE + .55, -10),
          (sx("brillo"), st["patio18"] + .3, -11), (sx("brillo"), st["truco18"] + .1, -10), (sx("brillo"), V.T_SOB + .9, -9), (sx("brillo"), V.T_MAMI + .1, -9),
-         (sx("teclea"), V.T_ESE + .3, -11), (sx("brillo"), st["falta18"] + .3, -12), (sx("teclea"), V.T_LE, -11), (sx("teclea"), V.T_O, -11), (sx("brillo"), st["vota18"] + .05, -10)]
+         (sx("teclea"), V.T_ESE + .3, -11), (sx("brillo"), st["falta18"] + .3, -12), (sx("teclea"), V.T_LE, -11), (sx("teclea"), V.T_O, -11)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -14))
     return e

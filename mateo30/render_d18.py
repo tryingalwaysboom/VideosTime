@@ -24,16 +24,16 @@ F_HAND = os.path.join(MF, "Caveat.ttf"); F_BAL = os.path.join(MF, "Baloo2-ExtraB
 PI_ = math.pi
 OL = (29, 22, 48); PIZ = (36, 82, 66); PIZ2 = (25, 60, 48); TIZA = (246, 244, 232); AMA = (255, 212, 84)
 ROJO = (226, 72, 59); CREMA = (255, 253, 244); AZUL = (63, 127, 208); MADERA = (176, 122, 72)
-DIAS_FALTAN = 12; LETRAS_ON = "MATE"          # Día 1: ninguna letra dominada
+DIAS_FALTAN = 18; LETRAS_ON = "MATE"          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .15, "L03": .2, "L04": .2, "L05": .15, "L06": .25, "L07": .2, "L08": .12, "L09": .15, "L10": .12, "L11": .15, "L12": .12, "L13": .3, "L14": .2, "L15": .15}
+BASE = {"L02": .15, "L03": .2, "L04": .2, "L05": .15, "L06": .25, "L07": .2, "L08": .12, "L09": .15, "L10": .12, "L11": .15, "L12": .12, "L13": .3, "L14": .2}
 FLEX = ("L02", "L05", "L08", "L10", "L11", "L14")
 COLA = .35
-R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L15"][1] - .1 + COLA
+R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L14"][1] - .1 + COLA
 OBJ = float(math.ceil(_fin))                                                 # segundos enteros, sin relleno (guía, 26 nov)
-_extra = (OBJ - COLA) - (_tl["L15"][1] - .1)
+_extra = (OBJ - COLA) - (_tl["L14"][1] - .1)
 for _k in FLEX: R.GAP[_k] = BASE[_k] + _extra / len(FLEX)
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}      # la voz arranca en el fotograma 0
@@ -281,8 +281,8 @@ def _barra_img(n, on):
     K = 3; w, h = 650, 108; im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     k = lambda v: tuple(int(x * K) for x in v); F = lambda p, s: font(p, s * K)
     d.rounded_rectangle(k((0, 0, 650, 108)), 54 * K, fill=(22, 28, 46, 238), outline=(255, 255, 255, 70), width=2 * K)
-    d.ellipse(k((8, 8, 100, 100)), fill=ROJO + (255,)); d.text(k((54, 46)), str(n), font=F(F_ANTON, 50), fill=CREMA, anchor="mm"); d.text(k((54, 80)), "DÍAS", font=F(PB, 13), fill=CREMA, anchor="mm")
-    d.text(k((118, 25)), "PARA ESCRIBIR SU NOMBRE", font=F(PB, 17), fill=(255, 255, 255, 200), anchor="lm")
+    d.ellipse(k((8, 8, 100, 100)), fill=ROJO + (255,)); d.text(k((54, 62)), str(n), font=F(F_ANTON, 46), fill=CREMA, anchor="mm"); d.text(k((54, 26)), "DÍA", font=F(PB, 15), fill=CREMA, anchor="mm")
+    d.text(k((118, 25)), "APRENDE A ESCRIBIR SU NOMBRE", font=F(PB, 15), fill=(255, 255, 255, 200), anchor="lm")
     for i, ch in enumerate("MATEO"):
         x = 118 + i * 56; ok = ch in on
         d.rounded_rectangle(k((x, 42, x + 48, 92)), 12 * K, fill=IMAN[i] + (255,) if ok else (44, 51, 72, 255), outline=None if ok else (120, 128, 152, 255), width=2 * K)
@@ -1735,13 +1735,6 @@ def secreto18(T, t0):
     if T < T_LE: rotulo(c, "«MAMÁ…", 540, 395, 104, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
     _chips(c, T)
     return c
-@esc(S("L15") - .1)
-def vota18(T, t0):
-    c = _mad(22, 150).copy(); cama13(c, 540, 1090, .55 + .02 * u_(T, t0, 2)); c.alpha_composite(Image.new("RGBA", (W, H), (14, 18, 52, 90))); _chips(c, T)
-    k = pop(T, t0 + .05, .25)
-    if k > 0: rotulo(c, "VOTA Y DIME POR QUÉ", 540, 625, 72, AMA, OL, -2, k=k * (1 + .04 * math.sin(T * 9)))
-    return c
-
 SC.sort(key=lambda x: x[0])
 SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
 IMPACTS = [.05, T_SON + .1, T_CAE + .3, T_EST, T_SOB + .2, S("L10"), T_O]
