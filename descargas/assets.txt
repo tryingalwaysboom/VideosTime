@@ -1098,3 +1098,6 @@ html/mixkitvid_calendar.html https://mixkit.co/free-stock-video/calendar/
 html/mixkitvid_clock.html https://mixkit.co/free-stock-video/clock/
 html/mixkitvid_ancient.html https://mixkit.co/free-stock-video/ancient/
 llivia/voz.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/1QzomZMK1m1rSAmLBA8W/tVo6RxtlsXeAGe5ogz3b/content.mp3?Expires=1796256000&KeyName=assets-cdn-key-1&Signature=PbPna4rzdkSAVR4naxN3uks9LH0=
+osm/llivia_boundary.json https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3Brelation%5B%22boundary%22%3D%22administrative%22%5D%5B%22name%22%3D%22Ll%C3%ADvia%22%5D%3Bout%20geom%3B
+osm/n154.json https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3Bway%5B%22ref%22%3D%22N-154%22%5D%2842.40%2C1.90%2C42.48%2C2.00%29%3Bout%20geom%3B
+osm/roads.json https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%5B%22highway%22~%22primary%7Ctrunk%7Csecondary%22%5D%2842.40%2C1.90%2C42.48%2C2.00%29%3B%29%3Bout%20geom%3B
