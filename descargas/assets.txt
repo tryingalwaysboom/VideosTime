@@ -1118,3 +1118,4 @@ music/silent_descent.mp3 https://assets.mixkit.co/music/614/614.mp3
 music/echoes.mp3 https://assets.mixkit.co/music/188/188.mp3
 music/forest_mist.mp3 https://assets.mixkit.co/music/148/148.mp3
 music/the_journey.mp3 https://assets.mixkit.co/music/79/79.mp3
+llivia/voz_v2.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/nMsu9Q7jQXWp94x0YtvB/SKNgWxOwmsrbKEChQPyX/content.mp3?Expires=1796263200&KeyName=assets-cdn-key-1&Signature=uwCSj5F8boISrJrmKfSNyBHmCjk=
