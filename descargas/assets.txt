@@ -1113,3 +1113,8 @@ llivia_sfx/write.mp3 https://assets.mixkit.co/active_storage/sfx/2369/2369-previ
 llivia_sfx/write2.mp3 https://assets.mixkit.co/active_storage/sfx/3194/3194-preview.mp3
 llivia_sfx/page.mp3 https://assets.mixkit.co/active_storage/sfx/1530/1530-preview.mp3
 llivia_sfx/bell.mp3 https://assets.mixkit.co/active_storage/sfx/3109/3109-preview.mp3
+music/discover.mp3 https://assets.mixkit.co/music/587/587.mp3
+music/silent_descent.mp3 https://assets.mixkit.co/music/614/614.mp3
+music/echoes.mp3 https://assets.mixkit.co/music/188/188.mp3
+music/forest_mist.mp3 https://assets.mixkit.co/music/148/148.mp3
+music/the_journey.mp3 https://assets.mixkit.co/music/79/79.mp3
