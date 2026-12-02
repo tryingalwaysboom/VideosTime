@@ -1,0 +1,1014 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-15T15:22:01Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 30883637,
+  "bounds": {
+    "minlat": 42.4417206,
+    "minlon": 1.9417795,
+    "maxlat": 42.4447466,
+    "maxlon": 1.9426001
+  },
+  "nodes": [
+    343376737,
+    11886137172,
+    343376736,
+    3136514906,
+    11886137173,
+    11886137174,
+    207158817,
+    3136514913,
+    11886137175,
+    3136514912,
+    11886137176,
+    207158819,
+    2010530538,
+    1667423560,
+    12552278678,
+    2010530447
+  ],
+  "geometry": [
+    { "lat": 42.4447466, "lon": 1.9426001 },
+    { "lat": 42.4445985, "lon": 1.9423985 },
+    { "lat": 42.4444984, "lon": 1.9422772 },
+    { "lat": 42.4444304, "lon": 1.9422062 },
+    { "lat": 42.4443527, "lon": 1.9421372 },
+    { "lat": 42.4442728, "lon": 1.9420781 },
+    { "lat": 42.4441926, "lon": 1.9420259 },
+    { "lat": 42.4441109, "lon": 1.9419830 },
+    { "lat": 42.4440134, "lon": 1.9419458 },
+    { "lat": 42.4439274, "lon": 1.9419213 },
+    { "lat": 42.4438292, "lon": 1.9419038 },
+    { "lat": 42.4437195, "lon": 1.9418903 },
+    { "lat": 42.4434411, "lon": 1.9418725 },
+    { "lat": 42.4432746, "lon": 1.9418655 },
+    { "lat": 42.4431518, "lon": 1.9418587 },
+    { "lat": 42.4417206, "lon": 1.9417795 }
+  ],
+  "tags": {
+    "cycleway:both": "no",
+    "highway": "primary",
+    "int_ref": "E 09",
+    "lanes": "2",
+    "maxspeed": "90",
+    "name": "Carretera de Puigcerdà a Llívia",
+    "name:ca": "Carretera de Puigcerdà a Llívia",
+    "ref": "N-154",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2009",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 31046080,
+  "bounds": {
+    "minlat": 42.4330540,
+    "minlon": 1.9367405,
+    "maxlat": 42.4331205,
+    "maxlon": 1.9368431
+  },
+  "nodes": [
+    227256461,
+    227256467,
+    227256471
+  ],
+  "geometry": [
+    { "lat": 42.4330540, "lon": 1.9367405 },
+    { "lat": 42.4330797, "lon": 1.9368008 },
+    { "lat": 42.4331205, "lon": 1.9368431 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_ref": "E 09",
+    "junction": "roundabout",
+    "lanes": "2",
+    "maxspeed": "40",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 39001857,
+  "bounds": {
+    "minlat": 42.4558999,
+    "minlon": 1.9900726,
+    "maxlat": 42.4618830,
+    "maxlon": 2.0105717
+  },
+  "nodes": [
+    341929990,
+    3136514921,
+    464605196,
+    464605211,
+    3136515737,
+    3136515739,
+    3136514905,
+    1529801082,
+    464605219,
+    3136515743,
+    1529801166,
+    3136515733,
+    3136515738,
+    12271727730,
+    464605224,
+    3136515746,
+    3136515740,
+    1529801208,
+    3136514910,
+    464605239,
+    3136514916,
+    3136514925,
+    464605242,
+    3136515731,
+    1529801353,
+    464605250,
+    3136514922,
+    3136514903,
+    1529801359,
+    464605255,
+    464605263
+  ],
+  "geometry": [
+    { "lat": 42.4558999, "lon": 2.0105717 },
+    { "lat": 42.4559069, "lon": 2.0103515 },
+    { "lat": 42.4559305, "lon": 2.0101802 },
+    { "lat": 42.4565403, "lon": 2.0065295 },
+    { "lat": 42.4565615, "lon": 2.0064037 },
+    { "lat": 42.4566020, "lon": 2.0062655 },
+    { "lat": 42.4566609, "lon": 2.0061107 },
+    { "lat": 42.4567346, "lon": 2.0059410 },
+    { "lat": 42.4583531, "lon": 2.0025300 },
+    { "lat": 42.4585358, "lon": 2.0021257 },
+    { "lat": 42.4586294, "lon": 2.0018934 },
+    { "lat": 42.4586883, "lon": 2.0017095 },
+    { "lat": 42.4587662, "lon": 2.0014245 },
+    { "lat": 42.4588515, "lon": 2.0010937 },
+    { "lat": 42.4591346, "lon": 1.9999965 },
+    { "lat": 42.4597296, "lon": 1.9976847 },
+    { "lat": 42.4598356, "lon": 1.9972757 },
+    { "lat": 42.4599058, "lon": 1.9970676 },
+    { "lat": 42.4599960, "lon": 1.9968636 },
+    { "lat": 42.4602562, "lon": 1.9963477 },
+    { "lat": 42.4608554, "lon": 1.9951645 },
+    { "lat": 42.4614317, "lon": 1.9940131 },
+    { "lat": 42.4615397, "lon": 1.9937671 },
+    { "lat": 42.4616890, "lon": 1.9933382 },
+    { "lat": 42.4618425, "lon": 1.9928502 },
+    { "lat": 42.4618706, "lon": 1.9927072 },
+    { "lat": 42.4618827, "lon": 1.9925604 },
+    { "lat": 42.4618830, "lon": 1.9923993 },
+    { "lat": 42.4618726, "lon": 1.9922066 },
+    { "lat": 42.4618514, "lon": 1.9919597 },
+    { "lat": 42.4616874, "lon": 1.9900726 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "80",
+    "ref": "N-154",
+    "smoothness": "intermediate",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 76211999,
+  "bounds": {
+    "minlat": 42.4630217,
+    "minlon": 1.9793510,
+    "maxlat": 42.4630243,
+    "maxlon": 1.9796924
+  },
+  "nodes": [
+    1664636812,
+    2091478578,
+    899155080
+  ],
+  "geometry": [
+    { "lat": 42.4630224, "lon": 1.9793510 },
+    { "lat": 42.4630243, "lon": 1.9795573 },
+    { "lat": 42.4630217, "lon": 1.9796924 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "N-154 Carretera de Puigcerdà a Llívia",
+    "name:ca": "N-154 Carretera de Puigcerdà a Llívia",
+    "oneway": "yes",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 139554025,
+  "bounds": {
+    "minlat": 42.4619497,
+    "minlon": 1.9882874,
+    "maxlat": 42.4621248,
+    "maxlon": 1.9884342
+  },
+  "nodes": [
+    1529801370,
+    464605298
+  ],
+  "geometry": [
+    { "lat": 42.4619497, "lon": 1.9884342 },
+    { "lat": 42.4621248, "lon": 1.9882874 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "Pont de Gorguja",
+    "name:ca": "Pont de Gorguja",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt",
+    "wikidata": "Q110642232"
+  }
+},
+{
+  "type": "way",
+  "id": 190394849,
+  "bounds": {
+    "minlat": 42.4447466,
+    "minlon": 1.9426001,
+    "maxlat": 42.4448878,
+    "maxlon": 1.9428420
+  },
+  "nodes": [
+    207158814,
+    2010252732,
+    343376737
+  ],
+  "geometry": [
+    { "lat": 42.4448878, "lon": 1.9428420 },
+    { "lat": 42.4448179, "lon": 1.9427144 },
+    { "lat": 42.4447466, "lon": 1.9426001 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "int_ref": "E 09",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Carretera de Puigcerdà a Llívia",
+    "name:ca": "Carretera de Puigcerdà a Llívia",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 190894431,
+  "bounds": {
+    "minlat": 42.4415174,
+    "minlon": 1.9417681,
+    "maxlat": 42.4417206,
+    "maxlon": 1.9417795
+  },
+  "nodes": [
+    2010530447,
+    2010530402
+  ],
+  "geometry": [
+    { "lat": 42.4417206, "lon": 1.9417795 },
+    { "lat": 42.4415174, "lon": 1.9417681 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_ref": "E 09",
+    "maxspeed": "90",
+    "name": "N-154 Carretera de Puigcerdà a Llívia",
+    "name:ca": "N-154 Carretera de Puigcerdà a Llívia",
+    "ref": "N-154",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2009",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 199106208,
+  "bounds": {
+    "minlat": 42.4630558,
+    "minlon": 1.9798543,
+    "maxlat": 42.4632241,
+    "maxlon": 1.9810676
+  },
+  "nodes": [
+    899155098,
+    2091478584,
+    2091478598
+  ],
+  "geometry": [
+    { "lat": 42.4630558, "lon": 1.9798543 },
+    { "lat": 42.4631296, "lon": 1.9804432 },
+    { "lat": 42.4632241, "lon": 1.9810676 }
+  ],
+  "tags": {
+    "cycleway:right": "no",
+    "highway": "secondary",
+    "lanes": "1",
+    "lit": "yes",
+    "oneway": "yes",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 199106210,
+  "bounds": {
+    "minlat": 42.4623544,
+    "minlon": 1.9810676,
+    "maxlat": 42.4632737,
+    "maxlon": 1.9868251
+  },
+  "nodes": [
+    207158763,
+    4874786285,
+    2736342544,
+    2736342558,
+    1529801387,
+    464605317,
+    1664636674,
+    1529831915,
+    207158767,
+    2442505076,
+    4874786289,
+    2091478569,
+    1664636808,
+    4874786294,
+    1742013806,
+    4874786293,
+    1664636843,
+    207158768,
+    207158770,
+    2091478602,
+    2091478598
+  ],
+  "geometry": [
+    { "lat": 42.4623544, "lon": 1.9868251 },
+    { "lat": 42.4623655, "lon": 1.9867263 },
+    { "lat": 42.4623835, "lon": 1.9865655 },
+    { "lat": 42.4624472, "lon": 1.9859397 },
+    { "lat": 42.4625239, "lon": 1.9852104 },
+    { "lat": 42.4625381, "lon": 1.9851017 },
+    { "lat": 42.4625848, "lon": 1.9847625 },
+    { "lat": 42.4626480, "lon": 1.9844247 },
+    { "lat": 42.4626933, "lon": 1.9842491 },
+    { "lat": 42.4627154, "lon": 1.9841594 },
+    { "lat": 42.4627469, "lon": 1.9840316 },
+    { "lat": 42.4628541, "lon": 1.9835966 },
+    { "lat": 42.4630101, "lon": 1.9829842 },
+    { "lat": 42.4630602, "lon": 1.9827642 },
+    { "lat": 42.4631011, "lon": 1.9825849 },
+    { "lat": 42.4632021, "lon": 1.9821653 },
+    { "lat": 42.4632201, "lon": 1.9820908 },
+    { "lat": 42.4632613, "lon": 1.9818455 },
+    { "lat": 42.4632737, "lon": 1.9816009 },
+    { "lat": 42.4632584, "lon": 1.9813446 },
+    { "lat": 42.4632241, "lon": 1.9810676 }
+  ],
+  "tags": {
+    "cycleway:both": "no",
+    "highway": "secondary",
+    "lit": "yes",
+    "name": "Avinguda de Catalunya",
+    "name:ca": "Avinguda de Catalunya",
+    "oneway": "no",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 199106212,
+  "bounds": {
+    "minlat": 42.4616265,
+    "minlon": 1.9745205,
+    "maxlat": 42.4624490,
+    "maxlon": 1.9763353
+  },
+  "nodes": [
+    207158775,
+    4874784800,
+    1115938594,
+    4874784806,
+    207158777,
+    1115938645
+  ],
+  "geometry": [
+    { "lat": 42.4624490, "lon": 1.9763353 },
+    { "lat": 42.4623535, "lon": 1.9761217 },
+    { "lat": 42.4620208, "lon": 1.9753772 },
+    { "lat": 42.4619507, "lon": 1.9752409 },
+    { "lat": 42.4618259, "lon": 1.9749383 },
+    { "lat": 42.4616265, "lon": 1.9745205 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Avinguda de Catalunya",
+    "name:ca": "Avinguda de Catalunya",
+    "ref": "N-154",
+    "source:highway": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 232258217,
+  "bounds": {
+    "minlat": 42.4331628,
+    "minlon": 1.9370785,
+    "maxlat": 42.4332586,
+    "maxlon": 1.9373006
+  },
+  "nodes": [
+    227256588,
+    2406232872,
+    2406232895,
+    2491933982,
+    227256573
+  ],
+  "geometry": [
+    { "lat": 42.4331679, "lon": 1.9373006 },
+    { "lat": 42.4331628, "lon": 1.9371128 },
+    { "lat": 42.4331803, "lon": 1.9370921 },
+    { "lat": 42.4332142, "lon": 1.9370785 },
+    { "lat": 42.4332586, "lon": 1.9371019 }
+  ],
+  "tags": {
+    "cycleway:both": "no",
+    "highway": "primary_link",
+    "maxspeed": "40",
+    "maxweight": "3.5",
+    "oneway": "yes",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 236191786,
+  "bounds": {
+    "minlat": 42.4532437,
+    "minlon": 1.9598276,
+    "maxlat": 42.4598743,
+    "maxlon": 1.9718297
+  },
+  "nodes": [
+    1529801211,
+    3136514923,
+    1664210918,
+    1529801161,
+    11818121940,
+    12271727733,
+    207158781,
+    3136514914,
+    3136515744,
+    3136515729,
+    3136515735,
+    1529801039,
+    3136514909,
+    207158782,
+    3136514915,
+    1666211213,
+    1664210915,
+    1666211210,
+    207158784,
+    12697306200,
+    3136515742,
+    207158786,
+    1666211105,
+    1664210912,
+    5206773066,
+    2010407051
+  ],
+  "geometry": [
+    { "lat": 42.4598743, "lon": 1.9718297 },
+    { "lat": 42.4594578, "lon": 1.9711967 },
+    { "lat": 42.4591978, "lon": 1.9707783 },
+    { "lat": 42.4584947, "lon": 1.9695506 },
+    { "lat": 42.4577871, "lon": 1.9682904 },
+    { "lat": 42.4577133, "lon": 1.9681590 },
+    { "lat": 42.4575379, "lon": 1.9678466 },
+    { "lat": 42.4569726, "lon": 1.9668999 },
+    { "lat": 42.4566750, "lon": 1.9664264 },
+    { "lat": 42.4564516, "lon": 1.9660461 },
+    { "lat": 42.4561983, "lon": 1.9656504 },
+    { "lat": 42.4560975, "lon": 1.9654918 },
+    { "lat": 42.4560589, "lon": 1.9654164 },
+    { "lat": 42.4559238, "lon": 1.9651296 },
+    { "lat": 42.4554327, "lon": 1.9640549 },
+    { "lat": 42.4552873, "lon": 1.9637485 },
+    { "lat": 42.4552555, "lon": 1.9636782 },
+    { "lat": 42.4552162, "lon": 1.9636110 },
+    { "lat": 42.4550006, "lon": 1.9632570 },
+    { "lat": 42.4548675, "lon": 1.9630504 },
+    { "lat": 42.4544776, "lon": 1.9624365 },
+    { "lat": 42.4542532, "lon": 1.9620714 },
+    { "lat": 42.4541155, "lon": 1.9617764 },
+    { "lat": 42.4538162, "lon": 1.9611005 },
+    { "lat": 42.4535549, "lon": 1.9605144 },
+    { "lat": 42.4532437, "lon": 1.9598276 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "name": "Carretera de Puigcerdà a Llívia",
+    "name:ca": "Carretera de Puigcerdà a Llívia",
+    "ref": "N-154",
+    "source:highway": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 236191787,
+  "bounds": {
+    "minlat": 42.4631355,
+    "minlon": 1.9798191,
+    "maxlat": 42.4632241,
+    "maxlon": 1.9810676
+  },
+  "nodes": [
+    2091478598,
+    2091478597,
+    2091478583,
+    371368160,
+    899155061
+  ],
+  "geometry": [
+    { "lat": 42.4632241, "lon": 1.9810676 },
+    { "lat": 42.4632093, "lon": 1.9808181 },
+    { "lat": 42.4631374, "lon": 1.9800910 },
+    { "lat": 42.4631414, "lon": 1.9799302 },
+    { "lat": 42.4631355, "lon": 1.9798191 }
+  ],
+  "tags": {
+    "cycleway:right": "no",
+    "highway": "secondary",
+    "lanes": "1",
+    "lit": "yes",
+    "oneway": "yes",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 236191788,
+  "bounds": {
+    "minlat": 42.4616522,
+    "minlon": 1.9884342,
+    "maxlat": 42.4619497,
+    "maxlon": 1.9900726
+  },
+  "nodes": [
+    464605263,
+    12271727731,
+    1664636254,
+    3136515747,
+    1529801342,
+    3136514908,
+    464605292,
+    1529801357,
+    1529801370
+  ],
+  "geometry": [
+    { "lat": 42.4616874, "lon": 1.9900726 },
+    { "lat": 42.4616712, "lon": 1.9898328 },
+    { "lat": 42.4616564, "lon": 1.9896147 },
+    { "lat": 42.4616522, "lon": 1.9894035 },
+    { "lat": 42.4616787, "lon": 1.9891461 },
+    { "lat": 42.4617341, "lon": 1.9888430 },
+    { "lat": 42.4617970, "lon": 1.9886414 },
+    { "lat": 42.4618695, "lon": 1.9885188 },
+    { "lat": 42.4619497, "lon": 1.9884342 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Carrer de Gorguja",
+    "name:ca": "Carrer de Gorguja",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 253626671,
+  "bounds": {
+    "minlat": 42.4331482,
+    "minlon": 1.9369182,
+    "maxlat": 42.4332586,
+    "maxlon": 1.9371019
+  },
+  "nodes": [
+    1667153203,
+    1667153221,
+    227256573
+  ],
+  "geometry": [
+    { "lat": 42.4331482, "lon": 1.9369182 },
+    { "lat": 42.4331964, "lon": 1.9369995 },
+    { "lat": 42.4332586, "lon": 1.9371019 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_ref": "E 09",
+    "maxspeed": "40",
+    "oneway": "yes",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 253626673,
+  "bounds": {
+    "minlat": 42.4332497,
+    "minlon": 1.9368186,
+    "maxlat": 42.4333519,
+    "maxlon": 1.9371926
+  },
+  "nodes": [
+    207158833,
+    1667153263,
+    227256557,
+    2491933983,
+    227256563,
+    227256441
+  ],
+  "geometry": [
+    { "lat": 42.4333519, "lon": 1.9371926 },
+    { "lat": 42.4333030, "lon": 1.9371060 },
+    { "lat": 42.4332637, "lon": 1.9370317 },
+    { "lat": 42.4332497, "lon": 1.9369637 },
+    { "lat": 42.4332546, "lon": 1.9368924 },
+    { "lat": 42.4332632, "lon": 1.9368186 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_ref": "E 09",
+    "maxspeed": "40",
+    "oneway": "yes",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 268279647,
+  "bounds": {
+    "minlat": 42.4621248,
+    "minlon": 1.9875420,
+    "maxlat": 42.4622808,
+    "maxlon": 1.9882874
+  },
+  "nodes": [
+    464605298,
+    2736342522,
+    2736342526,
+    2736342530,
+    2736342532,
+    464605307
+  ],
+  "geometry": [
+    { "lat": 42.4621248, "lon": 1.9882874 },
+    { "lat": 42.4621847, "lon": 1.9881887 },
+    { "lat": 42.4622054, "lon": 1.9881220 },
+    { "lat": 42.4622215, "lon": 1.9880173 },
+    { "lat": 42.4622330, "lon": 1.9879490 },
+    { "lat": 42.4622808, "lon": 1.9875420 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "name": "Avinguda de Catalunya",
+    "name:ca": "Avinguda de Catalunya",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 426616194,
+  "bounds": {
+    "minlat": 42.4333519,
+    "minlon": 1.9371926,
+    "maxlat": 42.4337665,
+    "maxlon": 1.9376540
+  },
+  "nodes": [
+    1664210900,
+    1667423506,
+    207158833
+  ],
+  "geometry": [
+    { "lat": 42.4337665, "lon": 1.9376540 },
+    { "lat": 42.4337181, "lon": 1.9375989 },
+    { "lat": 42.4333519, "lon": 1.9371926 }
+  ],
+  "tags": {
+    "cycleway:both": "no",
+    "highway": "primary",
+    "int_ref": "E 09",
+    "maxspeed": "40",
+    "name": "N-154 Carretera de Puigcerdà a Llívia",
+    "name:ca": "N-154 Carretera de Puigcerdà a Llívia",
+    "ref": "N-154",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2009",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 426616199,
+  "bounds": {
+    "minlat": 42.4337665,
+    "minlon": 1.9376540,
+    "maxlat": 42.4347731,
+    "maxlon": 1.9387423
+  },
+  "nodes": [
+    2010252628,
+    2614530491,
+    2010252608,
+    9582563367,
+    9582563373,
+    1664210900
+  ],
+  "geometry": [
+    { "lat": 42.4347731, "lon": 1.9387423 },
+    { "lat": 42.4346484, "lon": 1.9386035 },
+    { "lat": 42.4344360, "lon": 1.9383671 },
+    { "lat": 42.4343677, "lon": 1.9382943 },
+    { "lat": 42.4342839, "lon": 1.9382051 },
+    { "lat": 42.4337665, "lon": 1.9376540 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_ref": "E 09",
+    "lanes": "2",
+    "maxspeed": "70",
+    "name": "N-154 Carretera de Puigcerdà a Llívia",
+    "name:ca": "N-154 Carretera de Puigcerdà a Llívia",
+    "ref": "N-154",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2009",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 440831613,
+  "bounds": {
+    "minlat": 42.4622808,
+    "minlon": 1.9871752,
+    "maxlat": 42.4623185,
+    "maxlon": 1.9875420
+  },
+  "nodes": [
+    464605307,
+    2091478546
+  ],
+  "geometry": [
+    { "lat": 42.4622808, "lon": 1.9875420 },
+    { "lat": 42.4623185, "lon": 1.9871752 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Avinguda de Catalunya",
+    "name:ca": "Avinguda de Catalunya",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 441633331,
+  "bounds": {
+    "minlat": 42.4630224,
+    "minlon": 1.9793510,
+    "maxlat": 42.4630996,
+    "maxlon": 1.9796635
+  },
+  "nodes": [
+    899155071,
+    1664636812
+  ],
+  "geometry": [
+    { "lat": 42.4630996, "lon": 1.9796635 },
+    { "lat": 42.4630224, "lon": 1.9793510 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "N-154 Carretera de Puigcerdà a Llívia",
+    "name:ca": "N-154 Carretera de Puigcerdà a Llívia",
+    "oneway": "yes",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 541683807,
+  "bounds": {
+    "minlat": 42.4347731,
+    "minlon": 1.9387423,
+    "maxlat": 42.4415174,
+    "maxlon": 1.9417681
+  },
+  "nodes": [
+    2010530402,
+    12271727734,
+    207158825,
+    3619193467,
+    2010252673,
+    3619193465,
+    2010252671,
+    1102470651,
+    3619193421,
+    3619193396,
+    2010252638,
+    207158829,
+    2010252628
+  ],
+  "geometry": [
+    { "lat": 42.4415174, "lon": 1.9417681 },
+    { "lat": 42.4406254, "lon": 1.9417212 },
+    { "lat": 42.4396769, "lon": 1.9416713 },
+    { "lat": 42.4394583, "lon": 1.9416529 },
+    { "lat": 42.4392918, "lon": 1.9416336 },
+    { "lat": 42.4391301, "lon": 1.9415899 },
+    { "lat": 42.4389743, "lon": 1.9415317 },
+    { "lat": 42.4386274, "lon": 1.9413236 },
+    { "lat": 42.4378705, "lon": 1.9408251 },
+    { "lat": 42.4373021, "lon": 1.9404587 },
+    { "lat": 42.4356226, "lon": 1.9393445 },
+    { "lat": 42.4350716, "lon": 1.9389797 },
+    { "lat": 42.4347731, "lon": 1.9387423 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_ref": "E 09",
+    "lanes": "2",
+    "maxspeed": "90",
+    "name": "N-154 Carretera de Puigcerdà a Llívia",
+    "name:ca": "N-154 Carretera de Puigcerdà a Llívia",
+    "ref": "N-154",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2009",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1037203934,
+  "bounds": {
+    "minlat": 42.4623185,
+    "minlon": 1.9868251,
+    "maxlat": 42.4623544,
+    "maxlon": 1.9871752
+  },
+  "nodes": [
+    2091478546,
+    207158763
+  ],
+  "geometry": [
+    { "lat": 42.4623185, "lon": 1.9871752 },
+    { "lat": 42.4623544, "lon": 1.9868251 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Avinguda de Catalunya",
+    "name:ca": "Avinguda de Catalunya",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1075778003,
+  "bounds": {
+    "minlat": 42.4598743,
+    "minlon": 1.9718297,
+    "maxlat": 42.4616265,
+    "maxlon": 1.9745205
+  },
+  "nodes": [
+    1115938645,
+    1115938622,
+    207158779,
+    1115938612,
+    1529801211
+  ],
+  "geometry": [
+    { "lat": 42.4616265, "lon": 1.9745205 },
+    { "lat": 42.4611540, "lon": 1.9737385 },
+    { "lat": 42.4610591, "lon": 1.9736123 },
+    { "lat": 42.4604436, "lon": 1.9726867 },
+    { "lat": 42.4598743, "lon": 1.9718297 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Avinguda de Catalunya",
+    "name:ca": "Avinguda de Catalunya",
+    "ref": "N-154",
+    "source:highway": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 1075778005,
+  "bounds": {
+    "minlat": 42.4624490,
+    "minlon": 1.9763353,
+    "maxlat": 42.4630224,
+    "maxlon": 1.9793510
+  },
+  "nodes": [
+    1664636812,
+    207158772,
+    12271727732,
+    2091478567,
+    207158773,
+    2091478561,
+    371368083,
+    207158775
+  ],
+  "geometry": [
+    { "lat": 42.4630224, "lon": 1.9793510 },
+    { "lat": 42.4629582, "lon": 1.9787809 },
+    { "lat": 42.4628557, "lon": 1.9778707 },
+    { "lat": 42.4628343, "lon": 1.9776801 },
+    { "lat": 42.4627862, "lon": 1.9772884 },
+    { "lat": 42.4627359, "lon": 1.9770584 },
+    { "lat": 42.4626572, "lon": 1.9768155 },
+    { "lat": 42.4624490, "lon": 1.9763353 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Avinguda de Catalunya",
+    "name:ca": "Avinguda de Catalunya",
+    "ref": "N-154",
+    "source:highway": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 1081882767,
+  "bounds": {
+    "minlat": 42.4332586,
+    "minlon": 1.9371019,
+    "maxlat": 42.4333519,
+    "maxlon": 1.9371926
+  },
+  "nodes": [
+    227256573,
+    207158833
+  ],
+  "geometry": [
+    { "lat": 42.4332586, "lon": 1.9371019 },
+    { "lat": 42.4333519, "lon": 1.9371926 }
+  ],
+  "tags": {
+    "cycleway:both": "no",
+    "highway": "primary",
+    "int_ref": "E 09",
+    "maxspeed": "40",
+    "oneway": "yes",
+    "ref": "N-154",
+    "source:highway": "survey",
+    "surface": "asphalt"
+  }
+}
+
+  ]
+}
