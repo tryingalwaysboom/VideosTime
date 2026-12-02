@@ -1,0 +1,29 @@
+name: clips
+on:
+  push:
+    paths: ["descargas/clips.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar y recortar clips
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          cd descargas
+          while read -r nombre url ss; do
+            [ -z "$nombre" ] && continue
+            [ -f "$nombre" ] && continue
+            mkdir -p "$(dirname "$nombre")"
+            curl -sSfL --retry 3 -A "Mozilla/5.0" -o /tmp/src.mp4 "$url" || { echo "fallo $nombre"; continue; }
+            ffmpeg -v error -y -ss "${ss:-0}" -i /tmp/src.mp4 -t 8 -an -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30" -c:v libx264 -crf 20 -preset veryfast -pix_fmt yuv420p "$nombre" && echo "ok $nombre"
+          done < clips.txt
+      - name: Guardar
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add descargas
+          git commit -m "Clips recortados" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 5; done; exit 1
