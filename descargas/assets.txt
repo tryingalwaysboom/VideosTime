@@ -2495,3 +2495,7 @@ terr/z12_1500_2033.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/1
 terr/z12_1501_2033.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2033/1501.png
 terr/z12_1502_2033.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2033/1502.png
 terr/z12_1503_2033.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2033/1503.png
+whisper_tiny/model.bin https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/model.bin
+whisper_tiny/config.json https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/config.json
+whisper_tiny/tokenizer.json https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/tokenizer.json
+whisper_tiny/vocabulary.txt https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/vocabulary.txt
