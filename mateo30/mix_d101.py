@@ -17,7 +17,7 @@ def efectos():
     # el lápiz sobre el papel: solo mientras escribe o dibuja (gancho, el dibujo, la firma del truco y los dos trazos del final); la goma, mientras borra
     lap = [(0, E("L01") - .1), (S("L05") + .1, V.T_YLO - .15), (V.T_EMP + .1, V.T_FIN9), (V.T_Q + .15, E("L15"))]
     e = [(g("lapiz", lap), 0, -9), (g("borrar", [(V.T_YLO + .15, V.T_ANT + .45)]), 0, -10),
-         (sx("brillo"), V.T_Y1 + .1, -12), (sx("brillo"), st["yasabe1"] + .1, -12), (sx("reloj"), st["noches1"] + .1, -14), (sx("teclea"), V.T_YN + .05, -11),
+         (sx("brillo"), V.T_Y1 + .1, -12), (sx("brillo"), st["alfinal1"] + .1, -12), (sx("reloj"), st["noches1"] + .1, -14), (sx("teclea"), V.T_YN + .05, -11),
          (sx("brillo"), V.T_FIN9, -10), (sx("brillo"), V.T_PERO + .1, -9), (sx("teclea"), V.T_YNO + .1, -12), (sx("brillo"), V.T_PARA14 + .7, -10),
          (sx("teclea"), V.T_Q + .05, -11), (sx("teclea"), V.T_O15, -11)]
     for t, fn in SCENES[1:]:

@@ -17,7 +17,7 @@ if EP == "9": TEMPO.update(N=1.0, K=1.0)
 if EP == "10": TEMPO.update(N=1.04, K=1.0)
 if EP in ("11", "12", "13", "14", "15", "16", "17", "19"): TEMPO.update(N=1.03, K=1.0)
 if EP == "18": TEMPO.update(N=1.0, K=1.0)
-if EP in ("20", "101"): TEMPO.update(N=.98 if EP == "20" else 1.04, K=1.0)      # día 20: sin recortes y un pelo más pausada, para llegar a 62 s sin relleno
+if EP in ("20", "101"): TEMPO.update(N=.98 if EP == "20" else 1.07, K=1.0)      # día 20: sin recortes y un pelo más pausada, para llegar a 62 s sin relleno
 #   # día 7: narradora a su velocidad natural   # Mateo: más agudo sin cambiar la velocidad
 
 def lead_silence(f):
@@ -31,7 +31,7 @@ CUTS = {"L01": [(1.80, 2.05), (2.48, 2.60)]} if EP == "4" else ({"L01": [(2.82, 
 if EP in ("11", "12", "13", "14", "15", "16", "17", "19", "101", "21"):      # día 11: fluido, sin pausas — se recortan los silencios de dentro de cada frase a unos 0,3 s
     import glob as _g
     for _f in _g.glob(os.path.join(SRC, "*.json")):
-        _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + .15, 2), round(_w[i + 1]["inicio"] - .15, 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > .42]
+        _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + (.12 if EP == "101" else .15), 2), round(_w[i + 1]["inicio"] - (.12 if EP == "101" else .15), 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > (.34 if EP == "101" else .42)]
         if _c: CUTS[os.path.basename(_f)[:-5]] = _c
 if EP == "101": CUTS.setdefault("L04", []).append((2.68, 3.13))      # La carta, día 1: fuera la pausa de 0,78 s entre «Navidad.» y «Y la hoja…»
 #      # pausas dentro del gancho: fuera, para que dure menos
@@ -41,6 +41,7 @@ for lid, v, *_ in LINEAS:
     src = os.path.join(SRC, lid + ".mp3")
     off = max(0.0, lead_silence(src) - .03); tp = TEMPO_L.get(lid, TEMPO[v]); pt = PITCH.get(v); cuts = CUTS.get(lid, [])
     if EP == "12" and lid == "L04": off = 3.40   # día 12: el audio lo dice la maestra (M04); la narradora arranca en «Y Mateo…»
+    if EP == "101" and lid == "L09": off = 0.78   # La carta, día 1: fuera el soplido de antes de «El truco…»
     if EP == "10" and lid == "L04": off = 2.80   # día 10: empieza en «Y papá mira…» (el resultado de la votación va en rótulo)
     if EP == "2" and lid == "H09": off = 1.80   # se corta "No es una doble u": Mateo aún no conoce las letras
     pf = f"asetrate={int(44100 * pt)},aresample=44100,atempo={1 / pt:.4f}," if pt else ""

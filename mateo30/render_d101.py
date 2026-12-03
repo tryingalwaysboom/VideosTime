@@ -28,7 +28,7 @@ DIAS_FALTAN = 1; LETRAS_ON = ""          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .12, "L03": .2, "L04": .2, "L05": .2, "L06": .15, "L07": .12, "L08": .2, "L09": .15, "L10": .15, "L11": .2, "L12": .15, "L13": .25, "L14": .2, "L16": .25, "L15": .25}
+BASE = {"L03": .12, "L02": .14, "L04": .15, "L05": .15, "L06": .12, "L07": .1, "L08": .15, "L09": .12, "L10": .12, "L11": .15, "L12": .12, "L13": .18, "L14": .15, "L16": .2, "L15": .2}
 FLEX = tuple(f"L{i:02d}" for i in range(2, 17))
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L15"][1] - .1 + COLA
@@ -1577,7 +1577,7 @@ def objetivo1(T, t0):
     c, _ = piso(T, firma(), "l", brillo=.5, pista=False); flecha(c, 540, 640, 1010, u_(T, t0 + .1, .6)); c = view(c, 540, 960, 1.0 + .1 * u_(T, t0, 2.5))
     rotulo(c, "CÓMO EMPEZAR", 556, 388, 96, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
     k = pop(T, t0 + .35, .22)
-    if k > 0: rotulo(c, "UNA HOJA EN BLANCO", 556, 512, 70, CREMA, OL, 3, k=k)
+    if k > 0: rotulo(c, "UNA HOJA EN BLANCO", 556, 530, 70, CREMA, OL, 3, k=k)
     return c
 @esc(T_EST)
 def elsolo1(T, t0):
@@ -1669,13 +1669,10 @@ def truco1(T, t0):
 def paso1_1(T, t0):
     c, tip = piso(T, firma(_us9(T)), "l", brillo=.5, tipx=(FX[0] - 40, FB - FH) if T < T_EMP + .1 else None); x = tip[0] if tip else 540; c = view(c, 330 + x * .42, 1150, 1.6)
     rotulo(c, "PASO 1", 556, 388, 100, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
-    k = pop(T, T_EMP, .22)
-    if k > 0: rotulo(c, "LO QUE YA SABE", 556, 512, 64, CREMA, OL, -3, k=k)
-    return c
-@esc(T_SU)
-def nombre1_1(T, t0):
-    c, tip = piso(T, firma(_us9(T)), "l", brillo=.6); x = tip[0] if tip else 700; c = view(c, 540, 1080, 1.22 + .06 * u_(T, t0, 2))
-    rotulo(c, "PASO 1", 556, 388, 100, ORO, OL, 3, k=1); rotulo(c, "SU NOMBRE", 556, 512, 76, VERDE_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    if T < T_SU:
+        k = pop(T, T_EMP, .22)
+        if k > 0: rotulo(c, "LO QUE YA SABE", 556, 524, 64, CREMA, OL, -3, k=k)
+    else: rotulo(c, "SU NOMBRE", 556, 524, 76, VERDE_N, CREMA, -3, k=pop(T, T_SU, .22) or .01)
     return c
 @esc(T_DOS, True)
 def paso2_1(T, t0):
@@ -1683,7 +1680,7 @@ def paso2_1(T, t0):
     c = view(c, 330 + x * .42, 1140, 1.42) if not q else view(c, 540, 1040, 1.12 + .05 * u_(T, T_COMO, 2))
     rotulo(c, "PASO 2", 556, 388, 100, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
     k = pop(T, t0 + .3, .22)
-    if k > 0: rotulo(c, "ABAJO, COMO UNA FIRMA", 556, 512, 60, CREMA, OL, 3, k=k)
+    if k > 0: rotulo(c, "ABAJO, COMO UNA FIRMA", 556, 524, 60, CREMA, OL, 3, k=k)
     return c
 
 # ---------------------------------------------------------------- 10 · «¡Ya no está vacía!»
@@ -1771,7 +1768,7 @@ def concl1(T, t0):
     c, _ = piso(T, firma(), brillo=.7, raya=1); c = view(c, 540, 1020, 1.08 + .08 * u_(T, t0, 2.5))
     rotulo(c, "HOJA EN BLANCO:", 556, 388, 88, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
     k = pop(T, T_PRI16, .22)
-    if k > 0: rotulo(c, "1 · LO QUE YA SABE", 556, 512, 64, CREMA, OL, 3, k=k)
+    if k > 0: rotulo(c, "1 · LO QUE YA SABE", 556, 524, 64, CREMA, OL, 3, k=k)
     return c
 @esc(T_SU16)
 def concl2(T, t0):

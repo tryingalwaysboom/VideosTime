@@ -12,8 +12,8 @@
 VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4"}
 LINEAS = [
  ("L01", "N", "[warm, surprised] Tu hijo va a escribir su primera carta a Santa… y empezó por el final.", "Tu hijo va a escribir su primera *carta* a *Santa…* y empezó por el *final.*"),
- ("L02", "K", "[excited, proud kid] ¡Primero mi nombre! ¡Para que sepa que soy yo!", "¡Primero mi *nombre!* ¡Para que sepa que soy *yo!*"),
  ("L03", "N", "[warm, gentle reveal] Y empezar por el final es el mejor truco para una hoja en blanco. Este año quiere escribir la carta él solo.", "Y empezar por el *final* es el mejor *truco* para una hoja en *blanco.* Este año quiere escribir la carta él *solo.*"),
+ ("L02", "K", "[excited, proud kid] ¡Primero mi nombre! ¡Para que sepa que soy yo!", "¡Primero mi *nombre!* ¡Para que sepa que soy *yo!*"),
  ("L04", "N", "[tense] Faltan doce noches para Navidad. Y la hoja está en blanco.", "Faltan *doce* noches para *Navidad.* Y la hoja está en *blanco.*"),
  ("L05", "N", "Primer intento: dibuja lo que quiere… y lo borra antes de que lo veas.", "Primer *intento:* dibuja lo que quiere… y lo *borra* antes de que lo *veas.*"),
  ("L06", "K", "[frustrated, funny kid] ¡Santa no entiende mis dibujos!", "¡Santa no *entiende* mis *dibujos!*"),
