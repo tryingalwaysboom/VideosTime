@@ -4,7 +4,7 @@
 # Escenario y material nuevos: el camión de regreso a casa, sobre su mochila; plumón verde. Amanece la 1.ª estrella junto a su nombre.
 # Gancho para Para ti (regla del 3 dic): problema que toda mamá reconoce (la N al revés), sin nombres, la «И» visible en el fotograma 0.
 # Objetivo en una frase corta (L03, hacia el seg. 5) y Mateo habla en el seg. 4. Pasos SIN anunciarlos («Paso uno» directo, mientras escribe).
-# Conclusión (L15) antes del dilema (L16). Lección: la N en tres trazos — palo arriba, resbaladilla, sube otra vez.
+# Conclusión (L15) justo después de «dos letras» (L12) y ANTES del giro de la señora: así el final (señora → te mira → dilema) no se corta con la lección (pedido de Wal, 4 dic). Lección: la N en tres trazos — palo arriba, resbaladilla, sube otra vez.
 # Escribe en la carta: NA (la A ya la sabe). La barra destapa N y A en L12.
 # Dilema 2 de la guía: ¿contestas tú por él… o que conteste él, si quiere? (sacarlo del apuro contra dejarle su voz)
 # Voces (eleven_v4): N = mamá narradora (Lily), K = Mateo (Daniela).
@@ -22,8 +22,8 @@ LINEAS = [
  ("L10", "N", "[clear, proud] Paso tres: sube otra vez, derecho. Ya no se voltea.", "Paso *tres:* sube otra vez, *derecho.* Ya no se *voltea.*"),
  ("L11", "K", "[determined, proud kid] ¡Ahora yo solito!", "¡Ahora yo *solito!*"),
  ("L12", "N", "[curious, lower] Se voltea hacia la ventana, escribe en la carta, la tapa con la mochila… y solo alcanzas a ver dos letras.", "Se voltea hacia la *ventana,* escribe en la *carta,* la tapa con la *mochila…* y solo alcanzas a ver *dos* letras."),
+ ("L15", "N", "[warm, confident] La N: palo arriba, resbaladilla, y sube otra vez. Tres trazos, y no se voltea.", "La *N:* palo *arriba,* *resbaladilla,* y sube otra *vez.* Tres *trazos,* y no se *voltea.*"),
  ("L13", "N", "[tense] Entonces la señora del asiento de al lado le pregunta qué le va a pedir a Santa.", "Entonces la *señora* del asiento de al lado le pregunta qué le va a *pedir* a *Santa.*"),
  ("L14", "N", "[soft, tender] Él abraza la mochila… y te mira a ti.", "Él abraza la *mochila…* y te mira a *ti.*"),
- ("L15", "N", "[warm, confident] La N: palo arriba, resbaladilla, y sube otra vez. Tres trazos, y no se voltea.", "La *N:* palo *arriba,* *resbaladilla,* y sube otra *vez.* Tres *trazos,* y no se *voltea.*"),
  ("L16", "N", "¿Contestas tú por él… o que conteste él, si quiere?", "¿Contestas *tú* por él… o que conteste *él,* si quiere?"),
 ]

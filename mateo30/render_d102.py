@@ -1738,6 +1738,11 @@ def manana(T, estrella_=1.0, z=1.0):
     if estrella_ > 0: estrella(lay, 870, 1170, 52 * estrella_, ORO, .2 + .05 * math.sin(T * 3))
     paste_rot(c, lay.crop((CX0 - 30, CY0 - 30, CX1 + 40, CY1 + 50)), 540, 1130, .56, -4)
     return c
+@lru_cache(1)
+def _calido():
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((90, 300, 990, 1300), fill=(255, 196, 110, 70)); return g.filter(ImageFilter.GaussianBlur(140))
+def calido(c, a=1.0):
+    if a > 0: g = _calido().copy(); g.putalpha(g.getchannel("A").point(lambda v: int(v * a))); c.alpha_composite(g)
 def _chips2(c, T, t_q, t_o):
     k = pop(T, t_q + .05, .25)
     if k > 0: rotulo(c, "¿CONTESTAS TÚ POR ÉL…", 556, 388, 72, VERDE_N, CREMA, -3, k=k)
@@ -1970,11 +1975,11 @@ def abraza2(T, t0):
     return c
 @esc(T_Y14)
 def mira2(T, t0):
-    def g(c): sentado(c, "timido", 540, 700, 1.7, T, abraza=True)
-    c = bus(T, 8, g); c = view(c, 540, 820, 1.08 + .1 * ease(u_(T, t0, 2.5)))
+    def g(c): calido(c, ease(u_(T, t0, .8))); sentado(c, "timido", 540, 700, 1.7, T, abraza=True)
+    c = bus(T, 8, g); motas(c, T, 14); c = view(c, 540, 820, 1.08 + .1 * ease(u_(T, t0, 2.5)))
     return c
 
-# ---------------------------------------------------------------- 15 · conclusión: la N: palo arriba, resbaladilla, y sube otra vez. Tres trazos, y no se voltea (antes del dilema)
+# ---------------------------------------------------------------- 15 · conclusión: la N: palo arriba, resbaladilla, y sube otra vez. Tres trazos, y no se voltea (va tras «dos letras», antes de la señora)
 T_RES15 = WW("L15", "resbaladilla") - .12; T_SUB15 = WW("L15", "sube") - .12; T_TRES15 = WW("L15", "tres") - .12
 @esc(S("L15") - .15)
 def concl2a(T, t0):
@@ -1990,7 +1995,10 @@ def concl2a(T, t0):
     return c
 @esc(T_TRES15)
 def concl2b(T, t0):
-    c, _ = carta_bus(T, NA_items(), tapa=0.0, brillo=.5); chispas(c, 420, 690, T, t0 + .1, 6, 240, 226); c = view(c, 520, 860, 1.1 + .06 * u_(T, t0, 3))
+    def g(c_): sentado(c_, "feliz", 540, 780 - 14 * abs(math.sin(T * 8)), 1.2, T, mochila=True)
+    c = bus(T, 4, g); bb, _ = boleto(T, [(st, 1) for st in NG], brillo=.7 + .3 * math.sin(T * 5))
+    paste_rot(c, bb.crop((BX0 - 20, BY0 - 20, BX1 + 30, BY1 + 40)), 540, 1290, .6 + .03 * ease(u_(T, t0, .5)), 5); chispas(c, 560, 1250, T, t0 + .1, 7, 300, 227)
+    c = view(c, 540, 1000, 1.04 + .05 * u_(T, t0, 3))
     rotulo(c, "3 TRAZOS:", 556, 388, 92, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
     k = pop(T, t0 + .35, .22)
     if k > 0: rotulo(c, "LA N YA NO SE VOLTEA", 556, 512, 62, VERDE_N, CREMA, -3, k=k)
@@ -2005,7 +2013,7 @@ def tu2(T, t0):
     return c
 @esc(T_O16)
 def el2(T, t0):
-    def g(c): sentado(c, "timido", 540, 760, 1.5, T, abraza=True)
+    def g(c): calido(c); sentado(c, "timido", 540, 760, 1.5, T, abraza=True)
     c = bus(T, 7, g); c = view(c, 540, 900, 1.06 + .06 * u_(T, t0, 2)); _chips2(c, T, T_Q16, T_O16)
     return c
 
