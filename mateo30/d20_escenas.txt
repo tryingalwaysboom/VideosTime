@@ -1,0 +1,478 @@
+# ================================================================ ESCENAS DEL DÍA 20 — «En tinta» (ganó QUE LO ESCRIBA YA EN PAPEL). Penúltimo: la serie acaba en el Día 21.
+# Todo nuevo: la banca del parque, la hoja arrancada de la agenda, la pluma azul y los columpios. El truco se dice UNA vez y encima de Mateo escribiendo;
+# de ahí, directo al giro de Bruno (para tapar el bache del segundo 35–39 del Día 19). Las letras le salen bien siempre: fallan la hoja y el viento.
+from PIL import ImageChops
+TINTA = (36, 72, 176); TEAL = (62, 152, 142); TEAL2 = (40, 112, 106); PAPEL = (252, 248, 236); MORADO = (126, 87, 194); ROSA_M = (236, 128, 150)
+HX0, HY0, HX1, HY1 = 90, 610, 990, 1270
+def tramos(T, t0, t1, n, g=.04):
+    d = (t1 - t0) / n; return [u_(T, t0 + i * d, max(.08, d - g)) for i in range(n)]
+def L20(ch, cx, base, h, w, seed):
+    j = 2.0
+    if ch == "M": return [letraM(cx - w / 2, base - h, w, h, seed, j=2.2)]
+    if ch == "A": return [_poli([(cx - w / 2, base), (cx, base - h), (cx + w / 2, base)], 9, seed, j), _poli([(cx - w * .3, base - h * .36), (cx + w * .3, base - h * .36)], 6, seed + 1, 1.6)]
+    if ch == "T": return [_poli([(cx, base - h), (cx, base)], 7, seed, 1.6), _poli([(cx - w / 2, base - h), (cx + w / 2, base - h)], 6, seed + 1, 1.6)]
+    x = cx - w / 2; return [_poli([(x, base - h), (x, base)], 8, seed, 1.6)] + [_poli([(x, y), (x + w, y + 2)], 6, seed + 1 + i, 1.5) for i, y in enumerate((base - h, base - h / 2, base))]
+def _elipse(cx, cy, rx, ry, a0, a1, n=44, seed=1, j=2.0):
+    r = random.Random(seed); return [(cx - rx * math.sin(math.radians(a0 + (a1 - a0) * i / n)) + r.uniform(-j, j), cy - ry * math.cos(math.radians(a0 + (a1 - a0) * i / n)) + r.uniform(-j, j)) for i in range(n + 1)]
+B20, H20 = 1100, 250; CX20 = (215, 388, 552, 706, 872)
+N20 = [st for i, (ch, x) in enumerate(zip("MATE", CX20)) for st in L20(ch, x, B20, H20, 128, 900 + i * 7)] + [_elipse(CX20[4], B20 - H20 / 2, 66, H20 / 2, 0, 360, 44, 931, 1.6)]      # 10 trazos: M(1) A(2) T(2) E(4) O(1)
+CAMINO = [p for st in N20 for p in st]
+@lru_cache(1)
+def _tabla():
+    """La banca del parque vista desde arriba: tablones verde azulado, con veta y tornillos."""
+    im = Image.new("RGBA", (W, H), TEAL2 + (255,)); d = ImageDraw.Draw(im); r = random.Random(20)
+    for i, y in enumerate(range(-40, H, 262)):
+        col = tuple(int(v * (1 + .05 * ((i % 2) * 2 - 1))) for v in TEAL); d.rounded_rectangle((-30, y, W + 30, y + 240), 26, fill=col)
+        for k in range(9): yy = y + r.randint(20, 220); x0 = r.randint(-100, W); d.line((x0, yy, x0 + r.randint(200, 620), yy + r.randint(-6, 6)), fill=tuple(int(v * .9) for v in col), width=5)
+        for x in (70, W - 70): d.ellipse((x - 17, y + 103, x + 17, y + 137), fill=(180, 190, 196), outline=(60, 80, 84), width=5); d.line((x - 9, y + 120, x + 9, y + 120), fill=(60, 80, 84), width=4)
+    return im
+@lru_cache(1)
+def _hoja20():
+    """Una hoja arrancada de tu agenda: borde izquierdo rasgado, renglones azules y una fecha impresa."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); r = random.Random(21)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((HX0 + 10, HY0 + 22, HX1 + 14, HY1 + 26), fill=(10, 40, 40, 120)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); d = ImageDraw.Draw(im)
+    P = [(HX1, HY0), (HX1, HY1)] + [(HX0 + (r.randint(0, 20) if i % 2 else r.randint(14, 34)), HY1 - i * (HY1 - HY0) / 22) for i in range(23)]
+    d.polygon(P, fill=PAPEL); d.line(P + [P[0]], fill=(214, 200, 170), width=4)
+    for y in range(HY0 + 128, HY1 - 20, 82): d.line((HX0 + 44, y, HX1 - 18, y), fill=(196, 214, 238), width=4)
+    d.line((HX0 + 44, HY0 + 84, HX1 - 18, HY0 + 84), fill=(232, 150, 150), width=5); d.text((HX1 - 34, HY0 + 46), "NOTAS", font=font(F_BAL, 40), fill=(170, 176, 196), anchor="rm")
+    return im
+def tinta(c, items, w=15, col=TINTA):
+    d = ImageDraw.Draw(c); tip = None
+    for pts, u in items:
+        if u <= 0: continue
+        q = parcial(pts, u)
+        if len(q) >= 2:
+            d.line(q, fill=col, width=w, joint="curve")
+            for p in (q[0], q[-1]): d.ellipse((p[0] - w / 2, p[1] - w / 2, p[0] + w / 2, p[1] + w / 2), fill=col)
+            if 0 < u < 1: tip = q[-1]
+    return tip
+def pluma(c, tip, T, s=.8, manga=AZUL, tiembla=1.2):
+    """La mano de Mateo con tu pluma azul (entra desde abajo a la derecha). Sin contornos negros."""
+    K = 2; n = int(1150 * s); lay = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); q = lambda *v: tuple(a * s * K for a in v)
+    man2 = tuple(int(v * .78) for v in manga)
+    d.line(q(560, 600, 1200, 1240), fill=man2, width=int(292 * s * K)); d.line(q(560, 600, 1200, 1240), fill=manga, width=int(268 * s * K))
+    d.line(q(505, 545, 560, 600), fill=(240, 240, 246), width=int(300 * s * K))
+    d.line(q(64, 64, 118, 118), fill=(120, 126, 140), width=int(20 * s * K)); d.line(q(110, 110, 150, 150), fill=(196, 202, 214), width=int(40 * s * K))      # punta y boquilla
+    d.line(q(146, 146, 520, 520), fill=(26, 52, 130), width=int(72 * s * K)); d.line(q(152, 140, 516, 504), fill=(52, 96, 210), width=int(46 * s * K))        # el cuerpo azul
+    d.ellipse(q(250, 262, 632, 644), fill=PIEL_S); d.ellipse(q(260, 270, 620, 630), fill=PIEL)                                                                # el puño
+    for a, b in ((250, 470), (300, 548), (368, 606)): d.ellipse(q(a - 62, b - 62, a + 62, b + 62), fill=PIEL_S); d.ellipse(q(a - 55, b - 58, a + 55, b + 50), fill=PIEL)
+    d.line(q(262, 240, 372, 330), fill=PIEL_S, width=int(104 * s * K)); d.ellipse(q(210, 188, 314, 292), fill=PIEL_S)                                         # el índice, encima de la pluma
+    d.line(q(262, 240, 372, 330), fill=PIEL, width=int(90 * s * K)); d.ellipse(q(217, 195, 307, 285), fill=PIEL); d.ellipse(q(228, 204, 270, 246), fill=(252, 220, 196))
+    d.ellipse(q(300, 330, 440, 452), fill=PIEL_S); d.ellipse(q(306, 336, 434, 446), fill=PIEL)                                                                # el pulgar
+    lay = lay.resize((n, n), Image.LANCZOS)
+    c.alpha_composite(lay, (int(tip[0] - 64 * s + tiembla * math.sin(T * 31)), int(tip[1] - 64 * s + tiembla * math.cos(T * 27))))
+def piedra(c, x, y, k=1.0):
+    if k <= 0: return
+    d = ImageDraw.Draw(c); r = 64 * k; d.ellipse((x - r * 1.25 + 8, y - r + 14, x + r * 1.25 + 8, y + r + 14), fill=(20, 60, 60)); d.ellipse((x - r * 1.25, y - r, x + r * 1.25, y + r), fill=(150, 150, 158)); d.ellipse((x - r * .9, y - r * .8, x + r * .5, y + r * .1), fill=(182, 182, 190))
+def mesa20(T, items=(), mano_=None, ghost=0.0, dx=0, dy=0, rot=0, rip=0.0, peso=0.0, tipx=None, hoja=True):
+    """La hoja sobre la banca. items = [(trazo, avance)]; ghost = cuánto camino ha marcado el dedo; devuelve (lienzo, punta)."""
+    c = _tabla().copy(); tip = None
+    if hoja:
+        lay = _hoja20().copy(); d = ImageDraw.Draw(lay)
+        if ghost > 0:
+            m = max(2, int(len(CAMINO) * clamp(ghost)))
+            for i in range(0, m, 2): x, y = CAMINO[i]; d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(178, 190, 212))
+            if ghost < 1: tip = CAMINO[m - 1]
+        t2 = tinta(lay, items); tip = t2 or tip
+        if rip > 0:                                  # la punta atraviesa el papel: un desgarrón que deja ver la banca
+            x, y = RIP; L = 170 * rip; P = [(x - 14, y - 10), (x + L * .3, y - 44 * rip), (x + L * .55, y - 12), (x + L, y - 60 * rip), (x + L * .8, y + 26 * rip), (x + L * .45, y + 54 * rip), (x + L * .2, y + 22), (x - 10, y + 16)]
+            d.polygon(P, fill=TEAL2); d.line(P + [P[0]], fill=(196, 182, 150), width=5, joint="curve"); d.polygon([(x + L * .3, y - 44 * rip), (x + L * .55, y - 12), (x + L * .5, y - 70 * rip)], fill=(236, 228, 208))
+            for a_ in (-.9, .3, 1.5): d.line((x + L, y - 40 * rip, x + L + 90 * rip * math.cos(a_), y - 40 * rip + 90 * rip * math.sin(a_)), fill=(190, 176, 146), width=4)
+        if rot or dx or dy: lay = lay.rotate(rot, center=(540, 940), translate=(dx, dy), resample=Image.BICUBIC)
+        c.alpha_composite(lay)
+    piedra(c, 900, 668, peso)
+    if tipx is not None: tip = tipx
+    if tip and mano_ == "p": pluma(c, tip, T)
+    elif tip and mano_ == "d": dedo12(c, tip, T, .8, manga=AZUL)
+    return c, tip
+def nombre20(us=None): return [(st, 1 if us is None else us[i]) for i, st in enumerate(N20)]
+# ---- el parque
+@lru_cache(4)
+def _parque(blur=0, tarde=False):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(im); r = random.Random(22)
+    for y in range(H): k = clamp(y / 980); d.line((0, y, W, y), fill=(int(128 + 92 * k), int(196 + 44 * k), int(238 + 10 * k)))
+    for cx, cy, s in ((240, 470, 1.0), (760, 600, .8), (980, 440, .6)):
+        for dx_, dy_, rr in ((-90, 10, 60), (-30, -24, 80), (50, -8, 70), (110, 14, 52)): d.ellipse((cx + dx_ * s - rr * s, cy + dy_ * s - rr * s * .7, cx + dx_ * s + rr * s, cy + dy_ * s + rr * s * .7), fill=(255, 255, 255))
+    for i in range(9):
+        x = -60 + i * 150 + r.randint(-30, 30); h = r.randint(230, 360); g = r.randint(-14, 14); d.rectangle((x + 54, 930 - h * .3, x + 76, 990), fill=(96, 70, 50)); d.ellipse((x - 40, 930 - h, x + 170, 930 - h * .2), fill=(46 + g, 132 + g, 84 + g)); d.ellipse((x, 930 - h * 1.05, x + 120, 930 - h * .5), fill=(62 + g, 152 + g, 98 + g))
+    for y in range(960, H): k = (y - 960) / (H - 960); d.line((0, y, W, y), fill=(int(108 - 26 * k), int(190 - 40 * k), int(98 - 26 * k)))
+    d.polygon([(0, 1500), (0, 1380), (420, 1180), (760, 1090), (W, 1060), (W, 1130), (700, 1210), (360, 1420), (140, H), (0, H)], fill=(226, 206, 160))
+    for i in range(46): x, y = r.randint(0, W), r.randint(1000, H); d.line((x, y, x + 5, y - 22), fill=(72, 150, 78), width=5)
+    for x, y, col in ((120, 1080, (250, 220, 90)), (300, 1010, (250, 250, 250)), (620, 1300, (240, 130, 150)), (940, 1240, (250, 220, 90)), (860, 1420, (250, 250, 250))):
+        for a_ in range(5): d.ellipse((x + 12 * math.cos(a_ * 1.256) - 8, y + 12 * math.sin(a_ * 1.256) - 8, x + 12 * math.cos(a_ * 1.256) + 8, y + 12 * math.sin(a_ * 1.256) + 8), fill=col)
+        d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(240, 170, 60))
+    # los columpios, al fondo
+    d.ellipse((560, 1050, 1060, 1110), fill=(206, 186, 140))
+    for x0, x1 in ((600, 560), (600, 650), (1010, 960), (1010, 1052)): d.line((x0, 660, x1, 1090), fill=(196, 60, 52), width=18)
+    d.line((590, 660, 1020, 660), fill=(226, 72, 59), width=24)
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    if tarde: im.alpha_composite(Image.new("RGBA", (W, H), (255, 190, 120, 50)))
+    return im
+def columpio(c, x, T, largo=300, ancho=62, fase=0.0, amp=.1, top=672, w=7):
+    """Un columpio colgando del travesaño; devuelve dónde queda el asiento."""
+    a = amp * math.sin(T * 1.9 + fase); sx, sy = x + largo * math.sin(a), top + largo * math.cos(a); d = ImageDraw.Draw(c)
+    for k in (-1, 1): d.line((x + k * ancho * .8, top, sx + k * ancho, sy), fill=(90, 96, 110), width=w)
+    d.rounded_rectangle((sx - ancho - 12, sy - 10, sx + ancho + 12, sy + 12), 8, fill=(250, 200, 70), outline=(150, 110, 30), width=4)
+    return sx, sy
+def bruno20(c, kind, hx, hy, s, T, lid=None):
+    hab = lid is not None and talk(lid, T)
+    if kind == "timido" and hab and int(T * 9) % 2 == 0: kind = "timido_hab"
+    put(c, f"bruno_{kind}", hx, hy + 498 * s * BK, s * BK)
+def banco(kind, hx, hy, s, T, lid=None, blur=9, tarde=False):
+    """Mateo sentado en la banca: el respaldo de tablones detrás y el parque desenfocado."""
+    c = _parque(blur, tarde).copy(); d = ImageDraw.Draw(c)
+    for i in range(4):
+        y = hy + (150 + i * 215) * s; d.rounded_rectangle((-40, y + 12, W + 40, y + 190 * s + 12), 30, fill=(24, 78, 74)); d.rounded_rectangle((-40, y, W + 40, y + 190 * s), 30, fill=TEAL if i % 2 == 0 else (56, 142, 132))
+        for x in (90, W - 90): d.ellipse((x - 15, y + 95 * s - 15, x + 15, y + 95 * s + 15), fill=(180, 190, 196), outline=(60, 80, 84), width=4)
+    mateo(c, kind, hx, hy, s, T, lid, blink=False)
+    return c
+def hoja_mini20(c, cx, cy, s, rot, us=None, garab=False):
+    lay = _hoja20().copy()
+    if us is not False: tinta(lay, nombre20(us))
+    if garab: tinta(lay, [(GARAB20, 1), (GARAB20B, 1)], 16, (226, 130, 40))
+    paste_rot(c, lay.crop((HX0 - 30, HY0 - 30, HX1 + 40, HY1 + 50)), cx, cy, s, rot)
+def viento(c, T, t0, k=1.0, y0=640, y1=1260):
+    d = ImageDraw.Draw(c)
+    for i in range(7):
+        q = ((T - t0) * 1.7 + i * .37) % 1; y = y0 + (y1 - y0) * ((i * 37) % 100) / 100; x = -200 + 1500 * q
+        P = [(x + j * 34, y + 16 * math.sin(j * .7 + i)) for j in range(9)]; d.line(P, fill=(255, 255, 255), width=int(9 * k * math.sin(PI_ * q) + 2), joint="curve")
+def hojas_arbol(c, T, t0, n=6):
+    d = ImageDraw.Draw(c)
+    for i in range(n):
+        q = ((T - t0) * .9 + i / n) % 1; x = -80 + 1300 * q; y = 700 + ((i * 97) % 520) + 60 * math.sin(q * 9 + i); a = T * 6 + i
+        d.polygon([(x + 26 * math.cos(a), y + 26 * math.sin(a)), (x + 12 * math.cos(a + 1.6), y + 12 * math.sin(a + 1.6)), (x - 26 * math.cos(a), y - 26 * math.sin(a)), (x - 12 * math.cos(a + 1.6), y - 12 * math.sin(a + 1.6))], fill=((226, 150, 50), (120, 180, 70), (240, 190, 60))[i % 3])
+
+# ---------------------------------------------------------------- 1 · gancho: tu hijo por fin escribió su nombre en papel… y el niño que se burlaba de él le pidió ayuda
+T_Y1 = WW("L01", "y") - .12; T_LEP = WW("L01", "le") - .1
+@esc(0)
+def gancho20(T, t0):
+    us = [1] * 5 + tramos(T, -.1, T_Y1 - .25, 5); c, _ = mesa20(T, nombre20(us), "p", peso=1); c = view(c, 560, 960, 1.16 - .1 * u_(T, 0, 3.5))
+    p = 1 + .05 * math.exp(-T * 6) * math.cos(T * 22); rotulo(c, "POR FIN: SU NOMBRE", 440, 378, 80, AMA, OL, -3, k=p)
+    k = pop(T, WW("L01", "en") - .1, .22)
+    if k > 0: rotulo(c, "EN PAPEL", 700, 498, 84, CREMA, OL, 3, k=k)
+    return c
+@esc(T_Y1)
+def ayuda20(T, t0):
+    c = _parque(9).copy(); x = 1250 - 690 * ease(u_(T, t0, .45)); bruno20(c, "timido", x, 800, 1.0, T); hoja_blanca_mini(c, x, 1190 + 5 * math.sin(T * 5), .5, -4)
+    d = ImageDraw.Draw(c)
+    for k_ in (-1, 1): d.ellipse((x + k_ * 225 - 50, 1150, x + k_ * 225 + 50, 1250), fill=(250, 214, 182), outline=OL, width=6)
+    c = view(c, 540, 940, 1.0 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "…Y EL QUE SE BURLABA DE ÉL", 540, 385, 60, MORADO, CREMA, -3, k=k)
+    k = pop(T, T_LEP, .22)
+    if k > 0: rotulo(c, "¡LE PIDIÓ AYUDA!", 540, 505, 84, ROJO, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 2 · «¿Yo? ¿Enseñarle a Bruno?»
+T_ENS = WW("L02", "enseñarle") - .1
+@esc(S("L02") - .12)
+def yo20(T, t0):
+    c = banco("susto", 540, 900, 1.15 + .05 * u_(T, t0, 1), T, "L02"); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¿YO?", 540, 390, 130, AMA, OL, -3, k=k)
+    return c
+@esc(T_ENS)
+def ensenarle20(T, t0):
+    c = banco("susto", 500, 960, 1.5 + .06 * u_(T, t0, 2), T, "L02"); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "¿ENSEÑARLE A BRUNO?»", 540, 390, 76, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 3 · le pediste que lo escribiera ya en papel. En la banca del parque, con la pluma de tu bolsa
+T_ENLA = WW("L03", "en", 1) - .12; T_CON = WW("L03", "con") - .12
+def banca_lejos(c, x, y, k=1.0):
+    d = ImageDraw.Draw(c); q = lambda *v: tuple(a * k for a in v)
+    for lx in (-250, 250): d.rectangle((x + (lx - 16) * k, y - 40 * k, x + (lx + 16) * k, y + 230 * k), fill=(40, 46, 60))
+    for i in range(3): d.rounded_rectangle((x - 300 * k, y - (260 - i * 82) * k, x + 300 * k, y - (196 - i * 82) * k), 12, fill=TEAL if i % 2 == 0 else (56, 142, 132), outline=TEAL2, width=4)
+    d.rounded_rectangle((x - 320 * k, y + 20 * k, x + 320 * k, y + 78 * k), 12, fill=TEAL, outline=TEAL2, width=4)
+def sentado(c, capa, hx, hy, s, corte):
+    t = Image.new("RGBA", (W, H), (0, 0, 0, 0)); put(t, capa, hx, hy + 498 * s, s); t.paste((0, 0, 0, 0), (0, int(corte), W, H)); c.alpha_composite(t)
+    ImageDraw.Draw(c).rounded_rectangle((hx - 300, corte - 14, hx + 300, corte + 40), 12, fill=TEAL, outline=TEAL2, width=4)
+@esc(S("L03") - .15)
+def pediste20(T, t0):
+    c = _parque().copy(); banca_lejos(c, 330, 1190, .9); sentado(c, "mateo_neutral", 330, 1010, .34, 1236)
+    c = view(c, 540 - 160 * ease(u_(T, t0, 2.2)), 1020, 1.0 + .45 * ease(u_(T, t0, 2.2))); k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "«ESCRÍBELO YA EN PAPEL»", 540, 390, 66, AMA, OL, -3, k=k)
+    return c
+@esc(T_ENLA)
+def enbanca20(T, t0):
+    e = ease(u_(T, t0 + .05, .5)); c, _ = mesa20(T, (), dx=int(900 * (1 - e)), rot=14 * (1 - e)); c = view(c, 540, 940, 1.0 + .08 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "EN LA BANCA DEL PARQUE", 540, 395, 66, CREMA, OL, 3, k=k)
+    return c
+@lru_cache(1)
+def _bolsa20():
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.arc((300, 560, 780, 1080), 180, 360, fill=(150, 60, 84), width=44)
+    d.rounded_rectangle((170, 850, 910, 1420), 110, fill=(214, 96, 124), outline=(130, 48, 72), width=10); d.rounded_rectangle((170, 850, 910, 1010), 80, fill=(190, 78, 106), outline=(130, 48, 72), width=10)
+    d.ellipse((498, 960, 582, 1044), fill=(250, 212, 90), outline=(150, 110, 30), width=7)
+    for x in range(230, 870, 60): d.line((x, 1040, x + 24, 1040), fill=(240, 150, 170), width=6)
+    return im
+def pluma_suelta(c, cx, cy, rot, k=1.0):
+    t = Image.new("RGBA", (560, 120), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    d.rounded_rectangle((90, 28, 540, 92), 30, fill=(26, 52, 130)); d.rounded_rectangle((96, 34, 534, 70), 22, fill=(52, 96, 210)); d.polygon([(90, 30), (20, 60), (90, 90)], fill=(196, 202, 214)); d.polygon([(40, 51), (4, 60), (40, 69)], fill=(90, 96, 110))
+    d.rounded_rectangle((400, 14, 520, 32), 8, fill=(196, 202, 214)); paste_rot(c, t, cx, cy, k, rot)
+@esc(T_CON)
+def bolsa20(T, t0):
+    c = borroso(_tabla().copy(), 5, 40); u = ease(u_(T, t0 + .1, .7)); pluma_suelta(c, 640 + 40 * u, 900 - 250 * u, 68 - 6 * u, 1.15); c.alpha_composite(_bolsa20())
+    c = view(c, 560, 940, 1.05 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "CON LA PLUMA DE TU BOLSA", 540, 395, 62, (52, 96, 210), CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 4 · la maestra quiere colgar su nombre en la puerta del salón. Escrito por él
+T_ENLP = WW("L04", "en") - .12; T_ESC = WW("L04", "escrito") - .12
+TARJ = [("ANA", 330, 760), ("LEO", 590, 770), ("SOFI", 850, 755), ("DANI", 330, 990), ("", 590, 1000), ("LUPE", 850, 985)]
+@lru_cache(1)
+def _puerta20():
+    im = Image.new("RGBA", (W, H), (250, 232, 190, 255)); d = ImageDraw.Draw(im); r = random.Random(24)
+    d.rectangle((0, 1560, W, H), fill=(206, 170, 120)); d.rectangle((0, 1540, W, 1566), fill=(170, 130, 86))
+    d.rounded_rectangle((150, 330, 1040, 1560), 18, fill=(120, 78, 50)); d.rounded_rectangle((176, 356, 1014, 1560), 12, fill=(232, 120, 66)); d.rounded_rectangle((176, 356, 1014, 1560), 12, outline=(150, 70, 36), width=8)
+    d.rounded_rectangle((430, 420, 760, 600), 20, fill=(190, 226, 240), outline=(150, 70, 36), width=10); d.text((595, 510), "SALÓN 2", font=font(F_BAL, 66), fill=(60, 90, 130), anchor="mm")
+    d.ellipse((930, 1150, 990, 1210), fill=(250, 212, 90), outline=(150, 110, 30), width=6)
+    d.line((210, 690, 980, 680), fill=(250, 250, 250), width=7); d.line((210, 920, 980, 910), fill=(250, 250, 250), width=7)
+    cols = [(255, 214, 120), (170, 220, 250), (250, 180, 190), (180, 230, 170), (255, 253, 244), (220, 196, 250)]
+    for i, (nm, x, y) in enumerate(TARJ):
+        t = Image.new("RGBA", (240, 190), (0, 0, 0, 0)); dt = ImageDraw.Draw(t); dt.rounded_rectangle((6, 30, 234, 184), 14, fill=cols[i], outline=OL, width=6); dt.rectangle((104, 4, 136, 54), fill=(226, 72, 59), outline=OL, width=4)
+        if nm: dt.text((120, 112), nm, font=font(F_HAND, 78), fill=(40, 60, 150), anchor="mm")
+        t = t.rotate(r.uniform(-6, 6), resample=Image.BICUBIC, expand=True); im.alpha_composite(t, (x - t.width // 2, y - 110))
+    return im
+def _vacia(c, T, k=1.0):
+    d = ImageDraw.Draw(c); p = 1 + .08 * math.sin(T * 9); d.rounded_rectangle((590 - 126 * p, 1008 - 86 * p, 590 + 126 * p, 1008 + 86 * p), 20, outline=ROJO, width=int(10 * k))
+    tiza(c, "?", 590, 1010, 110 * k, ROJO, -6, f=F_BAL, stroke=3, borde=True)
+@esc(S("L04") - .15)
+def puerta20(T, t0):
+    c = _puerta20().copy(); c = view(c, 590, 960, 1.0 + .12 * u_(T, t0, 2)); k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "LA MAESTRA QUIERE SU NOMBRE", 540, 388, 56, AMA, OL, -3, k=k)
+    return c
+@esc(T_ENLP)
+def colgar20(T, t0):
+    c = _puerta20().copy(); _vacia(c, T, pop(T, t0 + .3, .25)); c = view(c, 590, 900, 1.38 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "EN LA PUERTA DEL SALÓN", 540, 390, 66, CREMA, OL, 3, k=k)
+    return c
+@esc(T_ESC)
+def porel20(T, t0):
+    c = _puerta20().copy(); _vacia(c, T); c = view(c, 590, 1000, 2.0 + .15 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "ESCRITO POR ÉL", 540, 392, 96, ROJO, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 5 · primer intento: aprieta tanto que rompe la hoja
+T_APR = WW("L05", "aprieta") - .12; T_ROM = WW("L05", "rompe") - .12
+UM5 = .62; RIP = N20[0][int((len(N20[0]) - 1) * UM5)]
+def _c5(T): return mesa20(T, [(N20[0], UM5 * u_(T, S("L05") + .15, T_ROM - S("L05") - .1))], "p", rip=pop(T, T_ROM + .05, .16), peso=1, tipx=RIP if T >= T_ROM else None)
+@esc(S("L05") - .15)
+def intento1_20(T, t0):
+    c, _ = _c5(T); c = view(c, 420, 980, 1.25 + .1 * u_(T, t0, 2)); rotulo(c, "INTENTO 1", 400, 395, 100, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_APR, True)
+def aprieta20(T, t0):
+    c, tip = _c5(T); d = ImageDraw.Draw(c)
+    if tip:
+        for a_ in (2.6, 3.3, 4.0, 4.7): r0 = 34 + 8 * math.sin(T * 30); d.line((tip[0] + r0 * math.cos(a_), tip[1] + r0 * math.sin(a_), tip[0] + (r0 + 46) * math.cos(a_), tip[1] + (r0 + 46) * math.sin(a_)), fill=ROJO, width=9)
+    c = view(c, 330, 1000, 1.85); rotulo(c, "APRIETA DEMASIADO…", 440, 395, 70, CREMA, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_ROM)
+def rompe20(T, t0):
+    c, _ = _c5(T); mal11(c, T, t0 + .3, 520, 800); c = view(c, 400, 990, 1.5 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .04, .22)
+    if k > 0: rotulo(c, "¡ROMPE LA HOJA!", 540, 395, 96, ROJO, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 6 · segundo: el viento se la lleva a media letra
+T_VIE = WW("L06", "viento") - .12; T_SELA = WW("L06", "se") - .1; T_AMED = WW("L06", "a") - .1
+def _us6(T): return [1, 1, 1] + [u_(T, S("L06") + .05, T_SELA - S("L06") - .1), 0, 0, 0, 0, 0, 0]
+@esc(S("L06") - .15)
+def intento2_20(T, t0):
+    q = T >= T_VIE; c, _ = mesa20(T, nombre20(_us6(T)), "p", rot=(2.5 * math.sin(T * 34) if q else 0), dx=(int(8 * math.sin(T * 27)) if q else 0))
+    if q: viento(c, T, T_VIE)
+    c = view(c, 470, 980, 1.3 + .06 * u_(T, t0, 2))
+    if not q: rotulo(c, "INTENTO 2", 400, 395, 100, AMA, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "EL VIENTO…", 400, 395, 96, CREMA, OL, -3, k=pop(T, T_VIE, .22) or .01)
+    return c
+TIP6 = N20[3][len(N20[3]) // 2]
+@esc(T_SELA, True)
+def vuela20(T, t0):
+    e = u_(T, t0, 1.7) ** 1.7; c, _ = mesa20(T, nombre20(_us6(T_SELA)), dx=int(1250 * e), dy=int(-760 * e), rot=-70 * e); viento(c, T, T_VIE); hojas_arbol(c, T, t0 - .4)
+    pluma(c, (TIP6[0] + 6 * math.sin(T * 20), TIP6[1] - 30 * u_(T, t0, .3)), T); c = view(c, 540, 960, 1.12)
+    rotulo(c, "¡SE LA LLEVA!", 420, 395, 100, ROJO, CREMA, 3, k=pop(T, t0 + .04, .22) or .01)
+    return c
+@esc(T_AMED)
+def cielo20(T, t0):
+    c = _parque().copy(); u = u_(T, t0 - .2, 1.9); x = 260 + 720 * u; y = 900 - 420 * math.sin(PI_ * u * .8); hoja_mini20(c, x, y, .26, -30 - 300 * u, _us6(T_SELA)); viento(c, T, T_VIE, .8, 520, 1000); hojas_arbol(c, T, t0 - 1, 5)
+    banca_lejos(c, 340, 1250, .8); sentado(c, "mateo_susto", 340, 1085, .32, 1290)
+    c = view(c, 500 + 120 * u, 940, 1.15); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "…A MEDIA LETRA", 540, 392, 86, AMA, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 7 · «¡En el vidrio era más fácil!»
+T_VID = WW("L07", "vidrio") - .1
+def mini_vidrio(c, cx, cy, k):
+    if k <= 0: return
+    t = Image.new("RGBA", (460, 330), (0, 0, 0, 0)); d = ImageDraw.Draw(t); d.rounded_rectangle((6, 6, 454, 324), 60, fill=(26, 28, 38)); d.rounded_rectangle((26, 26, 434, 304), 44, fill=(214, 226, 236))
+    d.text((230, 165), "MATEO", font=font(F_HAND, 120), fill=(96, 130, 160), anchor="mm"); paste_rot(c, t, cx, cy, k, 5)
+@esc(S("L07") - .12)
+def vidrio20(T, t0):
+    q = T >= T_VID; c = banco("enojado", 380 if q else 540, 930 - 10 * abs(math.sin(T * 9)), 1.15 + .05 * u_(T, t0, 2), T, "L07"); k = pop(T, T_VID, .25)
+    if k > 0:
+        d = ImageDraw.Draw(c)
+        for i, (x, y, r) in enumerate(((640, 800, 16), (690, 740, 24))): d.ellipse((x - r * k, y - r * k, x + r * k, y + r * k), fill=CREMA, outline=OL, width=5)
+        mini_vidrio(c, 830, 640, k * .9)
+    rotulo(c, "«¡EN EL VIDRIO ERA MÁS FÁCIL!»", 540, 390, 56, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 8 · el truco: primero con el dedo, sin pluma. Después la pluma sigue el mismo camino (se dice MIENTRAS lo hace)
+T_PRIM = WW("L08", "primero") - .12; T_SIN = WW("L08", "sin") - .12; T_DESP = WW("L08", "después") - .12; T_SIG = WW("L08", "sigue") - .12; T_FIN8 = S("L09") - .16
+def _ug(T): return u_(T, T_PRIM + .1, T_DESP - T_PRIM - .15)
+def _us8(T): return tramos(T, T_DESP + .12, T_FIN8, 10, .02)
+@esc(S("L08") - .15)
+def truco20(T, t0):
+    c, _ = mesa20(T, (), peso=pop(T, t0 + .12, .25)); c = view(c, 540, 940, 1.0 + .12 * u_(T, t0, 1.2)); rotulo(c, "EL TRUCO", 540, 395, 120, ROJO, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_PRIM, True)
+def dedo20(T, t0):
+    c, tip = mesa20(T, (), "d", ghost=_ug(T), peso=1); x = tip[0] if tip else 872; c = view(c, 270 + x * .5, 990, 1.5)
+    rotulo(c, "1 · PRIMERO CON EL DEDO", 440, 392, 64, AMA, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, T_SIN, .22)
+    if k > 0: rotulo(c, "SIN PLUMA", 700, 502, 70, CREMA, OL, -3, k=k)
+    return c
+@esc(T_DESP, True)
+def pluma20(T, t0):
+    c, tip = mesa20(T, nombre20(_us8(T)), "p", ghost=1, peso=1); x = tip[0] if tip else 872
+    c = view(c, 250 + x * .52, 1000, 1.62) if T < T_SIG else view(c, 600, 960, 1.22 + .05 * u_(T, T_SIG, 2))
+    rotulo(c, "2 · DESPUÉS, LA PLUMA", 430, 392, 68, (52, 96, 210), CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, T_SIG, .22)
+    if k > 0: rotulo(c, "SIGUE EL MISMO CAMINO", 600, 502, 60, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 9 · «¡Me salió! ¡En papel de verdad!»
+T_EN9 = WW("L09", "en") - .1
+@esc(S("L09") - .12)
+def salio20(T, t0):
+    c = banco("feliz", 540, 900 - 26 * abs(math.sin(T * 9)), 1.25 + .06 * u_(T, t0, 2), T, "L09"); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡ME SALIÓ!", 540, 390, 124, AMA, OL, -3, k=k)
+    return c
+@esc(T_EN9)
+def verdad20(T, t0):
+    c, _ = mesa20(T, nombre20(), peso=1); chispas(c, 540, 960, T, t0 + .05, 8, 440, 201); c = view(c, 540, 950, 1.0 + .14 * u_(T, t0, 2)); k = pop(T, t0 + .04, .22)
+    if k > 0: rotulo(c, "¡EN PAPEL DE VERDAD!»", 540, 395, 74, VERDE_C, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 10 · su nombre. En tinta. Ya no se borra
+T_ENT = WW("L10", "en") - .12; T_YANO = WW("L10", "ya") - .12
+@esc(S("L10") - .15, True)
+def sunombre20(T, t0):
+    c, _ = mesa20(T, nombre20(), peso=1); u = ease(u_(T, t0, T_ENT - t0)); c = view(c, 360 + 380 * u, 980, 1.7); rotulo(c, "SU NOMBRE", 540, 395, 110, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_ENT)
+def entinta20(T, t0):
+    c, _ = mesa20(T, nombre20(), peso=1); d = ImageDraw.Draw(c); x = 300 + 700 * ((T - t0) * .8 % 1)      # un brillo que recorre la tinta
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(lay).polygon([(x, 800), (x + 70, 800), (x - 40, 1130), (x - 110, 1130)], fill=(255, 255, 255, 90)); c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(10)))
+    c = view(c, 640, 990, 1.75 + .12 * u_(T, t0, 1.5)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "EN TINTA", 540, 395, 124, (52, 96, 210), CREMA, 3, k=k)
+    return c
+@esc(T_YANO)
+def noborra20(T, t0):
+    x = 540 + 300 * math.sin((T - t0) * 8); c, _ = mesa20(T, nombre20(), "d", peso=1, tipx=(x, 985)); k = pop(T, t0 + .75, .25)
+    if k > 0:
+        d = ImageDraw.Draw(c); r = 70 * k; d.ellipse((880 - r, 760 - r, 880 + r, 760 + r), fill=VERDE_C, outline=OL, width=6); d.line([(880 - r * .45, 760), (880 - r * .1, 760 + r * .38), (880 + r * .5, 760 - r * .34)], fill=CREMA, width=int(16 * k), joint="curve")
+    c = view(c, 540, 960, 1.18 + .06 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "YA NO SE BORRA", 540, 395, 92, VERDE_C, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 11 · y entonces lo ves. Bruno. Lleva un rato mirando desde los columpios
+T_BRU = WW("L11", "bruno") - .12; T_LLE = WW("L11", "lleva") - .12; T_DES = WW("L11", "desde") - .12
+def bruno_columpio(c, T, x, s, largo, amp=.06, hoja=True, lid=None, top=672):
+    sx, sy = columpio(c, x, T, largo, 150 * s, 0, amp, top, max(5, int(16 * s))); d = ImageDraw.Draw(c)
+    for k_ in (-1, 1):                           # las piernas colgando y los tenis
+        d.rounded_rectangle((sx + k_ * 62 * s - 46 * s, sy, sx + k_ * 62 * s + 46 * s, sy + 190 * s), int(30 * s), fill=(58, 78, 140), outline=OL, width=max(2, int(6 * s))); d.rounded_rectangle((sx + k_ * 62 * s - 54 * s, sy + 170 * s, sx + k_ * 62 * s + 62 * s, sy + 236 * s), int(26 * s), fill=CREMA, outline=OL, width=max(2, int(6 * s)))
+    t = Image.new("RGBA", (W, H), (0, 0, 0, 0)); bruno20(t, "timido", sx, sy - 520 * s, s * .9, T, lid); t.paste((0, 0, 0, 0), (0, int(sy + 4), W, H)); c.alpha_composite(t)
+    d.rounded_rectangle((sx - 190 * s, sy - 16 * s, sx + 190 * s, sy + 18 * s), 8, fill=(250, 200, 70), outline=(150, 110, 30), width=4)
+    if hoja: hoja_blanca_mini(c, sx, sy - 130 * s, .42 * s, -5)
+    return sx, sy
+@esc(S("L11") - .15)
+def loves20(T, t0):
+    c = _parque().copy(); columpio(c, 690, T, 300, 60, 1.2, .16); bruno_columpio(c, T, 900, .3, 300, .05, hoja=False)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); d.rounded_rectangle((-60, 1500, 520, 1600), 30, fill=TEAL); d.rounded_rectangle((-60, 1620, 520, 1720), 30, fill=(56, 142, 132)); c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(8)))
+    u = ease(u_(T, t0, T_BRU - t0)); c = view(c, 540 + 300 * u, 940 - 20 * u, 1.0 + .75 * u); k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "Y ENTONCES LO VES…", 540, 392, 74, CREMA, OL, -3, k=k)
+    return c
+@esc(T_BRU)
+def bruno_cara20(T, t0):
+    c = _parque(10).copy(); d = ImageDraw.Draw(c)
+    for x in (150, 930): d.line((x, 0, x - 20 + 40 * (x > 540), H), fill=(90, 96, 110), width=22)
+    bruno20(c, "timido", 540, 900, 1.2 + .06 * u_(T, t0, 2), T); k = pop(T, t0 + .04, .22)
+    if k > 0: rotulo(c, "BRUNO", 540, 392, 150, MORADO, CREMA, 3, k=k)
+    return c
+@esc(T_LLE)
+def rato20(T, t0):
+    c = _parque(4).copy(); d = ImageDraw.Draw(c); d.line((0, 500, W, 500), fill=(226, 72, 59), width=40)
+    columpio(c, 200, T, 640, 120, 1.2, .12, 500, 12); bruno_columpio(c, T, 620, 1.0, 780, .05, top=500); c = view(c, 590, 940, 1.0 + .12 * u_(T, t0, 3)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "LLEVA UN RATO MIRANDO", 540, 392, 66, AMA, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 12 · «¿Me escribes el mío? Yo no sé hacerlo.»
+T_YO12 = WW("L12", "yo") - .1
+GARAB20 = _poli([(300, 1080), (330, 820), (470, 800), (380, 950), (520, 980), (330, 1100), (430, 1010), (300, 900)], 9, 941, 7); GARAB20B = _poli([(600, 860), (760, 1090), (640, 1060), (800, 880)], 8, 942, 7)
+@esc(S("L12") - .12)
+def mio20(T, t0):
+    c = _parque(10).copy(); bruno20(c, "timido", 540, 800, 1.0 + .04 * u_(T, t0, 2), T, "L12"); hoja_blanca_mini(c, 540, 1215 + 5 * math.sin(T * 5), .5, 4); d = ImageDraw.Draw(c)
+    for k_ in (-1, 1): d.ellipse((540 + k_ * 225 - 50, 1170, 540 + k_ * 225 + 50, 1270), fill=(250, 214, 182), outline=OL, width=6)
+    k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¿ME ESCRIBES EL MÍO?", 540, 390, 70, MORADO, CREMA, -3, k=k)
+    return c
+@esc(T_YO12)
+def nose20(T, t0):
+    c = borroso(_parque(10).copy(), 2, 50); hoja_mini20(c, 540, 960, .92, -4, False, True); mal11(c, T, t0 + .35, 860, 760); d = ImageDraw.Draw(c)
+    for x, y in ((150, 1150), (930, 1130)): d.ellipse((x - 70, y - 70, x + 70, y + 70), fill=(250, 214, 182), outline=OL, width=7); d.rounded_rectangle((x - 80 + (120 if x > 540 else -160), y + 10, x + 80 + (160 if x > 540 else -120), y + 150), 50, fill=MORADO, outline=OL, width=7)
+    c = view(c, 540, 950, 1.0 + .12 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "YO NO SÉ HACERLO»", 540, 390, 80, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 13 · por eso se reía. Él tampoco sabía
+T_EL13 = WW("L13", "él") - .12
+@esc(S("L13") - .15)
+def reia20(T, t0):
+    c = Image.new("RGBA", (W, H), (196, 170, 130, 255)); put(c, "bruno_rie" if int(T * 8) % 2 == 0 else "bruno_rie2", 540, 930 + 498 * 1.05 * BK + 8 * math.sin(T * 18), 1.05 * BK)
+    for i, (x, y, rr) in enumerate(((170, 620, -14), (930, 640, 12), (160, 1180, 8))):
+        k = pop(T, t0 + .1 + i * .18, .2)
+        if k > 0: tiza(c, "JA", x, y, 120 * k, CREMA, rr, f=F_BAL, stroke=4, borde=True)
+    c.alpha_composite(Image.new("RGBA", (W, H), (120, 84, 40, 70))); c = view(c, 540, 930, 1.0 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "POR ESO SE REÍA…", 540, 390, 84, CREMA, OL, -3, k=k)
+    return c
+@esc(T_EL13)
+def tampoco20(T, t0):
+    c = _parque(10, True).copy(); bruno20(c, "timido", 540, 900, 1.1 + .14 * u_(T, t0, 2.5), T); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "ÉL TAMPOCO SABÍA", 540, 390, 84, ROJO, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 14 · «Mami… ¿le enseño?»
+T_LE14 = WW("L14", "le") - .1
+@esc(S("L14") - .12)
+def mami20(T, t0):
+    c = banco("timido", 540, 900, 1.2 + .05 * u_(T, t0, 2), T, "L14", tarde=True); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«MAMI…", 540, 390, 120, AMA, OL, -3, k=k)
+    return c
+@esc(T_LE14)
+def leenseno20(T, t0):
+    c = _parque(9, True).copy(); bruno20(c, "timido", 800, 840, .8, T); mateo(c, "timido", 290, 900, .92, T, "L14", blink=False); pluma_suelta(c, 590, 1190 + 6 * math.sin(T * 5), -24, .8)
+    c = view(c, 540, 950, 1.0 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "¿LE ENSEÑO?»", 540, 390, 116, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 15 · ¿dejas que le enseñe… o primero que Bruno pida perdón? (acaba aquí)
+T_Q = S("L15") - .1; T_O15 = WW("L15", "o") - .12
+def _chips(c, T):
+    k = pop(T, T_Q + .05, .25)
+    if k > 0: rotulo(c, "¿DEJAS QUE LE ENSEÑE…", 540, 385, 70, (52, 96, 210), CREMA, -3, k=k)
+    k = pop(T, T_O15, .25)
+    if k > 0: rotulo(c, "…O PRIMERO QUE PIDA PERDÓN?", 540, 505, 56, ROJO, CREMA, 3, k=k)
+@esc(T_Q)
+def ensene20(T, t0):
+    c = _tabla().copy(); hoja_mini20(c, 330, 900, .52, -8); hoja_blanca_mini(c, 780, 1010, .5, 6); u = ease(u_(T, t0 + .1, 1.2)); pluma_suelta(c, 420 + 200 * u, 1180 - 60 * u, -150 + 10 * math.sin(T * 4), 1.0)
+    d = ImageDraw.Draw(c); r = 60 + 10 * math.sin(T * 8); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(lay).ellipse((780 - r * 3, 1010 - r * 2.2, 780 + r * 3, 1010 + r * 2.2), outline=AMA + (220,), width=12); c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(3)))
+    c = view(c, 550, 1000, 1.05 + .08 * u_(T, t0, 2)); _chips(c, T)
+    return c
+@esc(T_O15)
+def perdon20(T, t0):
+    c = _parque(10, True).copy(); bruno20(c, "timido", 540, 960, 1.1 + .07 * u_(T, t0, 2), T); _chips(c, T)
+    return c
+
+DIA_T[:] = []
+SC.sort(key=lambda x: x[0])
+SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
+IMPACTS = [.05, T_LEP, T_ROM + .08, T_SELA + .1, T_FIN8, T_EN9, T_YANO + .75, T_BRU, T_EL13, T_O15]
+

@@ -50,6 +50,14 @@ def dibuja(kind):
         d.line((CX - 205, ey - 92, CX - 70, ey - 62), fill=CEJA, width=30); d.line((CX + 70, ey - 100, CX + 205, ey - 130), fill=CEJA, width=30)   # una ceja baja y otra arriba
         d.arc((CX - 150, CY + 30, CX + 170, CY + 200), 20, 150, fill=OL, width=16); d.line((CX + 150, CY + 120, CX + 190, CY + 96), fill=OL, width=16)   # sonrisa torcida
         d.rectangle((CX - 20, CY + 186, CX + 22, CY + 226), fill=BL, outline=OL, width=8)
+    elif kind.startswith("timido"):
+        for sx in (-1, 1):                                                                                                                        # ojos grandes que miran hacia abajo, cejas de apuro
+            x = CX + sx * 135; d.ellipse((x - 58, ey - 54, x + 58, ey + 54), fill=BL, outline=OL, width=11)
+            d.ellipse((x - 30 - sx * 6, ey + 2, x + 30 - sx * 6, ey + 50), fill=OL); d.ellipse((x - 14 - sx * 6, ey + 10, x - 2 - sx * 6, ey + 22), fill=BL)
+            d.chord((x - 56, ey - 54, x + 56, ey + 2), 180, 360, fill=PIEL2); d.arc((x - 58, ey - 54, x + 58, ey + 54), 180, 360, fill=OL, width=11); d.line((x - 52, ey - 27, x + 52, ey - 27), fill=OL, width=9)
+        d.line((CX - 205, ey - 84, CX - 70, ey - 132), fill=CEJA, width=30); d.line((CX + 70, ey - 132, CX + 205, ey - 84), fill=CEJA, width=30)
+        if kind == "timido": d.arc((CX - 70, CY + 130, CX + 70, CY + 210), 200, 340, fill=OL, width=16)                                         # boquita apretada
+        else: d.ellipse((CX - 52, CY + 124, CX + 52, CY + 204), fill=BOCA, outline=OL, width=LW); d.rectangle((CX - 34, CY + 130, CX - 4, CY + 152), fill=BL, outline=OL, width=6)
     else:
         for sx in (-1, 1):
             x = CX + sx * 135; d.arc((x - 62, ey - 30, x + 62, ey + 70), 190, 350, fill=OL, width=17)                                                 # ojos cerrados de risa
@@ -63,7 +71,8 @@ def dibuja(kind):
     return im
 if __name__ == "__main__":
     S = Image.new("RGB", (1200, 700), (90, 90, 90))
-    for i, k in enumerate(("burlon", "rie", "rie2")):
+    for k in ("timido", "timido_hab"): dibuja(k)
+    for i, k in enumerate(("burlon", "timido", "timido_hab")):
         t = dibuja(k).crop((200, 400, 1400, 1800)).resize((400, 467)); S.paste(t, (i * 400, 0), t)
     m = Image.open(os.path.join(HERE, "layers", "mateo_triste.png")).crop((200, 400, 1400, 1100)).resize((400, 233)); S.paste(m, (0, 467), m)
     S.save("/tmp/bruno.jpg", quality=88)
