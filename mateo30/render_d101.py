@@ -28,8 +28,8 @@ DIAS_FALTAN = 1; LETRAS_ON = ""          # Día 1: ninguna letra dominada
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {"L02": .12, "L03": .2, "L04": .2, "L05": .2, "L06": .15, "L07": .12, "L08": .2, "L09": .15, "L10": .15, "L11": .2, "L12": .15, "L13": .25, "L14": .2, "L15": .25}
-FLEX = tuple(f"L{i:02d}" for i in range(2, 16))
+BASE = {"L02": .12, "L03": .2, "L04": .2, "L05": .2, "L06": .15, "L07": .12, "L08": .2, "L09": .15, "L10": .15, "L11": .2, "L12": .15, "L13": .25, "L14": .2, "L16": .25, "L15": .25}
+FLEX = tuple(f"L{i:02d}" for i in range(2, 17))
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L15"][1] - .1 + COLA
 OBJ = max(62.0, float(math.ceil(_fin)))                                                 # segundos enteros, sin relleno (guía, 26 nov)
@@ -1564,14 +1564,22 @@ def soyyo1(T, t0):
     if k > 0: rotulo(c, "¡PARA QUE SEPA QUE SOY YO!»", 556, 388, 56, CREMA, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 3 · ya sabe escribir su nombre. Y este año quiere escribir la carta él solo
-T_YES = WW("L03", "y", 1) - .12
+# ---------------------------------------------------------------- 3 · y empezar por el final es el mejor truco para una hoja en blanco. Este año quiere escribir la carta él solo
+# (3 dic: aquí, hacia el segundo 6, se dice el OBJETIVO y sale su rótulo; los segundos 0–3 son solo historia)
+T_MEJ = WW("L03", "mejor") - .12; T_EST = WW("L03", "este") - .12
 @esc(S("L03") - .15)
-def yasabe1(T, t0):
-    c, _ = piso(T, firma(), brillo=.6 + .4 * math.sin(T * 5), pista=False); chispas(c, 540, 1170, T, t0 + .1, 6, 320, 111); u = ease(u_(T, t0, T_YES - t0)); c = view(c, 420 + 240 * u, 1160, 1.9)
-    rotulo(c, "YA SABE ESCRIBIR SU NOMBRE", 556, 388, 54, VERDE_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+def alfinal1(T, t0):
+    c, _ = piso(T, firma(), brillo=.6 + .4 * math.sin(T * 5), pista=False); chispas(c, 540, 1170, T, t0 + .1, 6, 320, 111); u = ease(u_(T, t0, T_MEJ - t0)); c = view(c, 420 + 240 * u, 1160, 1.9)
+    rotulo(c, "EMPEZAR POR EL FINAL", 556, 388, 66, VERDE_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
     return c
-@esc(T_YES)
+@esc(T_MEJ)
+def objetivo1(T, t0):
+    c, _ = piso(T, firma(), "l", brillo=.5, pista=False); flecha(c, 540, 640, 1010, u_(T, t0 + .1, .6)); c = view(c, 540, 960, 1.0 + .1 * u_(T, t0, 2.5))
+    rotulo(c, "CÓMO EMPEZAR", 556, 388, 96, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .35, .22)
+    if k > 0: rotulo(c, "UNA HOJA EN BLANCO", 556, 512, 70, CREMA, OL, 3, k=k)
+    return c
+@esc(T_EST)
 def elsolo1(T, t0):
     c = sala("concentra", 540, 900, 1.2 + .06 * u_(T, t0, 2.5), T); k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "QUIERE ESCRIBIRLA ÉL SOLO", 556, 388, 58, ORO, OL, 3, k=k)
@@ -1647,28 +1655,35 @@ def nose1(T, t0):
     rotulo(c, "«¡NO SÉ POR DÓNDE EMPEZAR!»", 556, 388, 56, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
     return c
 
-# ---------------------------------------------------------------- 9 · el truco para una hoja en blanco: empieza por lo que ya sabes. Su nombre, abajo, como una firma (se dice MIENTRAS escribe)
-T_EMP = WW("L09", "empieza") - .12; T_SU = WW("L09", "su") - .12; T_COMO = WW("L09", "como") - .12; T_FIN9 = S("L10") - .16
-def _us9(T): return tramos(T, T_EMP + .25, T_FIN9 - .35, 10, .02)
+# ---------------------------------------------------------------- 9 · el truco tiene dos pasos. Uno: empieza por lo que ya sabe, su nombre. Dos: lo escribe abajo, como una firma
+# (pasos numerados en voz y en pantalla, MIENTRAS escribe — guía, soporte de TikTok)
+T_UNO = WW("L09", "uno") - .12; T_EMP = WW("L09", "empieza") - .12; T_SU = WW("L09", "su") - .12; T_DOS = WW("L09", "dos", 1) - .12; T_COMO = WW("L09", "como") - .12; T_FIN9 = S("L10") - .16
+def _us9(T): return tramos(T, T_EMP + .1, T_FIN9 - .35, 10, .02)
 def _ur9(T): return u_(T, T_FIN9 - .33, .3)
 @esc(S("L09") - .15)
 def truco1(T, t0):
-    c, _ = piso(T, (), pista=True); flecha(c, 540, 660, 1060, u_(T, t0 + .35, T_EMP - t0 - .4)); c = view(c, 540, 940, 1.0 + .1 * u_(T, t0, 1.5))
-    rotulo(c, "EL TRUCO", 556, 388, 120, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
-    k = pop(T, t0 + .55, .22)
-    if k > 0: rotulo(c, "PARA UNA HOJA EN BLANCO", 556, 506, 52, CREMA, OL, 3, k=k)
+    c, _ = piso(T, (), pista=True); flecha(c, 540, 660, 1060, u_(T, t0 + .35, T_UNO - t0 - .4)); c = view(c, 540, 940, 1.0 + .1 * u_(T, t0, 1.5))
+    rotulo(c, "EL TRUCO: 2 PASOS", 556, 388, 92, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
     return c
-@esc(T_EMP, True)
-def sabes1(T, t0):
-    c, tip = piso(T, firma(_us9(T)), "l", brillo=.5, tipx=(FX[0] - 40, FB - FH) if T < T_EMP + .25 else None); x = tip[0] if tip else 540; c = view(c, 330 + x * .42, 1150, 1.6)
-    rotulo(c, "EMPIEZA POR LO QUE YA SABES", 556, 388, 52, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+@esc(T_UNO, True)
+def paso1_1(T, t0):
+    c, tip = piso(T, firma(_us9(T)), "l", brillo=.5, tipx=(FX[0] - 40, FB - FH) if T < T_EMP + .1 else None); x = tip[0] if tip else 540; c = view(c, 330 + x * .42, 1150, 1.6)
+    rotulo(c, "PASO 1", 556, 388, 100, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, T_EMP, .22)
+    if k > 0: rotulo(c, "LO QUE YA SABE", 556, 512, 64, CREMA, OL, -3, k=k)
     return c
-@esc(T_SU, True)
-def abajo1(T, t0):
+@esc(T_SU)
+def nombre1_1(T, t0):
+    c, tip = piso(T, firma(_us9(T)), "l", brillo=.6); x = tip[0] if tip else 700; c = view(c, 540, 1080, 1.22 + .06 * u_(T, t0, 2))
+    rotulo(c, "PASO 1", 556, 388, 100, ORO, OL, 3, k=1); rotulo(c, "SU NOMBRE", 556, 512, 76, VERDE_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_DOS, True)
+def paso2_1(T, t0):
     q = T >= T_COMO; c, tip = piso(T, firma(_us9(T)), "l", brillo=.6, raya=_ur9(T)); x = tip[0] if tip else 700
-    c = view(c, 330 + x * .42, 1140, 1.38) if not q else view(c, 540, 1040, 1.12 + .05 * u_(T, T_COMO, 2))
-    if not q: rotulo(c, "SU NOMBRE, ABAJO", 556, 388, 74, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
-    else: rotulo(c, "COMO UNA FIRMA", 556, 388, 82, VERDE_N, CREMA, 3, k=pop(T, T_COMO, .22) or .01)
+    c = view(c, 330 + x * .42, 1140, 1.42) if not q else view(c, 540, 1040, 1.12 + .05 * u_(T, T_COMO, 2))
+    rotulo(c, "PASO 2", 556, 388, 100, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .3, .22)
+    if k > 0: rotulo(c, "ABAJO, COMO UNA FIRMA", 556, 512, 60, CREMA, OL, 3, k=k)
     return c
 
 # ---------------------------------------------------------------- 10 · «¡Ya no está vacía!»
@@ -1747,6 +1762,24 @@ def dejar1(T, t0):
 def leyendo1(T, t0):
     c = ventana(T, firma() + [(RAYA_F, 1)], ease(u_(T, t0 - .1, .5))); chispas(c, 540, 1100, T, t0 + .7, 5, 330, 114); c = view(c, 540, 980, 1.05 + .14 * u_(T, t0, 3)); k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "PARA QUE SANTA VAYA LEYENDO»", 556, 388, 52, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 16 · conclusión: hoja en blanco: primero lo que ya sabe. Su nombre, abajo. Lo demás viene después (antes del dilema)
+T_PRI16 = WW("L16", "primero") - .12; T_SU16 = WW("L16", "su") - .12; T_LO16 = WW("L16", "lo", 1) - .12
+@esc(S("L16") - .15)
+def concl1(T, t0):
+    c, _ = piso(T, firma(), brillo=.7, raya=1); c = view(c, 540, 1020, 1.08 + .08 * u_(T, t0, 2.5))
+    rotulo(c, "HOJA EN BLANCO:", 556, 388, 88, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, T_PRI16, .22)
+    if k > 0: rotulo(c, "1 · LO QUE YA SABE", 556, 512, 64, CREMA, OL, 3, k=k)
+    return c
+@esc(T_SU16)
+def concl2(T, t0):
+    c = ventana(T, firma() + [(RAYA_F, 1)], 1.0); chispas(c, 540, 1100, T, t0 + .1, 5, 330, 116); c = view(c, 540, 1000, 1.08 + .1 * u_(T, t0, 3))
+    rotulo(c, "1 · LO QUE YA SABE", 556, 388, 64, CREMA, OL, 3, k=1)
+    rotulo(c, "2 · SU NOMBRE, ABAJO", 556, 506, 64, VERDE_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, T_LO16, .22)
+    if k > 0: rotulo(c, "LO DEMÁS, DESPUÉS", 556, 624, 58, ORO, OL, 3, k=k)
     return c
 
 # ---------------------------------------------------------------- 15 · ¿le guías la mano… o que escriba solo, aunque salga chueco? (acaba aquí)
