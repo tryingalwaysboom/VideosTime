@@ -1,0 +1,21 @@
+# ---- la barra GRANDE (desde el Día 3, pedido de Wal del 4 dic: «el texto de la barra se ve muy pequeño»)
+# Casi todo el ancho, dentro de la zona segura; título al doble, letras y huecos más grandes, «faltan N noches» más grande.
+def _barra_img(n, on):
+    K = 2; w, h = 1010, 168; im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    k = lambda v: tuple(int(x * K) for x in v); F = lambda p, s: font(p, s * K)
+    d.rounded_rectangle(k((0, 0, w, h)), 84 * K, fill=(14, 20, 54, 245), outline=ORO + (210,), width=3 * K)
+    d.ellipse(k((10, 10, 148, 148 + 10)), fill=ROJO_N + (255,), outline=ORO + (255,), width=3 * K); d.text(k((79, 104)), str(n), font=F(F_ANTON, 70), fill=CREMA, anchor="mm"); d.text(k((79, 46)), "DÍA", font=F(PB, 24), fill=CREMA, anchor="mm")
+    d.text(k((172, 40)), "LA CARTA DE MATEO A SANTA", font=F(PB, 30), fill=(255, 255, 255, 235), anchor="lm"); x = 172; idx = 0
+    for i, nl in enumerate(PALABRAS):
+        for j in range(nl):
+            if idx < len(on): d.text(k((x + 9, 104)), on[idx], font=F(F_BAL, 40), fill=ORO, anchor="mm")
+            else: d.rounded_rectangle(k((x, 120, x + 17, 128)), 3 * K, fill=ORO + (240,))
+            x += 25; idx += 1
+        if i in (2, 5): d.ellipse(k((x - 2, 118, x + 8, 128)), fill=CREMA + (245,))
+        x += 12
+    d.line(k((800, 30, 800, 140)), fill=(255, 255, 255, 70), width=2 * K)
+    d.text(k((903, 60)), f"faltan {NOCHES}", font=F(F_HAND, 50), fill=ORO, anchor="mm"); d.text(k((903, 108)), "noches", font=F(F_HAND, 50), fill=ORO, anchor="mm")
+    im = im.resize((w, h), Image.LANCZOS); pad = 24; o = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+    a = Image.new("L", o.size, 0); a.paste(im.split()[3].point(lambda v: v * 70 // 255), (pad, pad + 7)); a = a.filter(ImageFilter.GaussianBlur(9))
+    o.paste((0, 0, 0, 255), (0, 0), a); o.alpha_composite(im, (pad, pad)); return o
+_BARRAS.clear()
