@@ -1,0 +1,451 @@
+# ================================================================ ESCENAS DEL DÍA 21 — «Tres pasos» (ganó QUE LE ENSEÑE YA). FINAL de la temporada, sin votación.
+# Soporte de TikTok (3 dic): el objeto de aprendizaje, claro en la apertura, la explicación y la conclusión, con pasos.
+#   Apertura: rótulo «3 PASOS PARA ESCRIBIR SU NOMBRE» desde el fotograma 0 · Explicación: PASO 1 / 2 / 3 en pantalla · Conclusión: los tres pasos, en lista.
+# Todo nuevo: el salón, la mesita de madera clara, tarjetas de cartulina amarilla, crayón de cera verde, la puerta con cordel y pinzas.
+from PIL import ImageChops
+MORADO = (126, 87, 194); CERA = (40, 150, 84); MARC = (214, 60, 56); TINTA = (36, 72, 176); CART = (255, 228, 128); CART2 = (226, 190, 84); MAD = (234, 204, 156)
+def tramos(T, t0, t1, n, g=.04):
+    d = (t1 - t0) / n; return [u_(T, t0 + i * d, max(.08, d - g)) for i in range(n)]
+def WWs(lid, *subs, n=0):
+    for s_ in subs:
+        try: return WW(lid, s_, n)
+        except Exception: pass
+    return S(lid)
+def _jit(P, seed, j):
+    r = random.Random(seed); return [(x + r.uniform(-j, j), y + r.uniform(-j, j)) for x, y in P]
+def _arco(x, y0, y1, rx, seed, j, n=14): return _jit([(x + rx * math.sin(PI_ * i / n), y0 + (y1 - y0) * (1 - math.cos(PI_ * i / n)) / 2) for i in range(n + 1)], seed, j)
+def _ovalo(cx, cy, rx, ry, seed, j, n=40): return _jit([(cx - rx * math.sin(2 * PI_ * i / n), cy - ry * math.cos(2 * PI_ * i / n)) for i in range(n + 1)], seed, j)
+def LB(ch, cx, base, h, w, seed, j):
+    x = cx - w / 2; top = base - h; mid = base - h * .5
+    V_ = lambda: _poli([(x, top), (x, base)], 8, seed, j)
+    if ch == "B": return [V_(), _arco(x, top, mid, w * .82, seed + 1, j), _arco(x, mid, base, w, seed + 2, j)]
+    if ch == "R": return [V_(), _arco(x, top, mid, w * .9, seed + 1, j), _poli([(x + w * .12, mid), (x + w, base)], 7, seed + 2, j)]
+    if ch == "U": return [_jit([(x, top + (h - w / 2) * i / 8) for i in range(9)] + [(cx - w / 2 * math.cos(PI_ * i / 12), base - w / 2 + w / 2 * math.sin(PI_ * i / 12)) for i in range(1, 12)] + [(x + w, base - w / 2 - (h - w / 2) * i / 8) for i in range(9)], seed, j)]
+    if ch == "N": return [_poli([(x, base), (x, top), (x + w, base), (x + w, top)], 8, seed, j)]
+    if ch == "O": return [_ovalo(cx, base - h / 2, w / 2, h / 2, seed, j)]
+    if ch == "M": return [letraM(x, top, w, h, seed, j=j)]
+    if ch == "A": return [_poli([(x, base), (cx, top), (x + w, base)], 9, seed, j), _poli([(cx - w * .3, base - h * .36), (cx + w * .3, base - h * .36)], 6, seed + 1, j)]
+    if ch == "T": return [_poli([(cx, top), (cx, base)], 7, seed, j), _poli([(x, top), (x + w, top)], 6, seed + 1, j)]
+    return [V_()] + [_poli([(x, y), (x + w, y + 2)], 6, seed + 1 + i, j) for i, y in enumerate((top, mid, base))]          # E
+def nombre(txt, cxs, base, h, w, seed, j, dys=None):
+    return [st for i, (ch, cx) in enumerate(zip(txt, cxs)) for st in LB(ch, cx, base + (dys[i] if dys else 0), h, w, seed + i * 11, j)]
+BX = (190, 365, 540, 715, 890)
+MODELO = nombre("BRUNO", BX, 800, 150, 100, 2100, .5)                                                       # 9 trazos: B(3) R(3) U N O
+COPIA = nombre("BRUN", BX, 1130, 190, 108, 2200, 5.5) + LB("O", BX[4], 1130, 190, 108, 2260, 1.2)           # paso 2: se le tuerce; la O, con el camino de Mateo
+GUIA = nombre("BRUNO", BX, 1130, 190, 108, 2100, .5)
+SOLO = nombre("BRUNO", (196, 368, 546, 714, 886), 1010, 240, 116, 2300, 4.2, dys=(0, 16, -12, 20, -6))      # paso 3: solo y chueco, pero suyo
+TX0, TY0, TX1, TY1 = 60, 560, 1020, 1250
+@lru_cache(1)
+def _mesa():
+    im = Image.new("RGBA", (W, H), MAD + (255,)); d = ImageDraw.Draw(im); r = random.Random(210)
+    for i in range(70): y = r.randint(0, H); x0 = r.randint(-200, W); d.line((x0, y, x0 + r.randint(300, 900), y + r.randint(-5, 5)), fill=(222, 190, 140), width=r.randint(3, 7))
+    d.rounded_rectangle((120, 400, 960, 470), 35, fill=(214, 180, 130)); d.rounded_rectangle((120, 400, 960, 430), 30, fill=(200, 164, 114))        # la canaleta de los lápices
+    for i, col in enumerate(((226, 72, 59), (63, 127, 208), (255, 196, 60), (150, 80, 180))):                                                     # crayones sueltos, abajo
+        x = 80 + i * 76; d.rounded_rectangle((x, 1500, x + 52, 1700), 16, fill=col); d.rectangle((x, 1560, x + 52, 1640), fill=tuple(int(v * .8) for v in col)); d.polygon([(x + 6, 1500), (x + 26, 1460), (x + 46, 1500)], fill=col)
+    return im
+@lru_cache(2)
+def _tarjeta(guias=True):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((TX0 + 10, TY0 + 20, TX1 + 14, TY1 + 26), 30, fill=(90, 60, 20, 130)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    d = ImageDraw.Draw(im); d.rounded_rectangle((TX0, TY0, TX1, TY1), 30, fill=CART, outline=CART2, width=6); d.ellipse((520, 580, 560, 620), fill=MAD, outline=CART2, width=5)
+    if guias:
+        d.line((TX0 + 40, 870, TX1 - 40, 870), fill=CART2, width=4)
+        for y in (940, 1130): d.line((TX0 + 50, y, TX1 - 50, y), fill=(238, 206, 100), width=4)
+    else: d.line((TX0 + 50, 1016, TX1 - 50, 1016), fill=(238, 206, 100), width=4)
+    return im
+def trazo(c, items, w=15, col=CERA):
+    d = ImageDraw.Draw(c); tip = None
+    for pts, u in items:
+        if u <= 0: continue
+        q = parcial(pts, u)
+        if len(q) >= 2:
+            d.line(q, fill=col, width=w, joint="curve")
+            for p in (q[0], q[-1]): d.ellipse((p[0] - w / 2, p[1] - w / 2, p[0] + w / 2, p[1] + w / 2), fill=col)
+            if 0 < u < 1: tip = q[-1]
+    return tip
+def crayon(c, tip, T, s=.8, manga=MORADO, col=CERA, tiembla=1.2):
+    """La mano con el crayón de cera (entra desde abajo a la derecha). Sin contornos negros."""
+    K = 2; n = int(1150 * s); lay = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); q = lambda *v: tuple(a * s * K for a in v)
+    man2 = tuple(int(v * .78) for v in manga); osc = tuple(int(v * .7) for v in col); cla = tuple(min(255, int(v * 1.25 + 20)) for v in col)
+    d.line(q(560, 600, 1200, 1240), fill=man2, width=int(292 * s * K)); d.line(q(560, 600, 1200, 1240), fill=manga, width=int(268 * s * K))
+    if manga == MORADO:
+        for i in range(5): a = 640 + i * 110; d.line(q(a + 96, a - 56, a - 56, a + 96), fill=(255, 214, 90), width=int(22 * s * K))                     # el suéter de rayas de Bruno
+    d.line(q(505, 545, 560, 600), fill=(250, 244, 230), width=int(300 * s * K))
+    d.polygon([q(62, 62), q(150, 112), q(112, 150)], fill=col)                                                                                       # la punta de cera
+    d.line(q(126, 126, 500, 500), fill=osc, width=int(84 * s * K)); d.line(q(132, 122, 496, 486), fill=cla, width=int(52 * s * K))
+    d.line(q(210, 210, 330, 330), fill=(250, 246, 236), width=int(86 * s * K)); d.line(q(236, 236, 304, 304), fill=osc, width=int(86 * s * K))        # la etiqueta de papel
+    d.ellipse(q(250, 262, 632, 644), fill=PIEL_S); d.ellipse(q(260, 270, 620, 630), fill=PIEL)
+    for a, b in ((250, 470), (300, 548), (368, 606)): d.ellipse(q(a - 62, b - 62, a + 62, b + 62), fill=PIEL_S); d.ellipse(q(a - 55, b - 58, a + 55, b + 50), fill=PIEL)
+    d.line(q(262, 240, 372, 330), fill=PIEL_S, width=int(104 * s * K)); d.ellipse(q(210, 188, 314, 292), fill=PIEL_S)
+    d.line(q(262, 240, 372, 330), fill=PIEL, width=int(90 * s * K)); d.ellipse(q(217, 195, 307, 285), fill=PIEL); d.ellipse(q(228, 204, 270, 246), fill=(252, 220, 196))
+    d.ellipse(q(300, 330, 440, 452), fill=PIEL_S); d.ellipse(q(306, 336, 434, 446), fill=PIEL)
+    lay = lay.resize((n, n), Image.LANCZOS)
+    c.alpha_composite(lay, (int(tip[0] - 64 * s + tiembla * math.sin(T * 31)), int(tip[1] - 64 * s + tiembla * math.cos(T * 27))))
+def dedo_izq(c, tip, T, s=.8, manga=AZUL):
+    """El dedo de Mateo, que entra desde abajo a la IZQUIERDA (el mismo dedo, en espejo) para no cruzarse con la mano que escribe."""
+    t = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dedo12(t, (W - tip[0], tip[1]), T, s, manga=manga); c.alpha_composite(ImageOps.mirror(t))
+def luz_camino(lay, trazos, us, w=44, col=(255, 150, 40, 150)):
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); tip = None
+    for pts, u in zip(trazos, us):
+        q = parcial(pts, u)
+        if len(q) >= 2:
+            d.line(q, fill=col, width=w, joint="curve")
+            for p in (q[0], q[-1]): d.ellipse((p[0] - w / 2, p[1] - w / 2, p[0] + w / 2, p[1] + w / 2), fill=col)
+            if 0 < u < 1: tip = q[-1]
+    lay.alpha_composite(g.filter(ImageFilter.GaussianBlur(3))); return tip
+def puntos(lay, trazos, col=(196, 160, 60)):
+    d = ImageDraw.Draw(lay)
+    for pts in trazos:
+        for i in range(0, len(pts), 2): x, y = pts[i]; d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=col)
+def mesa21(T, modelo=1, luz=None, guia=False, items=(), mano_=None, tipx=None, sola=False, dx=0, luz2=None):
+    """La tarjeta sobre la mesita. modelo = 1 o la lista de avances (la maestra escribiéndolo); luz = avances del dedo sobre el modelo;
+    guia = puntitos del mismo camino en el renglón de abajo; items = trazos de crayón; sola = la tarjeta del paso 3, sin modelo."""
+    c = _mesa().copy(); lay = _tarjeta(not sola).copy(); tip = None
+    if not sola:
+        if luz is not None: tip = luz_camino(lay, MODELO, luz) or tip
+        us = modelo if isinstance(modelo, (list, tuple)) else [modelo] * len(MODELO)
+        t2 = trazo(lay, list(zip(MODELO, us)), 13, MARC); tip = t2 or tip
+        if guia: puntos(lay, GUIA)
+        if luz2 is not None: tip = luz_camino(lay, GUIA[8:], luz2, 40) or tip
+    t3 = trazo(lay, items); tip = t3 or tip
+    if dx: c.alpha_composite(lay, (int(dx), 0))
+    else: c.alpha_composite(lay)
+    if tipx is not None: tip = tipx
+    if tip:
+        if mano_ == "cB": crayon(c, tip, T, tiembla=2.2)
+        elif mano_ == "cK": crayon(c, tip, T, manga=AZUL)
+        elif mano_ == "dB": dedo12(c, tip, T, .8, manga=MORADO)
+        elif mano_ == "dK": dedo_izq(c, tip, T)
+        elif mano_ == "m": mano(c, tip, T, .62, "mano_marcador")
+    return c, tip
+# ---- el salón
+@lru_cache(3)
+def _salon(blur=8):
+    im = Image.new("RGBA", (W, H), (196, 226, 240, 255)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 1380, W, H), fill=(214, 178, 128)); d.rectangle((0, 1360, W, 1392), fill=(170, 130, 86))
+    d.rounded_rectangle((70, 470, 520, 960), 16, fill=(250, 252, 255), outline=(232, 214, 180), width=18); d.line((295, 470, 295, 960), fill=(232, 214, 180), width=12); d.line((70, 715, 520, 715), fill=(232, 214, 180), width=12)
+    d.ellipse((360, 520, 470, 630), fill=(255, 226, 120))
+    d.line((560, 420, 1060, 440), fill=(120, 90, 60), width=5)
+    for i, col in enumerate(((226, 72, 59), (255, 196, 60), (60, 160, 100), (63, 127, 208), (150, 80, 180))):                                        # banderines con letras
+        x = 590 + i * 96; d.polygon([(x - 40, 426 + i * 4), (x + 40, 430 + i * 4), (x, 520 + i * 4)], fill=col); d.text((x, 458 + i * 4), "ABCDE"[i], font=font(F_BAL, 44), fill=CREMA, anchor="mm")
+    d.rectangle((600, 900, 1040, 1380), fill=(176, 122, 72)); d.rectangle((600, 900, 1040, 924), fill=(140, 96, 56))
+    for r_ in range(2):
+        for k_ in range(3): x = 620 + k_ * 138; y = 944 + r_ * 216; d.rounded_rectangle((x, y, x + 124, y + 196), 12, fill=((255, 214, 120), (170, 220, 250), (250, 180, 190), (180, 230, 170), (220, 196, 250), (255, 240, 200))[r_ * 3 + k_], outline=(120, 84, 50), width=5)
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    return im
+def bruno21(c, kind, hx, hy, s, T, lid=None):
+    hab = lid is not None and talk(lid, T)
+    if kind == "timido" and hab and int(T * 9) % 2 == 0: kind = "timido_hab"
+    if kind == "rie" and int(T * 8) % 2 == 0: kind = "rie2"
+    put(c, f"bruno_{kind}", hx, hy + 498 * s * BK, s * BK)
+def salon(T, blur=8): return _salon(blur).copy()
+# ---- las tarjetas colgadas en la puerta y la raya del Día 1
+@lru_cache(8)
+def _tarj_mini(kind):
+    t = Image.new("RGBA", (640, 470), (0, 0, 0, 0)); d = ImageDraw.Draw(t); cols = {"ANA": (170, 220, 250), "LEO": (250, 180, 190), "SOFI": (180, 230, 170)}
+    d.rounded_rectangle((26, 70, 624, 462), 24, fill=(60, 30, 10, 90)); d.rounded_rectangle((14, 56, 612, 448), 24, fill=cols.get(kind, CART), outline=OL, width=7)
+    d.rounded_rectangle((278, 10, 348, 120), 12, fill=(214, 170, 110), outline=(120, 84, 50), width=6); d.line((290, 64, 336, 64), fill=(120, 84, 50), width=6)             # la pinza
+    if kind == "MATEO": trazo(t, [(st, 1) for st in nombre("MATEO", (100, 206, 312, 418, 524), 360, 190, 82, 2400, 1.4)], 14, TINTA)
+    elif kind == "BRUNO": trazo(t, [(st, 1) for st in nombre("BRUNO", (100, 206, 314, 420, 526), 360, 190, 82, 2300, 3.4, dys=(0, 10, -8, 14, -4))], 16, CERA)
+    elif kind == "VACIA":
+        for x in range(60, 560, 46): d.line((x, 250, x + 24, 250), fill=CART2, width=7)
+    else: d.text((313, 262), kind, font=font(F_HAND, 190), fill=(40, 60, 150), anchor="mm")
+    return t
+@lru_cache(1)
+def _raya():
+    t = Image.new("RGBA", (520, 400), (0, 0, 0, 0)); d = ImageDraw.Draw(t); d.rectangle((18, 22, 514, 396), fill=(60, 30, 10, 80)); d.rectangle((8, 8, 504, 382), fill=(255, 253, 244), outline=(200, 190, 170), width=5)
+    for y in (130, 220, 310): d.line((30, y, 482, y), fill=(206, 222, 240), width=4)
+    trazo(t, [(_jit([(70 + i * 9, 250 - 60 * math.sin(i * .21) + i * .6) for i in range(42)], 2500, 7), 1)], 15, (236, 120, 40))
+    d.rounded_rectangle((300, 26, 490, 92), 14, fill=ROJO); d.text((395, 58), "DÍA 1", font=font(F_BAL, 44), fill=CREMA, anchor="mm")
+    return t
+PTA = [("ANA", 190, 760, -4), ("LEO", 540, 772, 3), ("SOFI", 890, 758, -2), ("MATEO", 360, 1090, -3), ("BRUNO", 720, 1096, 3)]
+@lru_cache(2)
+def _puerta21(llena=True):
+    im = Image.new("RGBA", (W, H), (236, 128, 70, 255)); d = ImageDraw.Draw(im)
+    for x in (0, 360, 720): d.rectangle((x, 0, x + 12, H), fill=(210, 104, 52))
+    d.rounded_rectangle((60, 420, 1020, 1330), 26, outline=(206, 100, 50), width=14); d.rounded_rectangle((330, 430, 750, 560), 22, fill=(190, 226, 240), outline=(150, 70, 36), width=10); d.text((540, 496), "SALÓN 2", font=font(F_BAL, 64), fill=(60, 90, 130), anchor="mm")
+    for y in (664, 996): d.line([(40 + i * 50, y + 26 * math.sin(PI_ * i / 20)) for i in range(21)], fill=(250, 246, 236), width=7, joint="curve")
+    for kind, x, y, rot in PTA:
+        k = kind if (llena or kind != "BRUNO") else "VACIA"; paste_rot(im, _tarj_mini(k), x, y, .5, rot)
+    return im
+def flecha_h(c, x0, x1, y, u, col=AMA, w=18):
+    if u <= 0: return
+    d = ImageDraw.Draw(c); x = x0 + (x1 - x0) * clamp(u); d.line((x0, y, x, y), fill=OL, width=w + 10); d.line((x0, y, x, y), fill=col, width=w); d.polygon([(x - 6, y - 44), (x + 56, y), (x - 6, y + 44)], fill=col, outline=OL)
+
+# ---------------------------------------------------------------- 1 · APERTURA: tu hijo le enseñó a escribir su nombre al niño que se burlaba de él… en solo tres pasos
+T_AL = WW("L01", "al") - .12; T_SOLO1 = WW("L01", "solo") - .15
+def _us1(T): return tramos(T, -.3, T_AL + .2, 6, .03) + [0, 0, 0]
+@esc(0)
+def gancho21(T, t0):
+    us = _us1(T); c, tip = mesa21(T, 1, luz=us, guia=True, items=list(zip(COPIA, us)), mano_="cB"); x = tip[0] if tip else 300
+    c = view(c, 330 + x * .4, 960, 1.22)
+    p = 1 + .05 * math.exp(-T * 6) * math.cos(T * 22); rotulo(c, "3 PASOS PARA ESCRIBIR SU NOMBRE", 540, 388, 54, AMA, OL, -3, k=p)
+    return c
+@esc(T_AL)
+def burlaba21(T, t0):
+    c = salon(T); bruno21(c, "timido", 760, 850, .82, T); mateo(c, "feliz", 300, 910, .9, T, None, blink=False)
+    c = view(c, 540, 950, 1.0 + .1 * u_(T, t0, 2.5)); rotulo(c, "3 PASOS PARA ESCRIBIR SU NOMBRE", 540, 388, 54, AMA, OL, -3)
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "SE LO ENSEÑÓ AL QUE SE BURLABA", 540, 500, 50, MORADO, CREMA, 3, k=k)
+    return c
+@esc(T_SOLO1)
+def trespasos21(T, t0):
+    c = borroso(_mesa().copy(), 6, 60); rotulo(c, "3 PASOS PARA ESCRIBIR SU NOMBRE", 540, 388, 54, AMA, OL, -3)
+    for i, (txt, col) in enumerate((("1", ROJO), ("2", CERA), ("3", AZUL))):
+        k = pop(T, t0 + .08 + i * .16, .25)
+        if k > 0:
+            d = ImageDraw.Draw(c); x = 250 + i * 290; r = 120 * k; d.ellipse((x - r + 8, 920 - r + 12, x + r + 8, 920 + r + 12), fill=(90, 60, 20)); d.ellipse((x - r, 920 - r, x + r, 920 + r), fill=col, outline=CREMA, width=10)
+            d.text((x, 916), txt, font=font(F_ANTON, 170 * k), fill=CREMA, anchor="mm")
+    return view(c, 540, 940, 1.0 + .08 * u_(T, t0, 1.5))
+
+# ---------------------------------------------------------------- 2 · «¡Yo te enseño! ¡Pero lo escribes tú!»
+T_PERO = WW("L02", "pero") - .1
+@esc(S("L02") - .12)
+def ensenio21(T, t0):
+    c = salon(T); mateo(c, "feliz", 540, 900 - 16 * abs(math.sin(T * 9)), 1.18 + .05 * u_(T, t0, 2), T, "L02", blink=False); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡YO TE ENSEÑO!", 540, 390, 104, AMA, OL, -3, k=k)
+    return c
+@esc(T_PERO)
+def tu21(T, t0):
+    c = salon(T); mateo(c, "travieso", 500, 960, 1.5 + .06 * u_(T, t0, 2), T, "L02", blink=False); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "¡PERO LO ESCRIBES TÚ!»", 540, 390, 72, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 3 · hace veintiún días no hacía ni una raya. Hoy la maestra cuelga los nombres en la puerta. Y falta uno
+T_HOY = WW("L03", "hoy") - .12; T_FALTA = WW("L03", "falta") - .32
+@esc(S("L03") - .15)
+def raya21(T, t0):
+    c = borroso(_mesa().copy(), 4, 30); paste_rot(c, _raya(), 540, 930, 1.5 + .12 * u_(T, t0, 3), -5 + 2 * math.sin(T * 2)); k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "HACE 21 DÍAS: NI UNA RAYA", 540, 390, 62, CREMA, OL, -3, k=k)
+    return c
+@esc(T_HOY)
+def cuelga21(T, t0):
+    c = _puerta21(False).copy(); c = view(c, 540, 900, 1.0 + .12 * u_(T, t0, 3)); k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "HOY SE CUELGAN LOS NOMBRES", 540, 390, 58, AMA, OL, 3, k=k)
+    return c
+@esc(T_FALTA)
+def falta21(T, t0):
+    c = _puerta21(False).copy(); d = ImageDraw.Draw(c); p = 1 + .07 * math.sin(T * 9); d.rounded_rectangle((720 - 176 * p, 1110 - 124 * p, 720 + 176 * p, 1110 + 124 * p), 26, outline=ROJO, width=11)
+    tiza(c, "?", 720, 1120, 130, ROJO, -6, f=F_BAL, stroke=3, borde=True); c = view(c, 660, 1040, 1.6 + .12 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "…Y FALTA UNO", 540, 390, 104, ROJO, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 4 · «El mío. No me sale.»
+T_NO4 = WW("L04", "no") - .1
+@esc(S("L04") - .12)
+def mio21(T, t0):
+    q = T >= T_NO4; c = salon(T); bruno21(c, "timido", 540, 820 if not q else 860, (1.0 if not q else 1.22) + .04 * u_(T, t0, 2), T, "L04")
+    if not q: rotulo(c, "«EL MÍO.", 540, 390, 116, MORADO, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "NO ME SALE»", 540, 390, 104, CREMA, OL, 3, k=pop(T, T_NO4, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 5 · EXPLICACIÓN · PASO UNO: la maestra escribe el nombre. Y el dedo lo recorre, sin crayón
+T_LAM = WW("L05", "maestra") - .3; T_Y5 = WW("L05", "dedo") - .42; T_SIN5 = WW("L05", "sin") - .12; T_FIN6 = E("L06")
+def _um(T): return tramos(T, T_LAM + .05, T_Y5 - .1, 9, .02)
+def _ud(T): return tramos(T, T_Y5 + .15, T_FIN6 - .1, 9, .02)
+@esc(S("L05") - .15)
+def paso1_21(T, t0):
+    c, _ = mesa21(T, 0); c = view(c, 540, 930, 1.0 + .1 * u_(T, t0, 1.2)); rotulo(c, "PASO 1", 540, 392, 130, ROJO, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_LAM, True)
+def maestra21(T, t0):
+    c, tip = mesa21(T, _um(T), mano_="m"); x = tip[0] if tip else 890; c = view(c, 300 + x * .45, 800, 1.5)
+    rotulo(c, "PASO 1 · EL NOMBRE, DE MODELO", 540, 392, 54, ROJO, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_Y5, True)
+def dedo21(T, t0):
+    q = T >= T_SIN5; c, tip = mesa21(T, 1, luz=_ud(T), mano_="dB", tipx=(BX[0] - 50, 650) if T < T_Y5 + .15 else None); x = tip[0] if tip else 190
+    c = view(c, 300 + x * .45, 800, 1.5 if not q else 1.3)
+    rotulo(c, "PASO 1 · EL DEDO RECORRE EL MODELO", 540, 392, 48, ROJO, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, T_SIN5, .22)
+    if k > 0: rotulo(c, "SIN CRAYÓN", 540, 502, 70, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 6 · «Primero con el dedo. Como un caminito.»
+T_COMO = WW("L06", "como") - .1
+@esc(S("L06") - .12)
+def primero21(T, t0):
+    c = salon(T); mateo(c, "feliz", 540, 900, 1.2 + .05 * u_(T, t0, 2), T, "L06", blink=False); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«PRIMERO CON EL DEDO", 540, 390, 70, AMA, OL, -3, k=k)
+    return c
+@esc(T_COMO, True)
+def caminito21(T, t0):
+    c, tip = mesa21(T, 1, luz=_ud(T), mano_="dB"); x = tip[0] if tip else 890; c = view(c, 300 + x * .45, 800, 1.62)
+    rotulo(c, "COMO UN CAMINITO»", 540, 390, 78, CREMA, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 7 · PASO DOS: el crayón sigue el mismo camino. Despacio, letra por letra
+T_CRAY = WW("L07", "cray") - .3; T_DESP = WW("L07", "despacio") - .12; T_FIN7 = S("L08") - .1
+def _uc(T): return tramos(T, T_CRAY + .1, T_FIN7, 8, .02) + [0]
+@esc(S("L07") - .15)
+def paso2_21(T, t0):
+    c, _ = mesa21(T, 1, luz=[1] * 9, guia=True); c = view(c, 540, 940, 1.0 + .1 * u_(T, t0, 1.2)); rotulo(c, "PASO 2", 540, 392, 130, CERA, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_CRAY, True)
+def crayon21(T, t0):
+    q = T >= T_DESP; c, tip = mesa21(T, 1, guia=True, items=list(zip(COPIA, _uc(T))), mano_="cB"); x = tip[0] if tip else 715
+    c = view(c, 310 + x * .42, 1010, 1.5 if not q else 1.72)
+    if not q: rotulo(c, "PASO 2 · EL CRAYÓN, POR EL MISMO CAMINO", 540, 392, 44, CERA, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "DESPACIO, LETRA POR LETRA", 540, 392, 60, CREMA, OL, -3, k=pop(T, T_DESP, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 8 · «¡Se me tuerce!»
+@esc(S("L08") - .12)
+def tuerce21(T, t0):
+    q = T >= S("L08") + (E("L08") - S("L08")) * .5
+    if not q:
+        c = salon(T); bruno21(c, "timido", 540, 850, 1.15 + .05 * u_(T, t0, 2), T, "L08")
+    else:
+        c, _ = mesa21(T, 1, guia=True, items=list(zip(COPIA, [1] * 8 + [0]))); c = view(c, 520, 1030, 1.7 + .1 * u_(T, t0, 2))
+    rotulo(c, "«¡SE ME TUERCE!»", 540, 390, 92, MORADO, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 9 · «No importa. La O yo me la sé: arriba, una vuelta… y cierra.» (el dedo de Mateo marca el camino; el crayón de Bruno lo sigue)
+T_LAO = WW("L09", "la") - .12; T_ARR = WW("L09", "arriba") - .12; T_CIE = WW("L09", "cierra") - .6; T_FIN9 = E("L09") + .1
+OX, OY = BX[4], 1130 - 95
+@esc(S("L09") - .12)
+def noimporta21(T, t0):
+    c = salon(T); mateo(c, "feliz", 540, 900, 1.2 + .05 * u_(T, t0, 2), T, "L09", blink=False); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«NO IMPORTA»", 540, 390, 100, AMA, OL, -3, k=k)
+    return c
+@esc(T_LAO, True)
+def lao21(T, t0):
+    q = T >= T_ARR; u = u_(T, T_ARR + .05, T_CIE - T_ARR - .1)
+    c, tip = mesa21(T, 1, guia=True, items=list(zip(COPIA, [1] * 8 + [0])), luz2=[u] if q else None, mano_="dK", tipx=None if (q and 0 < u < 1) else (OX, OY - 95))
+    c = view(c, 690, 1020, 1.7 + .08 * u_(T, t0, 3))
+    if not q: rotulo(c, "LA O YO ME LA SÉ", 540, 390, 84, CREMA, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "ARRIBA · UNA VUELTA…", 540, 390, 70, AMA, OL, -3, k=pop(T, T_ARR, .22) or .01)
+    return c
+@esc(T_CIE, True)
+def cierra21(T, t0):
+    c, _ = mesa21(T, 1, guia=True, items=list(zip(COPIA, [1] * 8 + [u_(T, t0 + .05, T_FIN9 - t0 - .25)])), luz2=[1], mano_="cB"); c = view(c, 690, 1020, 1.78)
+    if T >= T_FIN9 - .2: chispas(c, 540, 960, T, T_FIN9 - .2, 6, 380, 211)
+    rotulo(c, "…¡Y CIERRA!»", 540, 390, 104, CERA, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 10 · PASO TRES: ahora solo. Sin modelo. Aunque salga chueco
+T_AHO = WW("L10", "ahora") - .15; T_SINM = WW("L10", "sin") - .12; T_AUN = WW("L10", "aunque") - .12; T_FIN10 = S("L11") - .14
+def _usolo(T): return tramos(T, T_AHO + .3, T_FIN10, 9, .02)
+@esc(S("L10") - .15)
+def paso3_21(T, t0):
+    e = ease(u_(T, t0 + .05, .45)); c, _ = mesa21(T, 0, sola=True, dx=1100 * (1 - e)); c = view(c, 540, 930, 1.0 + .08 * u_(T, t0, 1.2)); rotulo(c, "PASO 3", 540, 392, 130, AZUL, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_AHO, True)
+def solo21(T, t0):
+    c, tip = mesa21(T, 0, sola=True, items=list(zip(SOLO, _usolo(T))), mano_="cB"); x = tip[0] if tip else 196
+    z = 1.5 if T < T_SINM else (1.3 if T < T_AUN else 1.12); c = view(c, 320 + x * .42, 920, z)
+    if T < T_SINM: rotulo(c, "PASO 3 · AHORA SOLO", 540, 392, 76, AZUL, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    elif T < T_AUN: rotulo(c, "SIN MODELO", 540, 392, 104, CREMA, OL, -3, k=pop(T, T_SINM, .22) or .01)
+    else: rotulo(c, "AUNQUE SALGA CHUECO", 540, 392, 70, AMA, OL, 3, k=pop(T, T_AUN, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 11 · «¡Dice Bruno! ¡Lo escribí yo!»
+T_LO11 = WW("L11", "lo") - .1
+@esc(S("L11") - .12)
+def dice21(T, t0):
+    c = salon(T); bruno21(c, "rie", 540, 930 - 18 * abs(math.sin(T * 9)), 1.12 + .05 * u_(T, t0, 2), T, "L11"); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡DICE BRUNO!", 540, 390, 104, MORADO, CREMA, -3, k=k)
+    return c
+@esc(T_LO11)
+def yo21(T, t0):
+    c, _ = mesa21(T, 0, sola=True, items=[(st, 1) for st in SOLO]); chispas(c, 540, 900, T, t0 + .05, 8, 460, 212); c = view(c, 540, 920, 1.0 + .14 * u_(T, t0, 2)); k = pop(T, t0 + .04, .22)
+    if k > 0: rotulo(c, "¡LO ESCRIBÍ YO!»", 540, 390, 92, CERA, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 12 · y entonces Bruno hace algo que nadie le pidió
+T_ALGO = WW("L12", "algo") - .12
+@esc(S("L12") - .15)
+def entonces21(T, t0):
+    e = ease(u_(T, t0, 1.4)); c = salon(T); bruno21(c, "timido", 900 - 140 * e, 850, .82, T); mateo(c, "neutral", 290, 910, .9, T, None, blink=False)
+    c = view(c, 540, 950, 1.0 + .06 * u_(T, t0, 2)); k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "Y ENTONCES BRUNO…", 540, 390, 80, CREMA, OL, -3, k=k)
+    return c
+@esc(T_ALGO)
+def nadie21(T, t0):
+    c = salon(T, 10); bruno21(c, "timido", 540, 880, 1.15 + .1 * u_(T, t0, 2.5), T); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "…HACE ALGO QUE NADIE LE PIDIÓ", 540, 390, 52, AMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 13 · «Perdón por reírme de ti.»
+T_POR13 = WW("L13", "por") - .1
+@esc(S("L13") - .12)
+def perdon21(T, t0):
+    q = T >= T_POR13 + .45; c = salon(T)
+    if not q: bruno21(c, "timido", 540, 860, 1.22 + .05 * u_(T, t0, 2), T, "L13")
+    else: bruno21(c, "timido", 800, 850, .8, T, "L13"); mateo(c, "feliz", 300, 910, .92, T, None, blink=False)
+    rotulo(c, "«PERDÓN POR REÍRME DE TI»", 540, 390, 60, MORADO, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 14 · dos nombres en la puerta. Uno junto al otro
+T_UNO = WW("L14", "uno") - .12
+@esc(S("L14") - .15)
+def dos21(T, t0):
+    c = _puerta21(True).copy(); c = view(c, 540, 930, 1.0 + .14 * u_(T, t0, 2.5)); k = pop(T, t0 + .06, .22)
+    if k > 0: rotulo(c, "DOS NOMBRES EN LA PUERTA", 540, 390, 62, AMA, OL, -3, k=k)
+    return c
+@esc(T_UNO)
+def junto21(T, t0):
+    c = _puerta21(True).copy(); chispas(c, 540, 1090, T, t0 + .1, 7, 420, 213); c = view(c, 540, 1070, 1.55 + .12 * u_(T, t0, 2.5)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "UNO JUNTO AL OTRO", 540, 390, 80, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 15 · CONCLUSIÓN: con el dedo, con el crayón, y solo. Tres pasos. Así aprendió tu hijo. Y así enseñó
+T_D15 = WW("L15", "dedo") - .3; T_C15 = WW("L15", "cray") - .3; T_S15 = WW("L15", "solo") - .2; T_TRES = WWs("L15", "tres", "3") - .12; T_ASI = WW("L15", "así") - .12; T_YASI = WW("L15", "así", 1) - .3
+PASOS = (("1 · CON EL DEDO", ROJO, T_D15), ("2 · CON EL CRAYÓN", CERA, T_C15), ("3 · SOLO", AZUL, T_S15))
+@esc(S("L15") - .15)
+def conclusion21(T, t0):
+    c = borroso(_puerta21(True).copy(), 9, 90)
+    for i, (txt, col, tt) in enumerate(PASOS):
+        k = pop(T, tt, .25)
+        if k > 0: rotulo(c, txt, 540, 680 + i * 200, 96, col, CREMA, (-3, 2, -2)[i], k=k)
+    c = view(c, 540, 940, 1.0 + .05 * u_(T, t0, 4)); k = pop(T, T_TRES, .25)
+    rotulo(c, "3 PASOS PARA ESCRIBIR SU NOMBRE", 540, 388, 54, AMA, OL, -3, k=k if k > 0 else 0)
+    return c
+@esc(T_ASI)
+def aprendio21(T, t0):
+    c = borroso(_mesa().copy(), 4, 40); paste_rot(c, _raya(), 280, 930, .86, -6); flecha_h(c, 470, 560, 930, u_(T, t0 + .25, .4)); k = pop(T, t0 + .5, .28)
+    if k > 0: paste_rot(c, _tarj_mini("MATEO"), 800, 930, .72 * k, 4)
+    c = view(c, 540, 930, 1.0 + .08 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "ASÍ APRENDIÓ TU HIJO", 540, 390, 72, AMA, OL, 3, k=k)
+    return c
+@esc(T_YASI)
+def enseno21(T, t0):
+    c = borroso(_mesa().copy(), 4, 40); paste_rot(c, _tarj_mini("MATEO"), 300, 900, .78, -5); k = pop(T, t0 + .15, .28)
+    if k > 0: paste_rot(c, _tarj_mini("BRUNO"), 780, 960, .78 * k, 4); chispas(c, 540, 930, T, t0 + .3, 7, 440, 214)
+    c = view(c, 540, 930, 1.0 + .08 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "Y ASÍ ENSEÑÓ", 540, 390, 104, CERA, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 16 · «Mami… ¡ya soy yo!»
+T_YA = WW("L16", "ya") - .12
+@esc(S("L16") - .12)
+def mami21(T, t0):
+    q = T >= T_YA; c = salon(T)
+    if not q: mateo(c, "timido", 540, 900, 1.2 + .05 * u_(T, t0, 2), T, "L16", blink=False); rotulo(c, "«MAMI…", 540, 390, 120, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    else:
+        mateo(c, "feliz", 540, 1010 - 28 * abs(math.sin(T * 9)), 1.32 + .06 * u_(T, T_YA, 2), T, "L16", blink=False); chispas(c, 540, 980, T, T_YA + .05, 9, 470, 215)
+        rotulo(c, "¡YA SOY YO!»", 540, 390, 124, CREMA, OL, 3, k=pop(T, T_YA, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 17–18 · avance: «¿Y ahora… le puedo escribir a Santa?» · «Muy pronto: la carta de Mateo.» (el mundo de la serie de Navidad)
+T_LE17 = WW("L17", "le") - .1
+import render_d101 as V101
+@esc(S("L17") - .12)
+def santa21(T, t0):
+    q = T >= T_LE17; c = salon(T); mateo(c, "travieso" if q else "neutral", 540 if not q else 500, 900 if not q else 950, (1.2 if not q else 1.46) + .05 * u_(T, t0, 2), T, "L17", blink=False)
+    if not q: rotulo(c, "«¿Y AHORA…", 540, 390, 110, AMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "¿LE PUEDO ESCRIBIR A SANTA?»", 540, 390, 56, ROJO, CREMA, 3, k=pop(T, T_LE17, .22) or .01)
+    return c
+@esc(S("L18") - .15)
+def pronto21(T, t0):
+    c, _ = V101.piso(T, (), "l", tipx=(700 + 40 * math.sin(T * 2.4), 900 + 24 * math.cos(T * 1.9)), pista=False); V101.motas(c, T, 26)
+    c = view(c, 540, 940, 1.22 - .2 * ease(u_(T, t0, 2.2))); k = pop(T, t0 + .06, .25)
+    if k > 0: V101.rotulo(c, "MUY PRONTO", 556, 400, 96, V101.ROJO_N, CREMA, -3, k=k)
+    k = pop(T, t0 + .45, .25)
+    if k > 0: V101.rotulo(c, "LA CARTA DE MATEO", 556, 530, 78, V101.ORO, OL, 3, k=k)
+    return c
+
+DIA_T[:] = []
+SC.sort(key=lambda x: x[0])
+SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
+IMPACTS = [.05, T_SOLO1 + .1, T_FALTA + .1, S("L05"), S("L07"), T_FIN9 - .2, S("L10"), T_LO11, T_UNO + .1, T_TRES, T_YA, S("L18")]
+
