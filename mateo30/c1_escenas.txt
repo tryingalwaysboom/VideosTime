@@ -1,0 +1,435 @@
+# ================================================================ «LA CARTA DE MATEO» · DÍA 1 — «Empezó por el final»
+# Mundo visual nuevo (guía de la serie): noche azul, luz dorada del árbol, motas de luz, rótulos de etiqueta de regalo,
+# barra con los huecos de la carta y «faltan N noches», Mateo con suéter navideño. Nada de pizarra, bata ni cartulina.
+from PIL import ImageChops
+NOCHE = (16, 24, 62); NOCHE2 = (34, 34, 86); ORO = (255, 206, 96); ORO_D = (214, 150, 40); ROJO_N = (204, 44, 52); VERDE_N = (36, 122, 84); PAPEL = (253, 246, 228); GRAF = (56, 58, 84)
+ROSA_M = (236, 128, 150); NOCHES = 13 - DIAS_FALTAN
+def tramos(T, t0, t1, n, g=.04):
+    d = (t1 - t0) / n; return [u_(T, t0 + i * d, max(.08, d - g)) for i in range(n)]
+def rotulo(c, s, cx, cy, size, fill=CREMA, fg=OL, rot=0, f=None, pad=22, k=1.0):
+    """Etiqueta de regalo: punta a la izquierda, ojal y cordón dorado."""
+    if k <= 0: return
+    f_ = font(f or F_BAL, size * k); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    tw = d.textlength(s, font=f_); h = size * k * 1.3; x0 = cx - tw / 2 - pad - 40 * k; x1 = cx + tw / 2 + pad
+    P = [(x0 + 34 * k, cy - h / 2), (x1, cy - h / 2), (x1, cy + h / 2), (x0 + 34 * k, cy + h / 2), (x0, cy)]
+    d.polygon([(x + 5, y + 8) for x, y in P], fill=(6, 8, 30, 120)); d.polygon(P, fill=fill + (255,)); d.line(P + [P[0]], fill=ORO_D + (255,), width=max(3, int(5 * k)), joint="curve")
+    d.line((x0 + 30 * k, cy, x0 - 26 * k, cy - 34 * k), fill=ORO + (255,), width=max(3, int(5 * k))); r = 9 * k; d.ellipse((x0 + 30 * k - r, cy - r, x0 + 30 * k + r, cy + r), fill=NOCHE + (255,), outline=ORO_D + (255,), width=3)
+    d.text((cx + 8 * k, cy), s, font=f_, fill=fg + (255,), anchor="mm")
+    if rot: lay = lay.rotate(rot, center=(cx, cy), resample=Image.BICUBIC)
+    c.alpha_composite(lay)
+PALABRAS = (4, 4, 2, 4, 1, 4)          # NADA PARA MÍ. TRAE A PAPÁ. — huecos; ninguna letra se destapa antes de que Mateo la escriba
+def _barra_img(n, on):
+    K = 3; w, h = 650, 108; im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    k = lambda v: tuple(int(x * K) for x in v); F = lambda p, s: font(p, s * K)
+    d.rounded_rectangle(k((0, 0, 650, 108)), 54 * K, fill=(14, 20, 54, 242), outline=ORO + (190,), width=2 * K)
+    d.ellipse(k((8, 8, 100, 100)), fill=ROJO_N + (255,), outline=ORO + (255,), width=2 * K); d.text(k((54, 62)), str(n), font=F(F_ANTON, 46), fill=CREMA, anchor="mm"); d.text(k((54, 26)), "DÍA", font=F(PB, 15), fill=CREMA, anchor="mm")
+    d.text(k((118, 25)), "LA CARTA DE MATEO A SANTA", font=F(PB, 15), fill=(255, 255, 255, 210), anchor="lm"); x = 118
+    for i, nl in enumerate(PALABRAS):
+        for j in range(nl): d.rounded_rectangle(k((x, 80, x + 10, 85)), 2 * K, fill=ORO + (235,)); x += 13
+        if i in (2, 5): d.ellipse(k((x - 1, 79, x + 5, 85)), fill=CREMA + (240,))
+        x += 9
+    d.line(k((424, 26, 424, 82)), fill=(255, 255, 255, 60), width=2 * K)
+    d.text(k((534, 42)), f"faltan {NOCHES}", font=F(F_HAND, 40), fill=ORO, anchor="mm"); d.text(k((534, 74)), "noches", font=F(F_HAND, 40), fill=ORO, anchor="mm")
+    w, h = int(w * 1.2), int(h * 1.2); im = im.resize((w, h), Image.LANCZOS); pad = 24; o = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+    a = Image.new("L", o.size, 0); a.paste(im.split()[3].point(lambda v: v * 70 // 255), (pad, pad + 7)); a = a.filter(ImageFilter.GaussianBlur(9))
+    o.paste((0, 0, 0, 255), (0, 0), a); o.alpha_composite(im, (pad, pad)); return o
+_BARRAS.clear()
+def motas(c, T, n=22):
+    """Motas de luz dorada que flotan hacia arriba y parpadean."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); r = random.Random(101)
+    for i in range(n):
+        x0, y0, sp, ph, rr = r.uniform(0, W), r.uniform(0, H), r.uniform(18, 46), r.uniform(0, 6.28), r.uniform(5, 13)
+        x = x0 + 26 * math.sin(T * .7 + ph); y = (y0 - T * sp) % H; a = int(120 + 110 * math.sin(T * 2.2 + ph))
+        d.ellipse((x - rr * 2.2, y - rr * 2.2, x + rr * 2.2, y + rr * 2.2), fill=ORO + (max(0, a // 5),)); d.ellipse((x - rr * .6, y - rr * .6, x + rr * .6, y + rr * .6), fill=(255, 240, 200, max(0, a)))
+    c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(2)))
+_hud_base = draw_hud
+def draw_hud(c, T): motas(c, T); _hud_base(c, T)
+def nav(c, kind, hx, hy, s, T, lid=None):
+    hab = lid is not None and talk(lid, T)
+    put(c, f"nav_{kind}_hab" if hab else f"nav_{kind}", hx, hy + 498 * s, s)
+    if hab: mouth(c, hx, hy + 150 * s, T, True, int(26 * s))
+def luces(d, pts, T, r=15, k=1.0):
+    cols = (ORO, (255, 90, 80), (110, 220, 140), (120, 180, 255))
+    for i, (x, y) in enumerate(pts):
+        a = .55 + .45 * math.sin(T * 3.1 + i * 1.7); col = cols[i % 4]; R_ = r * k
+        d.ellipse((x - R_ * 3, y - R_ * 3, x + R_ * 3, y + R_ * 3), fill=col + (int(60 * a),)); d.ellipse((x - R_, y - R_, x + R_, y + R_), fill=tuple(min(255, v + 60) for v in col) + (int(255 * (.6 + .4 * a)),))
+# ---- la sala de noche: pared azul, el árbol a medio poner, la caja de esferas y la lámpara
+ARBOL = [(790 + 150 * math.sin(i * 2.4) * (.3 + i / 16), 1180 - i * 34) for i in range(0, 11)]
+@lru_cache(4)
+def _sala(blur=0):
+    im = Image.new("RGBA", (W, H), NOCHE + (255,)); d = ImageDraw.Draw(im)
+    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(20 + 26 * k), int(28 + 14 * k), int(70 + 26 * k)))
+    d.rectangle((0, 1420, W, H), fill=(60, 36, 44)); d.rectangle((0, 1420, W, 1440), fill=(40, 22, 32))
+    d.ellipse((-200, 1500, 900, 1900), fill=(150, 34, 46)); d.ellipse((-150, 1530, 850, 1870), outline=(240, 214, 160), width=10)          # el tapete
+    d.rectangle((60, 520, 420, 980), fill=(10, 14, 44)); d.rectangle((60, 520, 420, 980), outline=(214, 190, 150), width=16); d.line((240, 520, 240, 980), fill=(214, 190, 150), width=10); d.line((60, 750, 420, 750), fill=(214, 190, 150), width=10)   # la ventana
+    for x, y in ((120, 600), (330, 640), (170, 860), (360, 900)): d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(255, 250, 220))
+    for i, (yy, ww) in enumerate(((1280, 330), (1120, 280), (960, 226), (810, 170), (680, 112))):                                        # el árbol
+        d.polygon([(790 - ww, yy), (790, yy - 300), (790 + ww, yy)], fill=(24 + i * 3, 98 + i * 6, 70 + i * 3))
+    d.rectangle((760, 1280, 820, 1430), fill=(92, 60, 44)); d.rounded_rectangle((560, 1340, 760, 1470), 14, fill=(170, 120, 70), outline=(110, 74, 40), width=7)
+    for i, col in enumerate(((226, 60, 60), ORO, (80, 150, 230))): d.ellipse((580 + i * 58, 1310, 632 + i * 58, 1362), fill=col, outline=(30, 20, 40), width=4)
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dg = ImageDraw.Draw(g); dg.ellipse((440, 760, 1240, 1560), fill=(255, 190, 90, 70)); dg.ellipse((-300, 200, 500, 1000), fill=(90, 120, 255, 40)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    return im
+def sala(kind, hx, hy, s, T, lid=None, blur=7, z=1.0):
+    c = _sala(blur).copy(); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); luces(ImageDraw.Draw(lay), ARBOL, T, 13); c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(3 + blur * .4)))
+    nav(c, kind, hx, hy, s, T, lid)
+    return c
+# ---- la carta, vista desde arriba: sobre el tapete, apoyada en un cuento
+CX0, CY0, CX1, CY1 = 110, 560, 970, 1300
+@lru_cache(1)
+def _tapete():
+    im = Image.new("RGBA", (W, H), (132, 28, 42, 255)); d = ImageDraw.Draw(im); r = random.Random(102)
+    for i in range(900): x, y = r.randint(0, W), r.randint(0, H); d.line((x, y, x + r.randint(-8, 8), y + r.randint(8, 22)), fill=(r.randint(112, 150), r.randint(20, 40), r.randint(34, 54)), width=3)
+    for y0 in (150, 1700):
+        d.rectangle((0, y0, W, y0 + 70), fill=(236, 210, 160))
+        for x in range(0, W, 90): d.polygon([(x, y0 + 35), (x + 45, y0 + 4), (x + 90, y0 + 35), (x + 45, y0 + 66)], fill=VERDE_N)
+    d.rounded_rectangle((52, 506, 1034, 1368), 26, fill=(18, 50, 44)); d.rounded_rectangle((40, 490, 1022, 1352), 26, fill=(28, 96, 74), outline=(14, 50, 40), width=8)       # el cuento que usa de mesa
+    d.rounded_rectangle((70, 520, 992, 1322), 14, outline=ORO_D, width=5)
+    d.ellipse((860, 1420, 990, 1550), fill=(226, 60, 60), outline=(90, 16, 26), width=6); d.ellipse((890, 1440, 930, 1480), fill=(255, 170, 160)); d.rectangle((912, 1400, 938, 1426), fill=ORO_D)   # una esfera que rodó hasta aquí
+    return im
+@lru_cache(1)
+def _luz_piso():
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); d.ellipse((500, 200, 1500, 1200), fill=(255, 196, 96, 74)); d.ellipse((-500, 1000, 600, 2200), fill=(20, 30, 110, 96)); return g.filter(ImageFilter.GaussianBlur(150))
+@lru_cache(1)
+def _carta():
+    """La hoja de la carta: papel crema con cenefa de bastón de caramelo. Es la misma en toda la serie."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((CX0 + 10, CY0 + 20, CX1 + 14, CY1 + 26), fill=(4, 20, 16, 150)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    d = ImageDraw.Draw(im); d.rectangle((CX0, CY0, CX1, CY1), fill=PAPEL)
+    b = Image.new("RGBA", (W, H), (0, 0, 0, 0)); db = ImageDraw.Draw(b)
+    for x in range(CX0 - 800, CX1 + 60, 44): db.polygon([(x, CY1), (x + 22, CY1), (x + 22 + 760, CY0), (x + 760, CY0)], fill=ROJO_N + (255,))
+    m = Image.new("L", (W, H), 0); dm = ImageDraw.Draw(m); dm.rectangle((CX0, CY0, CX1, CY1), fill=255); dm.rectangle((CX0 + 18, CY0 + 18, CX1 - 18, CY1 - 18), fill=0); im.paste(b, (0, 0), ImageChops.multiply(m, b.getchannel("A")))
+    d = ImageDraw.Draw(im); d.rectangle((CX0 + 18, CY0 + 18, CX1 - 18, CY1 - 18), outline=(226, 206, 170), width=3)
+    for y in (760, 930, 1100, 1250): d.line((CX0 + 60, y, CX1 - 60, y), fill=(226, 214, 190), width=3)
+    return im
+def LN(ch, cx, base, h, w, seed):
+    j = 1.5
+    if ch == "M": return [letraM(cx - w / 2, base - h, w, h, seed, j=1.7)]
+    if ch == "A": return [_poli([(cx - w / 2, base), (cx, base - h), (cx + w / 2, base)], 9, seed, j), _poli([(cx - w * .3, base - h * .36), (cx + w * .3, base - h * .36)], 6, seed + 1, 1.2)]
+    if ch == "T": return [_poli([(cx, base - h), (cx, base)], 7, seed, 1.2), _poli([(cx - w / 2, base - h), (cx + w / 2, base - h)], 6, seed + 1, 1.2)]
+    x = cx - w / 2; return [_poli([(x, base - h), (x, base)], 8, seed, 1.2)] + [_poli([(x, y), (x + w, y + 2)], 6, seed + 1 + i, 1.1) for i, y in enumerate((base - h, base - h / 2, base))]
+def _oval(cx, cy, rx, ry, n=40, seed=1, j=1.3):
+    r = random.Random(seed); return [(cx - rx * math.sin(6.2832 * i / n) + r.uniform(-j, j), cy - ry * math.cos(6.2832 * i / n) + r.uniform(-j, j)) for i in range(n + 1)]
+FB, FH = 1242, 132; FX = (330, 440, 545, 645, 752)
+FIRMA = [st for i, (ch, x) in enumerate(zip("MATE", FX)) for st in LN(ch, x, FB, FH, 78, 1010 + i * 7)] + [_oval(FX[4], FB - FH / 2, 42, FH / 2, 40, 1041)]      # 10 trazos
+RAYA_F = _poli([(280, FB + 26), (800, FB + 20)], 12, 1050, 2)
+# el dibujo que borra (la primera pista): una figura alta con gorra y una pequeña, de la mano
+def _mono(x, y, r, alto, seed, gorra=False):
+    S_ = [_oval(x, y, r, r, 22, seed, 2), _poli([(x, y + r), (x, y + r + alto)], 6, seed + 1, 2), _poli([(x - r * 1.5, y + r + alto * .35), (x + r * 1.5, y + r + alto * .3)], 6, seed + 2, 2),
+          _poli([(x, y + r + alto), (x - r * 1.1, y + r + alto * 1.7)], 5, seed + 3, 2), _poli([(x, y + r + alto), (x + r * 1.1, y + r + alto * 1.7)], 5, seed + 4, 2)]
+    if gorra: S_.append(_poli([(x - r * 1.1, y - r * .5), (x + r * 1.8, y - r * .62)], 5, seed + 5, 2))
+    return S_
+DIBUJO = _mono(420, 700, 44, 150, 1060, True) + _mono(640, 790, 32, 104, 1070) + [_poli([(486, 800), (592, 860)], 5, 1080, 2)]
+def grafito(c, items, w=11, col=GRAF, alpha=1.0):
+    dst = c if alpha >= 1 else Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(dst); tip = None
+    for pts, u in items:
+        if u <= 0: continue
+        q = parcial(pts, u)
+        if len(q) >= 2:
+            d.line(q, fill=col, width=w, joint="curve")
+            for p in (q[0], q[-1]): d.ellipse((p[0] - w / 2, p[1] - w / 2, p[0] + w / 2, p[1] + w / 2), fill=col)
+            if 0 < u < 1: tip = q[-1]
+    if alpha < 1: dst.putalpha(dst.getchannel("A").point(lambda v: int(v * max(0, alpha)))); c.alpha_composite(dst)
+    return tip
+def lapiz(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2):
+    """La mano de Mateo con el lápiz rojo (entra desde abajo a la derecha). Sin contornos negros."""
+    K = 2; n = int(1150 * s); lay = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); q = lambda *v: tuple(a * s * K for a in v)
+    man2 = tuple(int(v * .78) for v in manga)
+    d.line(q(560, 600, 1200, 1240), fill=man2, width=int(292 * s * K)); d.line(q(560, 600, 1200, 1240), fill=manga, width=int(268 * s * K))
+    d.line(q(505, 545, 560, 600), fill=(250, 244, 230), width=int(300 * s * K))
+    d.polygon([q(60, 60), q(140, 104), q(104, 140)], fill=(236, 200, 152)); d.polygon([q(60, 60), q(92, 76), q(76, 92)], fill=(50, 50, 66))                 # madera y mina
+    d.line(q(124, 124, 520, 520), fill=(150, 26, 34), width=int(64 * s * K)); d.line(q(128, 120, 516, 508), fill=(226, 54, 58), width=int(40 * s * K))          # el lápiz rojo
+    d.ellipse(q(250, 262, 632, 644), fill=PIEL_S); d.ellipse(q(260, 270, 620, 630), fill=PIEL)
+    for a, b in ((250, 470), (300, 548), (368, 606)): d.ellipse(q(a - 62, b - 62, a + 62, b + 62), fill=PIEL_S); d.ellipse(q(a - 55, b - 58, a + 55, b + 50), fill=PIEL)
+    d.line(q(262, 240, 372, 330), fill=PIEL_S, width=int(104 * s * K)); d.ellipse(q(210, 188, 314, 292), fill=PIEL_S)
+    d.line(q(262, 240, 372, 330), fill=PIEL, width=int(90 * s * K)); d.ellipse(q(217, 195, 307, 285), fill=PIEL); d.ellipse(q(228, 204, 270, 246), fill=(252, 220, 196))
+    d.ellipse(q(300, 330, 440, 452), fill=PIEL_S); d.ellipse(q(306, 336, 434, 446), fill=PIEL)
+    lay = lay.resize((n, n), Image.LANCZOS)
+    c.alpha_composite(lay, (int(tip[0] - 64 * s + tiembla * math.sin(T * 31)), int(tip[1] - 64 * s + tiembla * math.cos(T * 27))))
+def firma(us=None): return [(st, 1 if us is None else us[i]) for i, st in enumerate(FIRMA)]
+def piso(T, items=(), mano_=None, tipx=None, dibujo=0.0, borrado=0.0, brillo=0.0, raya=0.0, tiembla=1.2, pista=True):
+    """La carta sobre el cuento. items = [(trazo, avance)]; dibujo/borrado = el intento 1; brillo = la letra recién escrita reluce en dorado."""
+    c = _tapete().copy(); lay = _carta().copy(); tip = None
+    if dibujo > 0:
+        us = tramos(1.0 * dibujo, 0, 1, len(DIBUJO), .0); a = 1 - .972 * borrado
+        t2 = grafito(lay, [(st, us[i]) for i, st in enumerate(DIBUJO)], 9, (86, 88, 110), a); tip = t2 or tip
+    elif pista: grafito(lay, [(st, 1) for st in DIBUJO], 9, (86, 88, 110), .028)                # queda la sombra de lo que borró
+    if brillo > 0 and items:
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, items, 34, ORO); g = g.filter(ImageFilter.GaussianBlur(14)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
+    t2 = grafito(lay, items); tip = t2 or tip
+    if raya > 0: t3 = grafito(lay, [(RAYA_F, raya)], 8); tip = t3 or tip
+    c.alpha_composite(lay); c.alpha_composite(_luz_piso())
+    if tipx is not None: tip = tipx
+    if tip and mano_ == "l": lapiz(c, tip, T, tiembla=tiembla)
+    elif tip and mano_ == "d": dedo12(c, tip, T, .8, manga=ROJO_N)
+    return c, tip
+def carta_mini(c, cx, cy, s, rot, items=()):
+    lay = _carta().copy(); grafito(lay, items); paste_rot(c, lay.crop((CX0 - 30, CY0 - 30, CX1 + 40, CY1 + 50)), cx, cy, s, rot)
+# ---- la ventana de noche, con la guirnalda
+GUIR = [(170 + i * 62, 470 + 56 * math.sin(i * .52) ** 2 + (30 if i % 2 else 0)) for i in range(13)]
+@lru_cache(2)
+def _ventana():
+    im = Image.new("RGBA", (W, H), (28, 30, 76, 255)); d = ImageDraw.Draw(im); r = random.Random(103)
+    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(30 + 14 * k), int(30 + 10 * k), int(78 + 14 * k)))
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0)); do = ImageDraw.Draw(out)
+    for y in range(520, 1340): k = (y - 520) / 820; do.line((150, y, 930, y), fill=(int(8 + 22 * k), int(12 + 26 * k), int(46 + 50 * k)))
+    for i in range(46): x, y, rr = r.randint(160, 920), r.randint(530, 1000), r.uniform(1.5, 4.5); do.ellipse((x - rr, y - rr, x + rr, y + rr), fill=(255, 250, 225))
+    do.ellipse((700, 580, 840, 720), fill=(255, 240, 200)); do.ellipse((668, 566, 800, 698), fill=(12, 18, 56))                                   # la luna
+    for x, w_, h_ in ((150, 220, 230), (390, 180, 300), (600, 200, 210), (790, 150, 270)):
+        do.rectangle((x, 1340 - h_, x + w_, 1340), fill=(16, 18, 48)); do.polygon([(x - 10, 1340 - h_), (x + w_ / 2, 1340 - h_ - 70), (x + w_ + 10, 1340 - h_)], fill=(12, 14, 40))
+        for wx in (x + 36, x + w_ - 76): do.rectangle((wx, 1340 - h_ + 60, wx + 40, 1340 - h_ + 116), fill=(255, 206, 110))
+    out = out.filter(ImageFilter.GaussianBlur(3)); im.alpha_composite(out); d = ImageDraw.Draw(im)
+    d.rectangle((130, 500, 950, 1360), outline=(232, 214, 180), width=30); d.line((540, 500, 540, 1360), fill=(232, 214, 180), width=20); d.line((130, 900, 950, 900), fill=(232, 214, 180), width=20)
+    d.rectangle((90, 1350, 990, 1410), fill=(200, 170, 130)); d.rectangle((90, 1410, 990, 1430), fill=(140, 110, 80))
+    for x0, sg in ((0, 1), (W, -1)): d.polygon([(x0, 380), (x0 + sg * 190, 380), (x0 + sg * 120, 900), (x0 + sg * 200, 1500), (x0, 1500)], fill=(150, 34, 46)); d.line([(x0 + sg * 190, 380), (x0 + sg * 120, 900), (x0 + sg * 200, 1500)], fill=(110, 20, 34), width=10, joint="curve")
+    d.line(GUIR, fill=(30, 60, 40), width=7, joint="curve")
+    return im
+def ventana(T, items=None, hoja=1.0, z=1.0):
+    c = _ventana().copy(); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); luces(ImageDraw.Draw(lay), GUIR, T, 17); c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(2)))
+    if items is not None and hoja > 0: carta_mini(c, 540, 1130 + 400 * (1 - hoja), .56, -4, items)
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((240, 300, 840, 760), fill=(255, 200, 100, 46)); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
+    return c
+def flecha(c, x, y0, y1, u, col=ORO, w=16):
+    if u <= 0: return
+    d = ImageDraw.Draw(c); y = y0 + (y1 - y0) * clamp(u)
+    for yy in range(int(y0), int(y), 46): d.line((x, yy, x, min(y, yy + 26)), fill=col, width=w)
+    d.polygon([(x - 44, y - 10), (x + 44, y - 10), (x, y + 56)], fill=col)
+
+# ---------------------------------------------------------------- 1 · gancho: tu hijo va a escribir su primera carta a Santa… y empezó por el final
+T_Y1 = WW("L01", "y") - .12
+def _us1(T): return tramos(T, -.25, E("L01") - .1, 10, .03)
+@esc(0)
+def gancho1(T, t0):
+    c, tip = piso(T, firma(_us1(T)), "l", brillo=.5, pista=False); x = tip[0] if tip else 600; c = view(c, 330 + x * .42, 1150, 1.42)
+    p = 1 + .05 * math.exp(-T * 6) * math.cos(T * 22); rotulo(c, "SU PRIMERA CARTA A SANTA", 556, 380, 58, ROJO_N, CREMA, -3, k=p)
+    return c
+@esc(T_Y1)
+def final1(T, t0):
+    c, _ = piso(T, firma(_us1(T)), "l", brillo=.7, pista=False); flecha(c, 540, 700, 1010, u_(T, t0 + .1, .5))
+    k = pop(T, t0 + .1, .3)
+    if k > 0: tiza(c, "?", 540, 640, 150 * k, ORO, -6, f=F_BAL, stroke=4, borde=True)
+    c = view(c, 540, 950, 1.0 + .08 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "…¡Y EMPEZÓ POR EL FINAL!", 556, 388, 62, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 2 · «¡Primero mi nombre! ¡Para que sepa que soy yo!»
+T_PARA2 = WW("L02", "para") - .1
+@esc(S("L02") - .12)
+def primero1(T, t0):
+    c = sala("feliz", 540, 900 - 20 * abs(math.sin(T * 9)), 1.15 + .05 * u_(T, t0, 2), T, "L02"); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡PRIMERO MI NOMBRE!", 556, 388, 74, ORO, OL, -3, k=k)
+    return c
+@esc(T_PARA2)
+def soyyo1(T, t0):
+    c = sala("feliz", 480, 960, 1.5 + .06 * u_(T, t0, 2), T, "L02"); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "¡PARA QUE SEPA QUE SOY YO!»", 556, 388, 56, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 3 · ya sabe escribir su nombre. Y este año quiere escribir la carta él solo
+T_YES = WW("L03", "y", 1) - .12
+@esc(S("L03") - .15)
+def yasabe1(T, t0):
+    c, _ = piso(T, firma(), brillo=.6 + .4 * math.sin(T * 5), pista=False); chispas(c, 540, 1170, T, t0 + .1, 6, 320, 111); u = ease(u_(T, t0, T_YES - t0)); c = view(c, 420 + 240 * u, 1160, 1.9)
+    rotulo(c, "YA SABE ESCRIBIR SU NOMBRE", 556, 388, 54, VERDE_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_YES)
+def elsolo1(T, t0):
+    c = sala("concentra", 540, 900, 1.2 + .06 * u_(T, t0, 2.5), T); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "QUIERE ESCRIBIRLA ÉL SOLO", 556, 388, 58, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 4 · faltan doce noches para Navidad. Y la hoja está en blanco
+T_YLA = WW("L04", "y") - .12
+@esc(S("L04") - .15)
+def noches1(T, t0):
+    c = ventana(T); k = pop(T, t0 + .25, .3)
+    if k > 0: tiza(c, "12", 340, 720, 250 * k, ORO, -5, f=F_ANTON, stroke=6, borde=True)
+    c = view(c, 540, 900, 1.0 + .14 * u_(T, t0, 2.5)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "FALTAN 12 NOCHES", 556, 388, 78, ROJO_N, CREMA, -3, k=k)
+    return c
+@esc(T_YLA)
+def blanco1(T, t0):
+    c, _ = piso(T, (), "l", tipx=(760 + 30 * math.sin(T * 3), 1010 + 16 * math.cos(T * 2.3)), pista=False); c = view(c, 540, 940, 1.0 + .16 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "…Y LA HOJA ESTÁ EN BLANCO", 556, 388, 56, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 5 · primer intento: dibuja lo que quiere… y lo borra antes de que lo veas
+T_YLO = WW("L05", "y") - .12; T_ANT = WW("L05", "antes") - .12
+def _ud5(T): return u_(T, S("L05") + .1, T_YLO - S("L05") - .15)
+def _ub5(T): return ease(u_(T, T_YLO + .15, T_ANT - T_YLO + .45))
+def goma(c, T, t0):
+    q = (T - t0) * 3.2; x = 520 + 170 * math.sin(q * 2.1); y = 820 + 90 * math.sin(q * 1.3); t = Image.new("RGBA", (200, 120), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    d.rounded_rectangle((10, 20, 190, 100), 20, fill=(236, 150, 170)); d.rounded_rectangle((10, 20, 96, 100), 20, fill=(90, 130, 210)); paste_rot(c, t, x, y, 1.1, 24 + 10 * math.sin(q * 3)); d2 = ImageDraw.Draw(c); r = random.Random(int(T * 12))
+    for i in range(7): xx, yy = x + r.randint(-150, 150), y + r.randint(20, 150); d2.ellipse((xx - 5, yy - 3, xx + 5, yy + 3), fill=(150, 150, 166))
+@esc(S("L05") - .15)
+def dibuja1(T, t0):
+    c, tip = piso(T, (), "l", dibujo=max(.02, _ud5(T))); c = view(c, 520, 840, 1.45 + .08 * u_(T, t0, 2))
+    rotulo(c, "INTENTO 1: LO DIBUJA", 556, 388, 66, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_YLO)
+def borra1(T, t0):
+    c, _ = piso(T, (), dibujo=1, borrado=_ub5(T))
+    if _ub5(T) < 1: goma(c, T, t0)
+    q = T >= T_ANT; c = view(c, 530, 850, (1.3 if not q else 1.75) + .06 * u_(T, t0, 2))
+    if not q: rotulo(c, "…¡Y LO BORRA!", 556, 388, 86, ROJO_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "ANTES DE QUE LO VEAS", 556, 388, 64, CREMA, OL, -3, k=pop(T, T_ANT, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 6 · «¡Santa no entiende mis dibujos!»
+T_MIS = WW("L06", "entiende") - .1
+@esc(S("L06") - .12)
+def dibujos1(T, t0):
+    q = T >= T_MIS; c = sala("enojado", 540 if not q else 500, 910 - 10 * abs(math.sin(T * 9)), (1.2 if not q else 1.5) + .05 * u_(T, t0, 2), T, "L06")
+    rotulo(c, "«¡SANTA NO ENTIENDE MIS DIBUJOS!»", 556, 388, 50, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 7 · segundo: aprieta el lápiz, mira la hoja… y nada
+T_MIRA = WW("L07", "mira") - .12; T_YN = WW("L07", "y") - .12
+@esc(S("L07") - .15)
+def aprieta1(T, t0):
+    tx = (300, 720); c, _ = piso(T, (), "l", tipx=tx, tiembla=5); d = ImageDraw.Draw(c)
+    for a_ in (2.6, 3.3, 4.0, 4.7): r0 = 30 + 8 * math.sin(T * 30); d.line((tx[0] + r0 * math.cos(a_), tx[1] + r0 * math.sin(a_), tx[0] + (r0 + 44) * math.cos(a_), tx[1] + (r0 + 44) * math.sin(a_)), fill=ROJO_N, width=9)
+    c = view(c, 420, 800, 1.8); rotulo(c, "INTENTO 2: APRIETA EL LÁPIZ", 556, 388, 54, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_MIRA)
+def mira1(T, t0):
+    q = T >= T_YN; x = 300 + 380 * (.5 + .5 * math.sin((T - t0) * 3.2)) if not q else 300; c, _ = piso(T, (), "l", tipx=(x, 720 if q else 700)); d = ImageDraw.Draw(c)
+    if q: d.ellipse((292, 712, 308, 728), fill=GRAF)
+    c = view(c, 540, 930, 1.0 if not q else 1.25 + .08 * u_(T, T_YN, 1.5))
+    if not q: rotulo(c, "MIRA LA HOJA…", 556, 388, 84, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "…Y NADA", 556, 388, 120, ROJO_N, CREMA, 3, k=pop(T, T_YN, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 8 · «¡Es que no sé por dónde empezar!»
+T_POR8 = WW("L08", "por") - .1
+@esc(S("L08") - .12)
+def nose1(T, t0):
+    q = T >= T_POR8; c = sala("susto", 540 if not q else 520, 900, (1.2 if not q else 1.55) + .05 * u_(T, t0, 2), T, "L08")
+    rotulo(c, "«¡NO SÉ POR DÓNDE EMPEZAR!»", 556, 388, 56, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 9 · el truco para una hoja en blanco: empieza por lo que ya sabes. Su nombre, abajo, como una firma (se dice MIENTRAS escribe)
+T_EMP = WW("L09", "empieza") - .12; T_SU = WW("L09", "su") - .12; T_COMO = WW("L09", "como") - .12; T_FIN9 = S("L10") - .16
+def _us9(T): return tramos(T, T_EMP + .25, T_FIN9 - .35, 10, .02)
+def _ur9(T): return u_(T, T_FIN9 - .33, .3)
+@esc(S("L09") - .15)
+def truco1(T, t0):
+    c, _ = piso(T, (), pista=True); flecha(c, 540, 660, 1060, u_(T, t0 + .35, T_EMP - t0 - .4)); c = view(c, 540, 940, 1.0 + .1 * u_(T, t0, 1.5))
+    rotulo(c, "EL TRUCO", 556, 388, 120, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .55, .22)
+    if k > 0: rotulo(c, "PARA UNA HOJA EN BLANCO", 556, 506, 52, CREMA, OL, 3, k=k)
+    return c
+@esc(T_EMP, True)
+def sabes1(T, t0):
+    c, tip = piso(T, firma(_us9(T)), "l", brillo=.5, tipx=(FX[0] - 40, FB - FH) if T < T_EMP + .25 else None); x = tip[0] if tip else 540; c = view(c, 330 + x * .42, 1150, 1.6)
+    rotulo(c, "EMPIEZA POR LO QUE YA SABES", 556, 388, 52, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_SU, True)
+def abajo1(T, t0):
+    q = T >= T_COMO; c, tip = piso(T, firma(_us9(T)), "l", brillo=.6, raya=_ur9(T)); x = tip[0] if tip else 700
+    c = view(c, 330 + x * .42, 1140, 1.38) if not q else view(c, 540, 1040, 1.12 + .05 * u_(T, T_COMO, 2))
+    if not q: rotulo(c, "SU NOMBRE, ABAJO", 556, 388, 74, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "COMO UNA FIRMA", 556, 388, 82, VERDE_N, CREMA, 3, k=pop(T, T_COMO, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 10 · «¡Ya no está vacía!»
+@esc(S("L10") - .12)
+def vacia1(T, t0):
+    c = sala("feliz", 540, 900 - 26 * abs(math.sin(T * 9)), 1.25 + .06 * u_(T, t0, 2), T, "L10"); chispas(c, 540, 900, T, t0 + .05, 7, 420, 112); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡YA NO ESTÁ VACÍA!»", 556, 388, 76, ORO, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 11 · cinco letras. Las únicas que sabe. Pero ya es una carta
+T_LAS = WW("L11", "las") - .12; T_PERO = WW("L11", "pero") - .12
+@esc(S("L11") - .15)
+def cinco1(T, t0):
+    c, _ = piso(T, firma(), brillo=.9, raya=1); u = ease(u_(T, t0, T_LAS - t0)); c = view(c, 400 + 280 * u, 1160, 2.0)
+    rotulo(c, "CINCO LETRAS", 556, 388, 100, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_LAS)
+def unicas1(T, t0):
+    c, _ = piso(T, firma(), brillo=.5, raya=1); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for i, x in enumerate(FX):
+        k = pop(T, t0 + .1 + i * .09, .2)
+        if k > 0: d.ellipse((x - 62 * k, FB - FH / 2 - 92 * k, x + 62 * k, FB - FH / 2 + 92 * k), outline=ORO + (255,), width=7)
+    c.alpha_composite(lay); c = view(c, 540, 1130, 1.45 + .06 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "LAS ÚNICAS QUE SABE", 556, 388, 70, ORO, OL, 3, k=k)
+    return c
+@esc(T_PERO)
+def carta1(T, t0):
+    c, _ = piso(T, firma(), brillo=.8 + .2 * math.sin(T * 5), raya=1); chispas(c, 540, 940, T, t0 + .1, 8, 460, 113); c = view(c, 540, 940, 1.0 + .1 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "¡PERO YA ES UNA CARTA!", 556, 388, 66, VERDE_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 12 · luego señala arriba. Ahí va lo que quiere pedir. Y no sabe con qué letra empieza
+T_AHI = WW("L12", "ahí") - .12; T_YNO = WW("L12", "y") - .12
+def _zona(c, T, k=1.0):
+    d = ImageDraw.Draw(c); p = 6 * math.sin(T * 7)
+    for x in range(190, 880, 60): d.line((x, 640 - p, x + 34, 640 - p), fill=ORO, width=int(9 * k)); d.line((x, 990 + p, x + 34, 990 + p), fill=ORO, width=int(9 * k))
+    for y in range(650, 990, 60): d.line((180 - p, y, 180 - p, y + 34), fill=ORO, width=int(9 * k)); d.line((900 + p, y, 900 + p, y + 34), fill=ORO, width=int(9 * k))
+@esc(S("L12") - .15)
+def senala1(T, t0):
+    e = ease(u_(T, t0 + .1, .5)); c, _ = piso(T, firma(), "d", raya=1, tipx=(620, 1150 - 330 * e)); _zona(c, T, pop(T, t0 + .5, .25)); c = view(c, 540, 940, 1.0 + .08 * u_(T, t0, 2))
+    rotulo(c, "LUEGO SEÑALA ARRIBA", 556, 388, 68, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_AHI, True)
+def ahiva1(T, t0):
+    q = T >= T_YNO; c, _ = piso(T, firma(), "d" if not q else None, raya=1, tipx=(620, 820)); _zona(c, T)
+    if q:
+        k = pop(T, T_YNO + .1, .3)
+        if k > 0: tiza(c, "?", 300, 760, 190 * k, ORO, -6, f=F_BAL, stroke=5, borde=True)
+    c = view(c, 540, 770, (1.5 if not q else 1.62) + .05 * u_(T, t0, 3))
+    if not q: rotulo(c, "AHÍ VA LO QUE QUIERE PEDIR", 556, 388, 54, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    else: rotulo(c, "¿CON QUÉ LETRA EMPIEZA?", 556, 388, 60, ROJO_N, CREMA, -3, k=pop(T, T_YNO, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 13 · quieres llevarle la mano. Él la esconde
+T_EL13 = WW("L13", "él") - .12
+@esc(S("L13") - .15)
+def llevar1(T, t0):
+    e = ease(u_(T, t0 + .1, .9)); c, _ = piso(T, firma(), "l", raya=1, tipx=(300, 760)); dedo12(c, (930 - 400 * e, 600 + 150 * e), T, 1.05, piel=(240, 186, 150), borde=(214, 156, 122), manga=ROSA_M)
+    c = view(c, 540, 940, 1.0 + .05 * u_(T, t0, 2)); rotulo(c, "QUIERES LLEVARLE LA MANO", 556, 388, 58, CREMA, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_EL13)
+def esconde1(T, t0):
+    e = ease(u_(T, t0, .45)); c, _ = piso(T, firma(), "l", raya=1, tipx=(300 - 900 * e, 760 + 700 * e)); dedo12(c, (530, 750), T, 1.05, piel=(240, 186, 150), borde=(214, 156, 122), manga=ROSA_M)
+    c = view(c, 540, 940, 1.05 + .04 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "ÉL LA ESCONDE", 556, 388, 92, ROJO_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 14 · «La voy a dejar en la ventana. Para que Santa vaya leyendo.»
+T_PARA14 = WW("L14", "para") - .1
+@esc(S("L14") - .12)
+def dejar1(T, t0):
+    c = sala("timido", 540, 900, 1.2 + .06 * u_(T, t0, 2), T, "L14"); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«LA VOY A DEJAR EN LA VENTANA", 556, 388, 50, CREMA, OL, -3, k=k)
+    return c
+@esc(T_PARA14)
+def leyendo1(T, t0):
+    c = ventana(T, firma() + [(RAYA_F, 1)], ease(u_(T, t0 - .1, .5))); chispas(c, 540, 1100, T, t0 + .7, 5, 330, 114); c = view(c, 540, 980, 1.05 + .14 * u_(T, t0, 3)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "PARA QUE SANTA VAYA LEYENDO»", 556, 388, 52, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 15 · ¿le guías la mano… o que escriba solo, aunque salga chueco? (acaba aquí)
+T_Q = S("L15") - .1; T_O15 = WW("L15", "o") - .12
+RECTA = _poli([(240, 820), (240, 660), (330, 740), (420, 660), (420, 820)], 12, 1090, 1.0); CHUECA = _poli([(250, 826), (228, 668), (322, 760), (436, 650), (402, 838)], 12, 1091, 7)
+def _chips(c, T):
+    k = pop(T, T_Q + .05, .25)
+    if k > 0: rotulo(c, "¿LE GUÍAS LA MANO…", 556, 384, 74, VERDE_N, CREMA, -3, k=k)
+    k = pop(T, T_O15, .25)
+    if k > 0: rotulo(c, "…O SOLO, AUNQUE SALGA CHUECO?", 556, 506, 50, ROJO_N, CREMA, 3, k=k)
+@esc(T_Q)
+def guias1(T, t0):
+    c, tip = piso(T, firma() + [(RECTA, u_(T, t0 + .15, T_O15 - t0 - .2))], "l", raya=1)
+    if tip: dedo12(c, (tip[0] + 190, tip[1] + 150), T, 1.05, piel=(240, 186, 150), borde=(214, 156, 122), manga=ROSA_M)
+    c = view(c, 470, 770, 1.58 + .05 * u_(T, t0, 2)); _chips(c, T)
+    return c
+@esc(T_O15)
+def solo1(T, t0):
+    c, tip = piso(T, firma() + [(CHUECA, u_(T, t0 + .1, E("L15") - t0))], "l", raya=1, tiembla=3); c = view(c, 470, 770, 1.66 + .06 * u_(T, t0, 2)); _chips(c, T)
+    return c
+
+DIA_T[:] = []
+SC.sort(key=lambda x: x[0])
+SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
+IMPACTS = [.05, T_Y1 + .1, T_YLO + .2, T_YN + .05, T_FIN9, T_PERO + .1, T_YNO + .1, T_EL13 + .1, T_O15]
+
