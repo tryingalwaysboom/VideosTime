@@ -1,0 +1,478 @@
+# ================================================================ «LA CARTA DE MATEO» · DÍA 2 — «La N al revés» (ganó LE GUÍAS LA MANO)
+# Escenario y material nuevos (guía): el camión de regreso a casa, el boleto y la mochila; plumón verde. Nada de la sala ni del tapete.
+# Gancho para Para ti: la «И» en el boleto desde el fotograma 0, sin rótulo de clase; el objetivo sale con L03 (hacia el seg. 5).
+VERDE_P = (36, 164, 84); VERDE_PD = (22, 112, 56); MOCHI = (232, 116, 44); MOCHI_D = (186, 82, 30); TELA_B = (44, 84, 150); TELA_BD = (28, 56, 110)
+# ---- la barra: ahora destapa las letras que Mateo ya escribió en la carta
+def _barra_img(n, on):
+    K = 3; w, h = 650, 108; im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    k = lambda v: tuple(int(x * K) for x in v); F = lambda p, s: font(p, s * K)
+    d.rounded_rectangle(k((0, 0, 650, 108)), 54 * K, fill=(14, 20, 54, 242), outline=ORO + (190,), width=2 * K)
+    d.ellipse(k((8, 8, 100, 100)), fill=ROJO_N + (255,), outline=ORO + (255,), width=2 * K); d.text(k((54, 62)), str(n), font=F(F_ANTON, 46), fill=CREMA, anchor="mm"); d.text(k((54, 26)), "DÍA", font=F(PB, 15), fill=CREMA, anchor="mm")
+    d.text(k((118, 25)), "LA CARTA DE MATEO A SANTA", font=F(PB, 15), fill=(255, 255, 255, 210), anchor="lm"); x = 118; idx = 0
+    for i, nl in enumerate(PALABRAS):
+        for j in range(nl):
+            if idx < len(on): d.text(k((x + 5, 66)), on[idx], font=F(F_BAL, 24), fill=ORO, anchor="mm")
+            else: d.rounded_rectangle(k((x, 80, x + 10, 85)), 2 * K, fill=ORO + (235,))
+            x += 13; idx += 1
+        if i in (2, 5): d.ellipse(k((x - 1, 79, x + 5, 85)), fill=CREMA + (240,))
+        x += 9
+    d.line(k((424, 26, 424, 82)), fill=(255, 255, 255, 60), width=2 * K)
+    d.text(k((534, 42)), f"faltan {NOCHES}", font=F(F_HAND, 40), fill=ORO, anchor="mm"); d.text(k((534, 74)), "noches", font=F(F_HAND, 40), fill=ORO, anchor="mm")
+    w, h = int(w * 1.2), int(h * 1.2); im = im.resize((w, h), Image.LANCZOS); pad = 24; o = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+    a = Image.new("L", o.size, 0); a.paste(im.split()[3].point(lambda v: v * 70 // 255), (pad, pad + 7)); a = a.filter(ImageFilter.GaussianBlur(9))
+    o.paste((0, 0, 0, 255), (0, 0), a); o.alpha_composite(im, (pad, pad)); return o
+_BARRAS.clear()
+# ---- las letras con plumón: N bien, И al revés y la «reja» de tres palitos
+def Nn(cx, base, h, w, seed, j=1.6):
+    x0, x1 = cx - w / 2, cx + w / 2
+    return [_poli([(x0, base), (x0, base - h)], 8, seed, j), _poli([(x0, base - h), (x1, base)], 10, seed + 1, j), _poli([(x1, base), (x1, base - h)], 8, seed + 2, j)]
+def Ninv(cx, base, h, w, seed, j=2.2):
+    x0, x1 = cx - w / 2, cx + w / 2
+    return [_poli([(x0, base), (x0, base - h)], 8, seed, j), _poli([(x0, base), (x1, base - h)], 10, seed + 1, j), _poli([(x1, base), (x1, base - h)], 8, seed + 2, j)]
+def reja(cx, base, h, w, seed):
+    return [_poli([(cx + dx, base), (cx + dx, base - h)], 8, seed + i, 2.4) for i, dx in enumerate((-w / 2, 0, w / 2))]
+def plumon(c, items, w=24, col=VERDE_P, alpha=1.0): return grafito(c, items, w, col, alpha)
+def mano_plumon(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2):
+    """La mano de Mateo con el plumón verde (entra desde abajo a la derecha). Sin contornos negros."""
+    K = 2; n = int(1150 * s); lay = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); q = lambda *v: tuple(a * s * K for a in v)
+    man2 = tuple(int(v * .78) for v in manga)
+    d.line(q(560, 600, 1200, 1240), fill=man2, width=int(292 * s * K)); d.line(q(560, 600, 1200, 1240), fill=manga, width=int(268 * s * K))
+    d.line(q(505, 545, 560, 600), fill=(250, 244, 230), width=int(300 * s * K))
+    d.polygon([q(54, 54), q(150, 104), q(104, 150)], fill=VERDE_PD)                                                           # la punta de fieltro
+    d.line(q(118, 118, 540, 540), fill=(18, 92, 46), width=int(92 * s * K)); d.line(q(122, 114, 536, 528), fill=VERDE_P, width=int(70 * s * K))   # el plumón
+    d.line(q(180, 160, 470, 450), fill=(240, 250, 240), width=int(14 * s * K))
+    d.ellipse(q(250, 262, 632, 644), fill=PIEL_S); d.ellipse(q(260, 270, 620, 630), fill=PIEL)
+    for a, b in ((250, 470), (300, 548), (368, 606)): d.ellipse(q(a - 62, b - 62, a + 62, b + 62), fill=PIEL_S); d.ellipse(q(a - 55, b - 58, a + 55, b + 50), fill=PIEL)
+    d.line(q(262, 240, 372, 330), fill=PIEL_S, width=int(104 * s * K)); d.ellipse(q(210, 188, 314, 292), fill=PIEL_S)
+    d.line(q(262, 240, 372, 330), fill=PIEL, width=int(90 * s * K)); d.ellipse(q(217, 195, 307, 285), fill=PIEL); d.ellipse(q(228, 204, 270, 246), fill=(252, 220, 196))
+    d.ellipse(q(300, 330, 440, 452), fill=PIEL_S); d.ellipse(q(306, 336, 434, 446), fill=PIEL)
+    lay = lay.resize((n, n), Image.LANCZOS)
+    c.alpha_composite(lay, (int(tip[0] - 64 * s + tiembla * math.sin(T * 31)), int(tip[1] - 64 * s + tiembla * math.cos(T * 27))))
+def mano_mama(c, tip, T, s=1.08):
+    """Tu mano, encima de la suya: entra un poco más abajo y a la derecha del plumón. Manga rosa, como en el Día 1."""
+    dedo12(c, (tip[0] + 150, tip[1] + 120), T, s, piel=(240, 186, 150), borde=(214, 156, 122), manga=ROSA_M, tiembla=.8)
+# ---- el boleto del camión, sobre la mochila
+@lru_cache(1)
+def _mochila():
+    im = Image.new("RGBA", (W, H), MOCHI + (255,)); d = ImageDraw.Draw(im); r = random.Random(202)
+    for i in range(1400): x, y = r.randint(0, W), r.randint(0, H); d.line((x, y, x + 6, y), fill=(r.randint(212, 240), r.randint(100, 128), r.randint(34, 52)), width=2)
+    for y0 in (240, 1660):
+        d.rounded_rectangle((-20, y0, W + 20, y0 + 90), 20, fill=MOCHI_D); d.line((0, y0 + 45, W, y0 + 45), fill=(80, 84, 96), width=14)
+        for x in range(0, W, 22): d.line((x, y0 + 36, x + 10, y0 + 54), fill=(150, 154, 166), width=6)
+    for y in (380, 1560): d.line((40, y, W - 40, y), fill=(250, 200, 150), width=5)
+    return im
+BX0, BY0, BX1, BY1 = 150, 650, 930, 1150
+@lru_cache(1)
+def _boleto():
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((BX0 + 12, BY0 + 22, BX1 + 16, BY1 + 28), fill=(60, 24, 8, 150)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(im); d.rectangle((BX0, BY0, BX1, BY1), fill=(252, 238, 176))
+    for x in range(BX0, BX1, 26): d.ellipse((x + 6, BY0 - 9, x + 20, BY0 + 9), fill=(0, 0, 0, 0)); d.ellipse((x + 6, BY1 - 9, x + 20, BY1 + 9), fill=(0, 0, 0, 0))
+    d.rectangle((BX0, BY0, BX0 + 120, BY1), fill=(244, 214, 120)); d.line((BX0 + 120, BY0 + 10, BX0 + 120, BY1 - 10), fill=(200, 170, 90), width=4)
+    f = font(PB, 30); d.text((BX0 + 60, (BY0 + BY1) / 2), "Nº 0417", font=f, fill=(150, 120, 60), anchor="mm")
+    d.text((BX0 + 160, BY0 + 30), "BOLETO · RUTA 14", font=font(PB, 34), fill=(150, 120, 60), anchor="lm"); d.text((BX1 - 30, BY0 + 30), "$ 12.00", font=font(PB, 34), fill=(150, 120, 60), anchor="rm")
+    d.line((BX0 + 160, BY0 + 66, BX1 - 30, BY0 + 66), fill=(220, 196, 130), width=3)
+    return im
+def boleto(T, items=(), mano_=None, tipx=None, brillo=0.0, guia=False, z_mochila=True):
+    c = _mochila().copy(); lay = _boleto().copy(); tip = None
+    if brillo > 0 and items:
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); plumon(g, items, 54, ORO); g = g.filter(ImageFilter.GaussianBlur(16)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
+    t2 = plumon(lay, items); tip = t2 or tip
+    c.alpha_composite(lay)
+    if tipx is not None: tip = tipx
+    if tip and mano_ in ("p", "pm"): mano_plumon(c, tip, T)
+    if tip and mano_ == "pm": mano_mama(c, tip, T)
+    return c, tip
+NB = (640, 1080, 300, 230)          # la N del boleto: centro x, línea base, alto, ancho
+def num(c, n, x, y, k=1.0, col=ORO):
+    if k <= 0: return
+    d = ImageDraw.Draw(c); r = 34 * k; d.ellipse((x - r, y - r, x + r, y + r), fill=col, outline=OL, width=5); d.text((x, y + 2), str(n), font=font(F_BAL, 46 * k), fill=OL, anchor="mm")
+def flecha_up(c, x, y0, y1, u, col=ORO, w=16):
+    """Flecha punteada que SUBE de y0 a y1 (y1 < y0)."""
+    if u <= 0: return
+    d = ImageDraw.Draw(c); y = y0 - (y0 - y1) * clamp(u)
+    for yy in range(int(y0), int(y), -46): d.line((x, yy, x, max(y, yy - 26)), fill=col, width=w)
+    d.polygon([(x - 40, y + 10), (x + 40, y + 10), (x, y - 50)], fill=col)
+def cruz(c, x, y, a, w=16, col=ROJO):
+    if a <= 0: return
+    d = ImageDraw.Draw(c); r = 60 * a; d.line((x - r, y - r, x + r, y + r), fill=col, width=w); d.line((x - r, y + r, x + r, y - r), fill=col, width=w)
+def palomita(c, x, y, a, w=18, col=VERDE_P):
+    if a <= 0: return
+    d = ImageDraw.Draw(c); r = 60 * a; d.line([(x - r, y), (x - r * .3, y + r * .7), (x + r, y - r * .8)], fill=col, width=w, joint="curve")
+# ---- el camión por dentro: ventana con la ciudad que pasa (luces de Navidad), asientos azules y el tubo amarillo
+@lru_cache(1)
+def _ciudad():
+    Wc = 2600; im = Image.new("RGBA", (Wc, 700), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(204)
+    for y in range(700): k = y / 700; d.line((0, y, Wc, y), fill=(int(40 + 190 * k ** 2), int(56 + 80 * k), int(130 - 30 * k)))       # cielo de atardecer
+    x = 0
+    while x < Wc:
+        w_, h_ = r.randint(150, 300), r.randint(220, 480); col = r.choice(((40, 36, 76), (54, 44, 88), (34, 40, 70)))
+        d.rectangle((x, 700 - h_, x + w_, 700), fill=col)
+        for wy in range(700 - h_ + 30, 660, 56):
+            for wx in range(x + 20, x + w_ - 30, 46):
+                if r.random() < .6: d.rectangle((wx, wy, wx + 24, wy + 30), fill=(255, 214, 120) if r.random() < .8 else (255, 150, 110))
+        pts = [(x + i * w_ / 8, 700 - h_ + 10 + 16 * math.sin(i * 1.3) ** 2) for i in range(9)]; d.line(pts, fill=(30, 40, 30), width=4)
+        for i, p in enumerate(pts): d.ellipse((p[0] - 7, p[1] - 7, p[0] + 7, p[1] + 7), fill=(ORO, (255, 90, 80), (110, 220, 140), (120, 180, 255))[i % 4])
+        x += w_ + r.randint(10, 60)
+    for xx in range(100, Wc, 520): d.rectangle((xx, 380, xx + 10, 700), fill=(24, 24, 40)); d.ellipse((xx - 26, 360, xx + 36, 410), fill=(255, 230, 160))
+    return im
+VX0, VY0, VX1, VY1 = 70, 430, 1010, 1010
+@lru_cache(2)
+def _bus_dentro(blur=0):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, H), fill=(214, 206, 186)); d.rectangle((0, 0, W, 300), fill=(232, 228, 214))
+    for x in range(40, W, 240): d.rounded_rectangle((x, 150, x + 170, 190), 18, fill=(255, 246, 210))                            # luces del techo
+    d.line((0, 330, W, 330), fill=(160, 150, 130), width=8); [d.ellipse((x - 14, 330, x + 14, 380), outline=(170, 160, 140), width=8) for x in range(150, W, 260)]   # agarraderas
+    d.rounded_rectangle((VX0 - 24, VY0 - 24, VX1 + 24, VY1 + 24), 52, fill=(120, 124, 136)); d.rounded_rectangle((VX0, VY0, VX1, VY1), 40, fill=(0, 0, 0, 0))
+    d.line((540, VY0, 540, VY1), fill=(120, 124, 136), width=22)
+    d.rectangle((0, VY1 + 24, W, H), fill=(196, 186, 164))
+    d.rounded_rectangle((-60, 1060, 760, 1520), 70, fill=TELA_BD); d.rounded_rectangle((-50, 1070, 750, 1500), 62, fill=TELA_B)        # respaldo del asiento
+    r = random.Random(205)
+    for i in range(160): x, y = r.randint(0, 740), r.randint(1090, 1480); d.rectangle((x, y, x + 12, y + 12), fill=(64, 110, 180))
+    d.rectangle((940, 0, 976, H), fill=(242, 196, 40)); d.rectangle((946, 0, 956, H), fill=(255, 230, 120))                        # el tubo amarillo
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    return im
+@lru_cache(2)
+def _asiento_frente(blur=0):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((-80, 1500, 1160, 2100), 90, fill=TELA_BD); d.rounded_rectangle((-70, 1512, 1150, 2100), 82, fill=TELA_B); r = random.Random(206)
+    for i in range(220): x, y = r.randint(0, W), r.randint(1530, H); d.rectangle((x, y, x + 14, y + 14), fill=(64, 110, 180))
+    d.rounded_rectangle((-70, 1500, 1150, 1560), 30, fill=(70, 120, 196))
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    return im
+def bus(T, blur=0, gente=None):
+    c = Image.new("RGBA", (W, H), (0, 0, 0, 255)); C = _ciudad(); off = int((T * 230) % (C.width - (VX1 - VX0)))
+    c.alpha_composite(C.crop((off, 0, off + VX1 - VX0, 700)).resize((VX1 - VX0, VY1 - VY0)), (VX0, VY0))
+    if blur: c = c.filter(ImageFilter.GaussianBlur(blur))
+    c.alpha_composite(_bus_dentro(blur))
+    if gente: gente(c)
+    return c
+def senora(c, x, y, s=1.0, T=0.0, mira=1):
+    """La señora del asiento de al lado, en silueta cálida (como papá: sin cara). Abrigo vino, bufanda verde, bolsa con una nochebuena."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); q = lambda v: v * s; b = 4 * math.sin(T * 2.2)
+    d.rounded_rectangle((x - q(190), y + q(150) + b, x + q(190), y + q(900)), int(q(120)), fill=(120, 44, 62))                   # el abrigo
+    d.polygon([(x - q(120), y + q(150) + b), (x + q(120), y + q(150) + b), (x + q(60), y + q(260) + b), (x - q(60), y + q(260) + b)], fill=(40, 130, 90))  # la bufanda
+    d.ellipse((x - q(105), y - q(110) + b, x + q(105), y + q(160) + b), fill=(64, 46, 70))                                       # la cabeza (silueta)
+    d.ellipse((x - q(70) + mira * q(40), y - q(200) + b, x + q(70) + mira * q(40), y - q(60) + b), fill=(54, 38, 60))            # el chongo
+    d.rounded_rectangle((x + q(90), y + q(520), x + q(330), y + q(820)), 20, fill=(236, 220, 190)); d.arc((x + q(140), y + q(430), x + q(280), y + q(600)), 180, 360, fill=(160, 130, 100), width=int(q(14)))
+    for i in range(5): a = i * 1.2566; d.ellipse((x + q(210) + q(60) * math.cos(a) - q(34), y + q(500) + q(60) * math.sin(a) - q(34), x + q(210) + q(60) * math.cos(a) + q(34), y + q(500) + q(60) * math.sin(a) + q(34)), fill=(214, 40, 52))
+    d.ellipse((x + q(190), y + q(480), x + q(230), y + q(520)), fill=ORO)
+    c.alpha_composite(lay)
+def sentado(c, kind, hx, hy, s, T, lid=None, blur=0, mochila=False, abraza=False):
+    nav(c, kind, hx, hy, s, T, lid)
+    if mochila or abraza:
+        d = ImageDraw.Draw(c); w = 330 * s; y0 = hy + (300 if abraza else 470) * s
+        d.rounded_rectangle((hx - w / 2, y0, hx + w / 2, y0 + 300 * s), int(60 * s), fill=MOCHI_D); d.rounded_rectangle((hx - w / 2 + 10 * s, y0 + 10 * s, hx + w / 2 - 10 * s, y0 + 290 * s), int(54 * s), fill=MOCHI)
+        d.line((hx - w / 2 + 30 * s, y0 + 110 * s, hx + w / 2 - 30 * s, y0 + 110 * s), fill=(80, 84, 96), width=int(10 * s)); d.ellipse((hx + 60 * s, y0 + 170 * s, hx + 130 * s, y0 + 240 * s), fill=(64, 160, 90))
+        if abraza:
+            for sg in (-1, 1): d.ellipse((hx + sg * 120 * s - 46 * s, y0 + 120 * s, hx + sg * 120 * s + 46 * s, y0 + 210 * s), fill=PIEL)
+    c.alpha_composite(_asiento_frente(blur))
+# ---- la carta en el camión: sobre la mochila, con la firma, la primera estrella y lo que escribe
+NAB = (760, 260, 150, 112)           # «NA»: línea base, x de la N, alto, ancho de cada letra (1.er renglón de la carta)
+def NA_items(us=(1, 1, 1, 1, 1)):
+    cx = NAB[1]; S_ = Nn(cx, NAB[0], NAB[2], NAB[3], 2201) + LN("A", cx + NAB[3] + 50, NAB[0], NAB[2], NAB[3] + 10, 2210)
+    return [(st, us[i]) for i, st in enumerate(S_)]
+def carta_bus(T, na=None, mano_=None, tapa=0.0, estrella_=1.0, brillo=0.0):
+    c = _mochila().copy(); lay = _carta().copy(); grafito(lay, firma()); tip = None
+    if estrella_ > 0: estrella(lay, 870, 1170, 52 * estrella_, ORO, .2)
+    if na:
+        if brillo > 0:
+            g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); plumon(g, na, 50, ORO); g = g.filter(ImageFilter.GaussianBlur(14)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
+        tip = plumon(lay, na, 20)
+    c.alpha_composite(lay)
+    if tip and mano_ == "p": mano_plumon(c, tip, T)
+    if tapa > 0:                                                         # la mochila sube desde abajo y tapa todo menos el primer renglón
+        y = int(H - (H - 800) * ease(clamp(tapa))); d = ImageDraw.Draw(c)
+        d.rounded_rectangle((20, y, 1060, y + 1300), 90, fill=MOCHI_D); d.rounded_rectangle((32, y + 12, 1048, y + 1290), 82, fill=MOCHI)
+        d.line((70, y + 90, 1010, y + 90), fill=(80, 84, 96), width=16)
+        for x in range(70, 1010, 24): d.line((x, y + 80, x + 12, y + 100), fill=(150, 154, 166), width=6)
+        d.rounded_rectangle((360, y + 200, 720, y + 340), 30, fill=MOCHI_D)
+    return c, tip
+# ---- la ventana de casa por la mañana, con la carta y la primera estrella
+@lru_cache(1)
+def _manana():
+    im = _ventana().copy(); g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    for y in range(520, 1340): k = (y - 520) / 820; d.line((150, y, 930, y), fill=(int(150 + 100 * k), int(190 + 30 * k), int(240 - 40 * k), 232))
+    d.ellipse((620, 980, 900, 1260), fill=(255, 236, 170, 255)); im.alpha_composite(g)
+    for x, w_, h_ in ((150, 220, 230), (390, 180, 300), (600, 200, 210), (790, 150, 270)): ImageDraw.Draw(im).rectangle((x, 1340 - h_, x + w_, 1340), fill=(120, 110, 150))
+    dd = ImageDraw.Draw(im); dd.rectangle((130, 500, 950, 1360), outline=(232, 214, 180), width=30); dd.line((540, 500, 540, 1360), fill=(232, 214, 180), width=20); dd.line((130, 900, 950, 900), fill=(232, 214, 180), width=20)
+    l2 = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(l2).ellipse((300, 700, 1100, 1500), fill=(255, 220, 150, 70)); im.alpha_composite(l2.filter(ImageFilter.GaussianBlur(100)))
+    return im
+def manana(T, estrella_=1.0, z=1.0):
+    c = _manana().copy(); lay = _carta().copy(); grafito(lay, firma())
+    if estrella_ > 0: estrella(lay, 870, 1170, 52 * estrella_, ORO, .2 + .05 * math.sin(T * 3))
+    paste_rot(c, lay.crop((CX0 - 30, CY0 - 30, CX1 + 40, CY1 + 50)), 540, 1130, .56, -4)
+    return c
+def _chips2(c, T, t_q, t_o):
+    k = pop(T, t_q + .05, .25)
+    if k > 0: rotulo(c, "¿CONTESTAS TÚ POR ÉL…", 556, 388, 72, VERDE_N, CREMA, -3, k=k)
+    k = pop(T, t_o, .25)
+    if k > 0: rotulo(c, "…O QUE CONTESTE ÉL, SI QUIERE?", 556, 512, 52, ROJO_N, CREMA, 3, k=k)
+
+# ---------------------------------------------------------------- 1 · gancho: tu hijo escribió la N al revés… en el boleto del camión (la «И» desde el fotograma 0)
+T_EN1 = WW("L01", "en") - .12; T_REV1 = WW("L01", "revés") - .05
+INV = Ninv(*NB, 2101)
+def _ui1(T): return tramos(T, -.35, T_REV1 - .1, 3, .03)
+@esc(0)
+def gancho2(T, t0):
+    us = _ui1(T); c, tip = boleto(T, [(st, us[i]) for i, st in enumerate(INV)], "p"); c = view(c, 600, 930, 1.32 - .1 * u_(T, 0, T_EN1))
+    k = pop(T, T_REV1, .25)
+    if k > 0: cruz(c, 860, 720, k)
+    return c
+@esc(T_EN1)
+def camion2(T, t0):
+    def g(c): sentado(c, "susto", 520, 820, 1.08, T, mochila=True)
+    c = bus(T, 0, g); c = view(c, 540, 1000, 1.0 + .07 * u_(T, t0, 2.5))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "EN EL CAMIÓN", 556, 388, 70, ORO, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 2 · «¡Se me voltea sola!»
+@esc(S("L02") - .12)
+def voltea2(T, t0):
+    def g(c): sentado(c, "enojado", 540, 760, 1.42, T, "L02", mochila=True)
+    c = bus(T, 6, g); c = view(c, 540, 900, 1.05 + .05 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡SE ME VOLTEA SOLA!»", 556, 388, 70, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 3 · la N son tres trazos. Si los haces en orden, ya no se voltea. (EL OBJETIVO, con su rótulo)
+T_SI3 = WW("L03", "si") - .12
+NOK = Nn(*NB, 2120, 1.0)
+@esc(S("L03") - .15)
+def tres2(T, t0):
+    us = tramos(T, t0 + .3, T_SI3 - .25, 3, .1); c, tip = boleto(T, [(st, us[i]) for i, st in enumerate(NOK)], "p", brillo=.4)
+    x0, x1 = NB[0] - NB[3] / 2, NB[0] + NB[3] / 2
+    for i, (x, y) in enumerate(((x0 - 70, NB[1] - 20), (x0 + 60, NB[1] - NB[2] - 40), (x1 + 70, NB[1] - 20))): num(c, i + 1, x, y, pop(T, t0 + .3 + i * (T_SI3 - t0 - .55) / 3, .2))
+    c = view(c, 600, 920, 1.22)
+    rotulo(c, "LA N EN 3 TRAZOS", 556, 388, 92, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_SI3)
+def orden2(T, t0):
+    c, _ = boleto(T); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plumon(lay, [(st, 1) for st in Ninv(400, 1060, 260, 190, 2130)]); plumon(lay, [(st, u) for st, u in zip(Nn(780, 1060, 260, 190, 2140), tramos(T, t0 + .2, t0 + 1.4, 3, .05))])
+    c.alpha_composite(lay); cruz(c, 400, 930, pop(T, t0 + .1, .25) * .9); palomita(c, 780, 930, pop(T, t0 + 1.5, .25))
+    c = view(c, 590, 920, 1.12 + .05 * u_(T, t0, 2.5))
+    rotulo(c, "LA N EN 3 TRAZOS", 556, 388, 92, ORO, OL, -3, k=1)
+    k = pop(T, t0 + .15, .22)
+    if k > 0: rotulo(c, "EN ORDEN, NO SE VOLTEA", 556, 520, 58, VERDE_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 4 · faltan once noches. Y esta mañana amaneció una estrella junto a su nombre
+T_Y4 = WW("L04", "y") - .12; T_EST4 = WW("L04", "estrella") - .12
+@esc(S("L04") - .15)
+def once2(T, t0):
+    c = manana(T, 0.0); c = view(c, 540, 980, 1.0 + .06 * u_(T, t0, 2.5)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "FALTAN 11 NOCHES", 556, 388, 82, ROJO_N, CREMA, -3, k=k)
+    return c
+@esc(T_Y4)
+def manana2(T, t0):
+    c = manana(T, pop(T, T_EST4 + .05, .35)); chispas(c, 540 + (870 - 540) * .56, 1130 + (1170 - 930) * .56, T, T_EST4 + .1, 7, 260, 222)
+    z = 1.0 + .9 * ease(u_(T, T_EST4, 1.0)); c = view(c, 540 + 150 * ease(u_(T, T_EST4, 1.0)), 1060 + 90 * ease(u_(T, T_EST4, 1.0)), z)
+    k = pop(T, T_EST4 + .2, .22)
+    if k > 0: rotulo(c, "¿Y ESTA ESTRELLA?", 556, 388, 76, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 5 · «¡Santa ya la leyó!»
+@esc(S("L05") - .12)
+def leyo2(T, t0):
+    c = _manana().copy(); g = c.filter(ImageFilter.GaussianBlur(8)); c = g
+    nav(c, "feliz", 540, 820 - 24 * abs(math.sin(T * 9)), 1.25, T, "L05"); chispas(c, 540, 820, T, t0 + .1, 8, 420, 223)
+    c = view(c, 540, 1000, 1.0 + .05 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡SANTA YA LA LEYÓ!»", 556, 388, 76, ORO, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 6 · ayer votaron que le guíes la mano. Te deja… pero solo en el boleto. En la carta, no
+T_TE6 = WW("L06", "te") - .12; T_EN6 = WW("L06", "en", 1) - .12
+@esc(S("L06") - .15)
+def voto2(T, t0):
+    def g(c): sentado(c, "neutral", 520, 820, 1.08, T, mochila=True)
+    c = bus(T, 0, g); dedo12(c, (700 - 60 * ease(u_(T, t0 + .2, .8)), 1200), T, 1.1, piel=(240, 186, 150), borde=(214, 156, 122), manga=ROSA_M, tiembla=.6)
+    c = view(c, 560, 1000, 1.06); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "GANÓ: LE GUÍAS LA MANO", 556, 388, 62, VERDE_N, CREMA, -3, k=k)
+    return c
+@esc(T_TE6)
+def boleto2(T, t0):
+    c, _ = boleto(T, [(st, 1) for st in INV]); cruz(c, 860, 720, 1); c = view(c, 560, 920, 1.05 + .1 * u_(T, t0, 2))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "EN EL BOLETO, SÍ", 556, 388, 76, ORO, OL, 3, k=k)
+    return c
+@esc(T_EN6)
+def carta_no2(T, t0):
+    def g(c): sentado(c, "travieso", 540 + 30 * math.sin(T * 7), 780, 1.36, T, mochila=True)
+    c = bus(T, 6, g); c = view(c, 540, 920, 1.06 + .04 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "EN LA CARTA, NO", 556, 388, 82, ROJO_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 7 · primer intento, solo: al revés otra vez. Segundo: tres palitos derechos, como una reja
+T_SEG7 = WW("L07", "segundo") - .12; T_COMO7 = WW("L07", "como") - .12
+INV2 = Ninv(*NB, 2150); REJA = reja(*NB, 2160)
+@esc(S("L07") - .15)
+def intento1_2(T, t0):
+    us = tramos(T, t0 + .3, T_SEG7 - .5, 3, .05); c, tip = boleto(T, [(st, us[i]) for i, st in enumerate(INV2)], "p")
+    cruz(c, 860, 720, pop(T, T_SEG7 - .45, .2)); c = view(c, 600, 940, 1.3)
+    k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "INTENTO 1: AL REVÉS", 556, 388, 72, ROJO_N, CREMA, 3, k=k)
+    return c
+@esc(T_SEG7)
+def intento2_2(T, t0):
+    us = tramos(T, t0 + .2, T_COMO7 - .1, 3, .05); c, tip = boleto(T, [(st, us[i]) for i, st in enumerate(REJA)], "p"); c = view(c, 600, 940, 1.22 + .05 * u_(T, t0, 2.5))
+    k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "INTENTO 2: TRES PALITOS", 556, 388, 66, CREMA, OL, -3, k=k)
+    k = pop(T, T_COMO7 + .1, .22)
+    if k > 0: rotulo(c, "¿UNA REJA?", 556, 512, 70, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 8 · «¡Parece un corral!»
+@esc(S("L08") - .12)
+def corral2(T, t0):
+    def g(c): sentado(c, "feliz", 540, 760 + 14 * math.sin(T * 14), 1.42, T, "L08", mochila=True)
+    c = bus(T, 6, g); c = view(c, 540, 900, 1.08 + .04 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡PARECE UN CORRAL!»", 556, 388, 74, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 9 · tu mano encima de la suya. Paso uno: un palo, de abajo hacia arriba. Paso dos: baja en resbaladilla
+# (los pasos se dicen directos, SIN anunciarlos: la caída del Día 1 fue en «El truco tiene dos pasos»)
+T_P1 = WW("L09", "paso") - .12; T_P2 = WW("L09", "paso", 1) - .12; T_FIN10 = E("L10")
+NG = Nn(*NB, 2170, 1.0)
+def _ug(T):
+    return [u_(T, T_P1 + .7, T_P2 - T_P1 - .9), u_(T, T_P2 + .6, E("L09") - T_P2 - .6), u_(T, S("L10") + .55, WW("L10", "ya") - S("L10") - .7)]
+def _guiada(T, brillo=0.0):
+    us = _ug(T); its = [(st, us[i]) for i, st in enumerate(NG)]; tip = None
+    for i, u in enumerate(us):
+        if 0 < u < 1 or (u == 0 and (i == 0 or us[i - 1] >= 1)): tip = parcial(NG[i], max(u, .001))[-1]; break
+    return boleto(T, its, "pm", tipx=tip or (NB[0] + NB[3] / 2, NB[1] - NB[2]), brillo=brillo)
+@esc(S("L09") - .15)
+def encima2(T, t0):
+    c, _ = _guiada(T); c = view(c, 700, 1080, 1.28 + .06 * u_(T, t0, 2))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "TU MANO ENCIMA DE LA SUYA", 556, 388, 60, CREMA, OL, -3, k=k)
+    return c
+@esc(T_P1, True)
+def paso1_2(T, t0):
+    c, tip = _guiada(T); x0 = NB[0] - NB[3] / 2; flecha_up(c, x0 - 80, NB[1], NB[1] - NB[2] + 50, u_(T, t0 + .2, .6))
+    c = view(c, 560, 960, 1.42)
+    rotulo(c, "PASO 1", 556, 388, 100, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .5, .22)
+    if k > 0: rotulo(c, "UN PALO, DE ABAJO HACIA ARRIBA", 556, 520, 50, CREMA, OL, -3, k=k)
+    return c
+@esc(T_P2, True)
+def paso2_2(T, t0):
+    c, tip = _guiada(T); c = view(c, 620, 960, 1.38)
+    rotulo(c, "PASO 2", 556, 388, 100, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .45, .22)
+    if k > 0: rotulo(c, "BAJA EN RESBALADILLA", 556, 520, 62, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 10 · paso tres: sube otra vez, derecho. Ya no se voltea
+T_YA10 = WW("L10", "ya") - .12
+@esc(S("L10") - .15, True)
+def paso3_2(T, t0):
+    c, tip = _guiada(T); x1 = NB[0] + NB[3] / 2; flecha_up(c, x1 + 80, NB[1], NB[1] - NB[2] + 50, u_(T, t0 + .3, .6))
+    c = view(c, 700, 960, 1.42)
+    rotulo(c, "PASO 3", 556, 388, 100, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .45, .22)
+    if k > 0: rotulo(c, "SUBE OTRA VEZ, DERECHO", 556, 520, 58, CREMA, OL, -3, k=k)
+    return c
+@esc(T_YA10)
+def yano2(T, t0):
+    c, _ = boleto(T, [(st, 1) for st in NG], brillo=.6 + .4 * math.sin(T * 5)); chispas(c, NB[0], NB[1] - NB[2] / 2, T, t0 + .05, 8, 340, 224)
+    c = view(c, 620, 930, 1.12 + .08 * u_(T, t0, 2))
+    k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "¡YA NO SE VOLTEA!", 556, 388, 86, ORO, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 11 · «¡Ahora yo solito!»
+@esc(S("L11") - .12)
+def solito2(T, t0):
+    def g(c): sentado(c, "concentra", 540, 760, 1.42, T, "L11", mochila=True)
+    c = bus(T, 6, g); c = view(c, 540, 900, 1.12 + .05 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡AHORA YO SOLITO!»", 556, 388, 76, VERDE_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 12 · se voltea hacia la ventana, escribe en la carta, la tapa con la mochila… y solo alcanzas a ver dos letras
+T_ESC12 = WW("L12", "escribe") - .12; T_TAPA12 = WW("L12", "tapa") - .12; T_Y12 = WW("L12", "y") - .12
+def _una12(T): return tramos(T, T_ESC12 + .2, T_TAPA12 - .15, 5, .04)
+@esc(S("L12") - .15)
+def ventana2(T, t0):
+    def g(c): sentado(c, "concentra", 420 - 120 * ease(u_(T, t0, .9)), 800, 1.1, T, mochila=True)
+    c = bus(T, 0, g); c = view(c, 460, 900, 1.08 + .08 * u_(T, t0, 2))
+    return c
+@esc(T_ESC12)
+def escribe2(T, t0):
+    us = _una12(T); c, tip = carta_bus(T, NA_items(us), "p"); c = view(c, 480, 820, 1.5 + .05 * u_(T, t0, 2.5))
+    return c
+@esc(T_TAPA12, True)
+def tapa2(T, t0):
+    c, _ = carta_bus(T, NA_items(), tapa=u_(T, t0 + .05, T_Y12 - t0 - .1)); c = view(c, 520, 900, 1.08)
+    return c
+@esc(T_Y12)
+def dos2(T, t0):
+    c, _ = carta_bus(T, NA_items(), tapa=1.0, brillo=.6 + .4 * math.sin(T * 6)); chispas(c, 380, 690, T, t0 + .1, 6, 220, 225)
+    c = view(c, 470, 800, 1.55 + .1 * u_(T, t0, 2.5)); k = pop(T, t0 + .15, .22)
+    if k > 0: rotulo(c, "«NA…»", 556, 388, 100, ORO, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 13 · entonces la señora del asiento de al lado le pregunta qué le va a pedir a Santa
+T_LE13 = WW("L13", "pregunta") - .12
+@esc(S("L13") - .15)
+def senora2(T, t0):
+    def g(c): senora(c, 800, 640, 1.0, T, -1); sentado(c, "neutral", 330, 820, 1.0, T, mochila=True)
+    c = bus(T, 0, g); c = view(c, 560, 980, 1.0 + .06 * u_(T, t0, 2.5))
+    return c
+@esc(T_LE13)
+def pregunta2(T, t0):
+    def g(c): senora(c, 760, 700, 1.25, T, -1)
+    c = bus(T, 5, g); globo(c, 470, 640, 760, 330, [("¿Y QUÉ LE VAS", OL), ("A PEDIR A SANTA?", ROJO_N)], pop(T, t0 + .1, .3), cola=(1, 1), rot=-2, sz=70)
+    c = view(c, 560, 900, 1.04 + .05 * u_(T, t0, 2.5))
+    return c
+
+# ---------------------------------------------------------------- 14 · él abraza la mochila… y te mira a ti
+T_Y14 = WW("L14", "y") - .12
+@esc(S("L14") - .15)
+def abraza2(T, t0):
+    def g(c): sentado(c, "timido", 520, 800, 1.2, T, abraza=True)
+    c = bus(T, 5, g); c = view(c, 520, 980, 1.06 + .06 * u_(T, t0, 2))
+    return c
+@esc(T_Y14)
+def mira2(T, t0):
+    def g(c): sentado(c, "timido", 540, 700, 1.7, T, abraza=True)
+    c = bus(T, 8, g); c = view(c, 540, 820, 1.08 + .1 * ease(u_(T, t0, 2.5)))
+    return c
+
+# ---------------------------------------------------------------- 15 · conclusión: la N: palo arriba, resbaladilla, y sube otra vez. Tres trazos, y no se voltea (antes del dilema)
+T_RES15 = WW("L15", "resbaladilla") - .12; T_SUB15 = WW("L15", "sube") - .12; T_TRES15 = WW("L15", "tres") - .12
+@esc(S("L15") - .15)
+def concl2a(T, t0):
+    c, _ = boleto(T, [(st, 1) for st in NG], brillo=.5)
+    x0, x1 = NB[0] - NB[3] / 2, NB[0] + NB[3] / 2
+    for i, (tt, (x, y)) in enumerate(zip((t0 + .4, T_RES15, T_SUB15), ((x0 - 70, NB[1] - 20), (x0 + 60, NB[1] - NB[2] - 40), (x1 + 70, NB[1] - 20)))): num(c, i + 1, x, y, pop(T, tt, .2))
+    c = view(c, 600, 930, 1.12 + .05 * u_(T, t0, 3))
+    rotulo(c, "LA N:", 556, 388, 92, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .4, .22)
+    if k > 0: rotulo(c, "1 PALO ARRIBA · 2 RESBALADILLA", 556, 516, 48, CREMA, OL, 3, k=k)
+    k = pop(T, T_SUB15, .22)
+    if k > 0: rotulo(c, "3 SUBE OTRA VEZ", 556, 630, 54, VERDE_N, CREMA, -3, k=k)
+    return c
+@esc(T_TRES15)
+def concl2b(T, t0):
+    c, _ = carta_bus(T, NA_items(), tapa=0.0, brillo=.5); chispas(c, 420, 690, T, t0 + .1, 6, 240, 226); c = view(c, 520, 860, 1.1 + .06 * u_(T, t0, 3))
+    rotulo(c, "3 TRAZOS:", 556, 388, 92, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .35, .22)
+    if k > 0: rotulo(c, "LA N YA NO SE VOLTEA", 556, 512, 62, VERDE_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 16 · ¿contestas tú por él… o que conteste él, si quiere? (acaba aquí)
+T_Q16 = S("L16") - .1; T_O16 = WW("L16", "o") - .12
+@esc(T_Q16)
+def tu2(T, t0):
+    def g(c): senora(c, 830, 700, 1.0, T, -1); sentado(c, "timido", 360, 820, 1.08, T, abraza=True)
+    c = bus(T, 0, g); c = view(c, 560, 1000, 1.04 + .05 * u_(T, t0, 2)); _chips2(c, T, T_Q16, T_O16)
+    return c
+@esc(T_O16)
+def el2(T, t0):
+    def g(c): sentado(c, "timido", 540, 760, 1.5, T, abraza=True)
+    c = bus(T, 7, g); c = view(c, 540, 900, 1.06 + .06 * u_(T, t0, 2)); _chips2(c, T, T_Q16, T_O16)
+    return c
+
+T_HUD = S("L02") - .1
+DIA_T[:] = [(T_Y12, DIAS_FALTAN, "NA")]
+SC.sort(key=lambda x: x[0])
