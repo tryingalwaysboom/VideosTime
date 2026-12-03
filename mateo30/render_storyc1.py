@@ -57,6 +57,7 @@ from PIL import ImageFilter
 ORO, ROJO_N, VERDE_N, NOCHE = V.ORO, V.ROJO_N, V.VERDE_N, V.NOCHE
 
 def sobre_santa(c, x, y, s, rot, T, brillo=1.0):
+    if s < .08: return
     """Sobre cerrado con «SANTA», sello de corazón y resplandor dorado (no se ve nada de lo que lleva dentro)."""
     g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((x - 300 * s, y - 260 * s, x + 300 * s, y + 260 * s), fill=ORO + (int(90 * brillo * (.8 + .2 * math.sin(T * 4))),))
     c.alpha_composite(g.filter(ImageFilter.GaussianBlur(60)))
@@ -75,12 +76,21 @@ def nieve(c, T, n=40, seed=7):
         d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=(255, 255, 255, 210))
     c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(1)))
 
+def sala(kind, hx, hy, s, T, lid=None, blur=7):
+    c = V._sala(blur).copy(); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); V.luces(ImageDraw.Draw(lay), V.ARBOL, T, 13)
+    c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(3 + blur * .4)))
+    if kind is None: return c
+    hab = lid is not None and talk(lid, T)
+    V.put(c, f"nav_{kind}_hab" if hab else f"nav_{kind}", hx, hy + 498 * s, s)
+    if hab: V.mouth(c, hx, hy + 150 * s, T, True, int(26 * s))
+    return c
+
 TSEC = WW("S01", "plan") - .12
 def sc_plan(T):
     """«Esta Navidad, Mateo tiene un plan secreto.»: ventana de noche con nieve; en «plan secreto» sube un sobre cerrado que brilla."""
     c = V.ventana(T); nieve(c, T); V.motas(c, T)
     k = pop(T, TSEC, .4)
-    if k > 0: sobre_santa(c, 540, 1110 + 20 * math.sin(T * 2.5) + 300 * (1 - ease(u_(T, TSEC, .5))), 1.15 * k, -5 + 3 * math.sin(T * 1.7), T, k)
+    if k > 0: sobre_santa(c, 540, 960 + 20 * math.sin(T * 2.5) + 300 * (1 - ease(u_(T, TSEC, .5))), 1.0 * k, -5 + 3 * math.sin(T * 1.7), T, k)
     p = 1 + .05 * math.exp(-T * 6) * math.cos(T * 22); rotulo(c, "ESTA NAVIDAD…", 540, 300, 74, ORO, OL, -3, k=p)
     kr = pop(T, TSEC, .25)
     if kr > 0: rotulo(c, "UN PLAN SECRETO", 540, 420, 66, ROJO_N, CREMA, 3, k=kr)
@@ -90,7 +100,7 @@ T2 = S("S02") - .12; TSOL = WW("S02", "solito") - .12
 def sc_solito(T):
     """«¡Le voy a escribir una carta a Santa… yo solito!»: Mateo en pijama junto al árbol, cuchicheando; en «solito», salta."""
     salto = 26 * abs(math.sin((T - TSOL) * 9)) if T >= TSOL else 0
-    c = V.sala("travieso" if T < TSOL else "feliz", 520, 900 - salto, 1.15 + .05 * u_(T, T2, 2), T, "S02"); V.motas(c, T)
+    c = sala("neutral" if T < TSOL else "feliz", 520, 900 - salto, 1.15 + .05 * u_(T, T2, 2), T, "S02"); V.motas(c, T)
     k = pop(T, WW("S02", "carta") - .1, .3)
     if k > 0: sobre_santa(c, 860, 760 + 10 * math.sin(T * 3), .55 * k, 10, T, .7)
     kr = pop(T, TSOL, .25)
@@ -100,7 +110,7 @@ def sc_solito(T):
 T3 = S("S03") - .15; TDOCE = WW("S03", "doce") - .12
 def sc_titulo(T):
     """«Nueva serie: La carta de Mateo. Doce noches hasta Navidad.»: etiqueta de regalo con el título y doce estrellas que se encienden."""
-    c = V.sala("neutral", 540, 1200, .9, T, blur=12); V.oscurecer(c, NOCHE, 120); nieve(c, T, 30, 11); V.motas(c, T)
+    c = sala(None, 540, 1200, .9, T, blur=12); V.oscurecer(c, NOCHE, 120); nieve(c, T, 30, 11); V.motas(c, T)
     k = pop(T, T3, .3)
     if k > 0: rotulo(c, "NUEVA SERIE", 540, 330, 70, ROJO_N, CREMA, -3, k=k)
     kt = pop(T, WW("S03", "la") - .1, .4)
@@ -111,14 +121,14 @@ def sc_titulo(T):
         d.ellipse((60, 175, 110, 225), fill=NOCHE, outline=V.ORO_D, width=6)
         d.text((480, 140), "La carta", font=V.font(V.F_BAL, 120), fill=ROJO_N, anchor="mm")
         d.text((480, 290), "de Mateo", font=V.font(V.F_BAL, 120), fill=VERDE_N, anchor="mm")
-        paste_rot(c, tag, 540, 720, kt * (1 + .015 * math.sin(T * 5)), -4 + 2 * math.sin(T * 1.5))
+        paste_rot(c, tag, 540, 640, kt * (1 + .015 * math.sin(T * 5)), -4 + 2 * math.sin(T * 1.5))
     if T >= TDOCE:
         d = ImageDraw.Draw(c)
         for i in range(12):
-            on = T >= TDOCE + i * .07; x = 150 + (i % 6) * 156; y = 1040 + (i // 6) * 150
+            on = T >= TDOCE + i * .07; x = 150 + (i % 6) * 156; y = 1020 + (i // 6) * 140
             V.estrella(c, x, y, 50 if on else 34, ORO if on else (120, 120, 150), 8 * math.sin(T * 2 + i))
         kn = pop(T, WW("S03", "noches") - .1, .25)
-        if kn > 0: rotulo(c, "12 NOCHES HASTA NAVIDAD", 540, 1290, 54, ORO, OL, 2, k=kn)
+        if kn > 0: rotulo(c, "12 NOCHES HASTA NAVIDAD", 540, 880, 54, ORO, OL, 2, k=kn)
     return c
 
 def corazon(d, cx, cy, r, col, ol=None):
@@ -135,7 +145,7 @@ def heart_pts(cx, cy, r, n=120):
 def heart_img(r, col):
     Q = 2; S_ = int(r * 2.6 * Q); im = Image.new("RGBA", (S_, S_), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c0 = S_ / 2
     d.polygon(heart_pts(c0, c0 + 6 * Q, (r + 12) * Q), fill=OL); d.polygon(heart_pts(c0, c0, r * Q), fill=col)
-    if col[0] > 240 and col[1] < 100: d.ellipse((c0 - r * .62 * Q, c0 - r * .55 * Q, c0 - r * .3 * Q, c0 - r * .25 * Q), fill=(255, 255, 255, 170))
+    if False: d.ellipse((c0 - r * .62 * Q, c0 - r * .55 * Q, c0 - r * .3 * Q, c0 - r * .25 * Q), fill=(255, 255, 255, 170))
     return im.resize((S_ // Q, S_ // Q), Image.LANCZOS)
 _HG = heart_img(150, (254, 44, 85)); _HW = heart_img(150, (235, 235, 240))
 
@@ -161,7 +171,7 @@ def sc_like(T):
 
 def sc_cuenta(T):
     """«…y cuéntame en los comentarios qué le pedías tú a Santa.»: Mateo tímido junto al árbol; burbuja de comentario escribiéndose."""
-    c = V.sala("timido", 540, 980, 1.15 + .05 * u_(T, TCOM, 2), T, "S04"); V.motas(c, T)
+    c = sala("timido", 540, 980, 1.15 + .05 * u_(T, TCOM, 2), T, "S04"); V.motas(c, T)
     kc = pop(T, TCOM, .3)
     if kc > 0:
         d = ImageDraw.Draw(c); w, h = 900 * kc, 170 * kc; x, y = 540, 340
