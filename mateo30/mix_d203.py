@@ -13,7 +13,7 @@ def gate(nombre, tramos, out):
     return out
 
 def efectos():
-    e = [(sx("brillo"), V.T_SOLO1 + .05, -14), (sx("timbre"), V.T_ARR3, -24), (sx("brillo"), S("L04") + .1, -14), (sx("lapiz"), S("L05") + .2, -22), (sx("teclea"), S("L06") + .1, -14)]
+    e = [(sx("brillo"), V.T_SOLO1 + .05, -14), (sx("timbre"), V.T_ARR3, -24), (sx("teclea"), V.T_PAR4 + .55, -16), (sx("lapiz"), S("L05") + .2, -22), (sx("teclea"), S("L06") + .1, -14)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -17))
     return e

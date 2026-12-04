@@ -2001,7 +2001,7 @@ T_SOLO1 = WW("L01", "solo") - .12
 @esc(0)
 def secreto(T, t0):
     c = cuarto(T, "travieso", None, True, 1.04 + .05 * u_(T, 0, 2.4)); k = pop(T, .05, .22)
-    if k > 0: rotulo(c, "EL SECRETO DE MATEO", 556, 420, 82, ROJO_N, CREMA, -3, k=k)
+    rotulo(c, "EL SECRETO DE MATEO", 556, 420, 82, ROJO_N, CREMA, -3, k=1)
     return c
 @esc(T_SOLO1)
 def sobreL1(T, t0):
@@ -2023,23 +2023,31 @@ def _perfil():
     im = im.resize((960, int(im.height * k)), Image.LANCZOS); m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width, im.height), 48, fill=255); im.putalpha(m)
     fr = Image.new("RGBA", (im.width + 36, im.height + 36), (0, 0, 0, 0)); ImageDraw.Draw(fr).rounded_rectangle((0, 0, fr.width, fr.height), 64, fill=(24, 26, 36)); fr.alpha_composite(im, (18, 18))
     return fr
+T_PAR4 = WW("L04", "parte") - .12
+def _kf(T, keys):
+    """Interpola (cx, cy, z) entre fotogramas clave [(t, cx, cy, z)] con suavizado."""
+    if T <= keys[0][0]: return keys[0][1:]
+    for (t0_, *a_), (t1_, *b_) in zip(keys, keys[1:]):
+        if T < t1_: u = ease((T - t0_) / max(.01, t1_ - t0_)); return tuple(x + (y - x) * u for x, y in zip(a_, b_))
+    return keys[-1][1:]
 @esc(S("L03") - .12)
 def mudo(T, t0):
-    c = _cuarto().copy(); oscurecer(c, (10, 14, 40), 140); p = _perfil(); x0, y0 = (W - p.width) // 2, 560
-    c.alpha_composite(p, (x0, y0))
-    k = 960 / 1080; tx, ty = x0 + 18 + 180 * k, y0 + 18 + 1075 * k                  # el vídeo del Día 1 en el perfil
-    u = ease(u_(T, T_ARR3 + .3, 1.3)); cx = 540 + (tx - 540) * u; cy = 1060 + (ty - 1060) * u
-    c = view(c, cx, cy - 60 * u, 1.0 + 1.05 * u)
-    pastilla(c, CUENTA, 420, pop(T, T_ARR3, .3))
+    """El perfil real: al decir el @ se acerca a la cabecera (nombre y cuenta); al decir «parte uno», al vídeo del Día 1, con un toque."""
+    c = _cuarto().copy(); oscurecer(c, (10, 14, 40), 150); p = _perfil(); x0, y0 = (W - p.width) // 2, 560
+    sube = ease(u_(T, t0, .35)); c.alpha_composite(p, (x0, int(y0 + 260 * (1 - sube))))
+    k = 960 / 1080; ox, oy = x0 + 18, y0 + 18
+    hx, hy = ox + 300 * k, oy + 120 * k                                                    # cabecera: nombre y @
+    tx, ty = ox + 179 * k, oy + 1074 * k                                                   # el vídeo del Día 1
+    d = ImageDraw.Draw(c); ka = clamp(u_(T, T_ARR3 + .25, .3))
+    if ka > 0 and T < T_PAR4: d.rounded_rectangle((ox + 20 * k, oy + 120 * k, ox + 360 * k, oy + 185 * k), 22, outline=ORO + (int(255 * ka),), width=7)
+    kt = u_(T, T_PAR4 + .55, .5)
+    if 0 < kt < 1: rr = 40 + 120 * kt; d.ellipse((tx - rr, ty - rr, tx + rr, ty + rr), outline=(255, 255, 255, int(230 * (1 - kt))), width=10); d.ellipse((tx - 34, ty - 34, tx + 34, ty + 34), fill=(255, 255, 255, int(160 * (1 - kt))))
+    cx, cy, z = _kf(T, [(t0, 540, 1180, 1.0), (T_ARR3, 540, 1180, 1.02), (T_ARR3 + .45, 540, hy + 380, 1.07), (T_PAR4, 540, hy + 380, 1.08), (T_PAR4 + .55, tx + 40, ty, 2.15), (E("L04"), tx + 40, ty, 2.25)])
+    c = view(c, cx, cy, z)
+    k2 = pop(T, T_PAR4, .22)
+    if k2 > 0: rotulo(c, "PARTE 1 YA DISPONIBLE", 556, 420, 74, VERDE_N, CREMA, -3, k=k2)
     return c
-# ---------------------------------------------------------------- L04 · «¡Ya subí la parte uno! ¡Ven a verla!»
-@esc(S("L04") - .12)
-def parte1(T, t0):
-    def g(c): calido(c); nav(c, "feliz", 560, 760, 1.45, T, "L04")
-    c = _cuarto().copy(); nieve(c, T); g(c); chispas(c, 560, 700, T, t0, 8, 320, 2031); c = view(c, 560, 860, 1.06 + .05 * u_(T, t0, 2))
-    rotulo(c, "PARTE 1 YA DISPONIBLE", 556, 420, 74, VERDE_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
-    pastilla(c, CUENTA, 1080, 1.0)
-    return c
+
 # ---------------------------------------------------------------- L05 · «Una parte cada noche… hasta Nochebuena.» (el calendario)
 def calendario(c, T, t0):
     d = ImageDraw.Draw(c); x0, y0 = 150, 520; d.rounded_rectangle((x0, y0, x0 + 780, y0 + 760), 40, fill=CREMA); d.rounded_rectangle((x0, y0, x0 + 780, y0 + 150), 40, fill=ROJO_N)
@@ -2071,7 +2079,7 @@ _BARRAS.clear()
 SC.sort(key=lambda x: x[0])
 
 SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
-IMPACTS = [.05, T_SOLO1, S("L02"), T_ARR3, S("L04")]
+IMPACTS = [T_SOLO1, S("L02"), T_ARR3 + .1, T_PAR4 + .55]
 
 def hblur(im, k):
     if k < 2: return im
