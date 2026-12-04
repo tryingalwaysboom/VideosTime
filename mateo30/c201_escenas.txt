@@ -20,7 +20,9 @@ def mano_azul(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2):
     d.line(q(262, 240, 372, 330), fill=PIEL, width=int(90 * s * K)); d.ellipse(q(217, 195, 307, 285), fill=PIEL); d.ellipse(q(228, 204, 270, 246), fill=(252, 220, 196))
     d.ellipse(q(300, 330, 440, 452), fill=PIEL_S); d.ellipse(q(306, 336, 434, 446), fill=PIEL)
     lay = lay.resize((n, n), Image.LANCZOS)
-    c.alpha_composite(lay, (int(tip[0] - 64 * s + tiembla * math.sin(T * 31)), int(tip[1] - 64 * s + tiembla * math.cos(T * 27))))
+    x, y = int(tip[0] - 64 * s + tiembla * math.sin(T * 31)), int(tip[1] - 64 * s + tiembla * math.cos(T * 27))
+    cx, cy = max(0, -x), max(0, -y)
+    if cx < lay.width and cy < lay.height: c.alpha_composite(lay.crop((cx, cy, lay.width, lay.height)), (x + cx, y + cy))
 def etiqueta(c, txt, x, y, k=1.0, col=CREMA):
     if k <= 0: return
     d = ImageDraw.Draw(c); f = font(F_BAL, int(64 * k)); d.text((x, y), txt, font=f, fill=col, anchor="mm", stroke_width=7, stroke_fill=OL)
@@ -48,7 +50,7 @@ def _manta():
     return im
 CNY = (880, 1236, 46, 34)        # la И chiquita de la esquina (el error escondido): centro x, línea base, alto, ancho
 NA_N = Nn(270, 740, 150, 110, 2101); NA_A = LN("A", 440, 740, 150, 120, 2110)
-def carta(T, n_us=None, a_us=None, mano_=False, brillo=0.0, brazos=0.0, zoomc=None):
+def carta(T, n_us=None, a_us=None, mano_=False, brillo=0.0, brazos=0.0, fria=False):
     """La carta sobre la manta, bajo la linterna. n_us/a_us: avance de cada trazo de la N y la A."""
     c = _manta().copy(); lay = _carta().copy(); tip = None
     grafito(lay, [(st, 1) for st in Ninv(CNY[0], CNY[1], CNY[2], CNY[3], 2131, 1.2)], 7, AZ_LD)            # el error escondido
@@ -57,19 +59,25 @@ def carta(T, n_us=None, a_us=None, mano_=False, brillo=0.0, brazos=0.0, zoomc=No
     if a_us is not None: items += [(st, a_us[i]) for i, st in enumerate(NA_A)]
     if brillo > 0 and items:
         g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, items, 40, ORO); g = g.filter(ImageFilter.GaussianBlur(14)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
-    tip = lapiz_az(lay, items); c.alpha_composite(lay); c.alpha_composite(_linterna(520, 820, 720))
+    tip = lapiz_az(lay, items); c.alpha_composite(lay); c.alpha_composite(_celu() if fria else _linterna(520, 820, 720))
     if tip and mano_: mano_azul(c, tip, T, .72)
     if brazos > 0: brazos_tapan(c, brazos)
     return c, tip
 def brazos_tapan(c, u):
-    """Los dos brazos de Mateo (suéter rojo) tapan la hoja desde abajo. Manos sin contorno."""
+    """Los dos brazos de Mateo (suéter rojo) entran por las esquinas de abajo y las manos, planas, tapan la hoja. Sin contornos."""
     e = ease(clamp(u)); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     for sg in (-1, 1):
-        x0, y0 = 540 + sg * 620, 2200; x1, y1 = 540 + sg * (120 + 160 * (1 - e)), 2200 - 1400 * e
-        d.line((x0, y0, x1, y1), fill=(150, 26, 34), width=250); d.line((x0, y0, x1, y1), fill=ROJO_N, width=226)
-        for k_, col in ((.18, (250, 244, 230)), (.32, (40, 130, 80))): xx, yy = x1 + (x0 - x1) * k_, y1 + (y0 - y1) * k_; d.line((xx - 110, yy - 30 * sg, xx + 110, yy + 30 * sg), fill=col, width=26)
-        hx, hy = x1 - sg * 40, y1 - 60; d.ellipse((hx - 120, hy - 100, hx + 120, hy + 110), fill=PIEL_S); d.ellipse((hx - 112, hy - 94, hx + 112, hy + 100), fill=PIEL)
-        for i in range(4): fx = hx - sg * (60 - i * 40); d.ellipse((fx - 30, hy - 150 + abs(i - 1.5) * 18, fx + 30, hy - 40), fill=PIEL)
+        x0, y0 = 540 + sg * 760, 2150; x1, y1 = 540 + sg * (210 + 300 * (1 - e)), 2150 - 1170 * e
+        d.line((x0, y0, x1, y1), fill=(150, 26, 34), width=196); d.line((x0, y0, x1, y1), fill=ROJO_N, width=176)
+        for k_, col in ((.22, (250, 244, 230)), (.3, (40, 130, 80))):
+            xx, yy = x1 + (x0 - x1) * k_, y1 + (y0 - y1) * k_; dx, dy = (y0 - y1), -(x0 - x1); n = math.hypot(dx, dy); dx, dy = dx / n * 88, dy / n * 88
+            d.line((xx - dx, yy - dy, xx + dx, yy + dy), fill=col, width=20)
+        hx, hy = x1 - sg * 30, y1 - 70                                                  # la mano, plana sobre la hoja (dorso)
+        d.ellipse((hx - 105, hy - 92, hx + 105, hy + 96), fill=PIEL_S); d.ellipse((hx - 98, hy - 86, hx + 98, hy + 88), fill=PIEL)
+        for i, (fx, L) in enumerate(((-66, 120), (-22, 140), (22, 134), (64, 110))):
+            x = hx + fx; d.rounded_rectangle((x - 21, hy - 60 - L, x + 21, hy - 40), 21, fill=PIEL_S); d.rounded_rectangle((x - 18, hy - 58 - L, x + 18, hy - 40), 18, fill=PIEL)
+            d.ellipse((x - 10, hy - 52 - L, x + 10, hy - 34 - L), fill=(252, 222, 200))
+        tx = hx - sg * 112; d.line((hx - sg * 70, hy + 30, tx, hy - 40), fill=PIEL_S, width=46); d.line((hx - sg * 70, hy + 30, tx, hy - 40), fill=PIEL, width=38)
     c.alpha_composite(lay)
 # ---- la hoja de práctica (de un cuadernito), para los intentos
 PX0, PY0, PX1, PY1 = 230, 640, 850, 1180
@@ -120,8 +128,8 @@ def pared(T, sombra=None):
 def sombra_papa(s, x, y, k=1.0, tel=True):
     put(s, "papa_silueta", x, y, k)
     if tel:
-        d = ImageDraw.Draw(s); hx, hy = x + 120 * k, y - 1260 * k
-        d.rounded_rectangle((hx - 30 * k, hy - 70 * k, hx + 30 * k, hy + 70 * k), 14, fill=(30, 26, 50, 255)); d.line((x + 230 * k, y - 760 * k, hx, hy + 40 * k), fill=(30, 26, 50, 255), width=int(80 * k))
+        d = ImageDraw.Draw(s); hx, hy = x + 95 * k, y - 690 * k
+        d.rounded_rectangle((hx - 22 * k, hy - 52 * k, hx + 22 * k, hy + 52 * k), int(10 * k), fill=(30, 26, 50, 255)); d.ellipse((hx - 30 * k, hy + 20 * k, hx + 40 * k, hy + 90 * k), fill=(30, 26, 50, 255))
 def sombra_conejo(s, x, y, T):
     d = ImageDraw.Draw(s); col = (30, 26, 50, 255); o = 18 * math.sin(T * 6)
     d.ellipse((x - 150, y - 90, x + 150, y + 110), fill=col)
@@ -141,7 +149,27 @@ def _afuera():
     d.polygon([(470, 1460), (540, 1080), (610, 1460)], fill=(255, 226, 160))                                                               # la rendija con luz
     return im
 
-# ---------------------------------------------------------------- 1 · gancho: los brazos tapan la hoja, bajo la linterna (fotograma 0)
+
+# ---- la luz del celular (fría, blanca azulada) cuando se acaban las pilas
+@lru_cache(1)
+def _celu():
+    g = Image.new("RGBA", (W, H), (4, 8, 26, 200)); m = Image.new("L", (W, H), 255); ImageDraw.Draw(m).ellipse((40, 280, 1040, 1380), fill=0)
+    g.putalpha(m.filter(ImageFilter.GaussianBlur(150)).point(lambda v: int(v * .8)))
+    w = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(w).ellipse((160, 420, 920, 1180), fill=(190, 220, 255, 60)); g.alpha_composite(w.filter(ImageFilter.GaussianBlur(110)))
+    return g
+def celular(c, x, y, k=1.0):
+    """Tu mano (sin contorno) sostiene el celular con la linterna encendida, desde arriba a la izquierda."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.line((x - 520 * k, y - 520 * k, x, y), fill=(196, 140, 110), width=int(190 * k)); d.line((x - 520 * k, y - 520 * k, x, y), fill=(222, 166, 132), width=int(170 * k))
+    d.rounded_rectangle((x - 90 * k, y - 160 * k, x + 90 * k, y + 160 * k), int(26 * k), fill=(30, 32, 44)); d.ellipse((x + 30 * k, y - 140 * k, x + 64 * k, y - 106 * k), fill=(240, 248, 255))
+    for i in range(4): d.ellipse((x - 130 * k + i * 30 * k, y - 60 * k + i * 26 * k, x - 50 * k + i * 30 * k, y + 20 * k + i * 26 * k), fill=(232, 176, 142))
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((x - 60 * k, y - 200 * k, x + 140 * k, y - 40 * k), fill=(230, 244, 255, 200)); lay.alpha_composite(g.filter(ImageFilter.GaussianBlur(30)), (0, 0))
+    c.alpha_composite(lay)
+def oscuro(c, a=.82):
+    c.alpha_composite(Image.new("RGBA", (W, H), (4, 6, 24, int(255 * a))))
+FIRMA_P = [st for i, ch in enumerate("MATE") for st in LN(ch, 330 + i * 120, 900, 140, 92, 2201 + i * 7)] + [_oval(810, 830, 48, 70, 40, 2241)]
+
+# ---------------------------------------------------------------- L01 · gancho: los brazos tapan la hoja, bajo la linterna (fotograma 0)
 @esc(0)
 def gancho1(T, t0):
     c, _ = carta(T, brazos=1); c = view(c, 540, 900, 1.12 + .05 * u_(T, 0, 2))
@@ -158,7 +186,7 @@ def asoma1(T, t0):
     c = tienda(T, g); c = view(c, 560, 880, 1.06 + .05 * u_(T, t0, 2))
     return c
 
-# ---------------------------------------------------------------- 2 · «¡No mires, mami! ¡Es secreto!»
+# ---------------------------------------------------------------- L02 · «¡No mires, mami! ¡Es secreto!»
 @esc(S("L02") - .12)
 def secreto1(T, t0):
     def g(c): nav(c, "susto", 560, 740, 1.5, T, "L02")
@@ -166,36 +194,49 @@ def secreto1(T, t0):
     if k > 0: rotulo(c, "«¡ES SECRETO!»", 556, 420, 86, ORO, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 3 · la chispa: la sombra de papá en la sábana, al teléfono
-T_NB3 = WW("L03", "nochebuena") - .12; T_TAM3 = WW("L03", "también") - .12
+# ---------------------------------------------------------------- L03 · la chispa: la sombra de papá en la sábana, al teléfono
+T_NB3 = WW("L03", "nochebuena") - .12
 @esc(S("L03") - .15)
 def sombra3(T, t0):
-    x = 760 - 160 * ease(u_(T, t0, 1.2))
-    c = pared(T, lambda s: sombra_papa(s, x, 1980, .62)); c = view(c, 540, 960, 1.04 + .04 * u_(T, t0, 2))
+    x = 680 - 160 * ease(u_(T, t0, 1.2))
+    c = pared(T, lambda s: sombra_papa(s, x, 1500, 1.5)); c = view(c, 540, 960, 1.04 + .04 * u_(T, t0, 2))
     k = pop(T, T_NB3, .22)
     if k > 0: rotulo(c, "«EN NOCHEBUENA TAMBIÉN TRABAJO»", 556, 420, 52, CREMA, OL, -3, k=k)
     return c
-@esc(T_TAM3)
-def escucha3(T, t0):
-    def g(c): nav(c, "triste", 560, 760, 1.5, T)
-    c = tienda(T, g, 8); c = view(c, 560, 840, 1.12 + .06 * u_(T, t0, 2))
-    rotulo(c, "«EN NOCHEBUENA TAMBIÉN TRABAJO»", 556, 420, 52, CREMA, OL, -3, k=1)
+
+# ---------------------------------------------------------------- L04 · «¿Otra vez no va a estar…?»
+@esc(S("L04") - .12)
+def otravez4(T, t0):
+    def g(c): nav(c, "triste", 560, 760, 1.5, T, "L04")
+    c = tienda(T, g, 8); c = view(c, 560, 840, 1.12 + .06 * u_(T, t0, 2.5)); k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "«¿OTRA VEZ NO VA A ESTAR?»", 556, 420, 60, CREMA, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 4 · «Mami… ¿cómo se hace la N?» (para los niños: el conejito de sombra en la sábana)
-@esc(S("L04") - .15)
-def conejo4(T, t0):
+# ---------------------------------------------------------------- L05 · «Mami… ¿cómo se hace la N?» (para los niños: el conejito de sombra)
+@esc(S("L05") - .12)
+def conejo5(T, t0):
     c = pared(T, lambda s: sombra_conejo(s, 420 + 40 * math.sin(T * 2), 1060, T))
-    def g(c2): nav(c2, "concentra", 0, 0, 0, T)
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nav(lay, "concentra", 800, 980, 1.0, T, "L04"); c.alpha_composite(lay)
-    c = view(c, 600, 960, 1.04 + .05 * u_(T, t0, 2)); k = pop(T, t0 + .1, .22)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nav(lay, "concentra", 800, 980, 1.0, T, "L05"); c.alpha_composite(lay)
+    c = view(c, 600, 960, 1.04 + .05 * u_(T, t0, 2)); k = pop(T, WW("L05", "cómo") - .1, .22)
     if k > 0: rotulo(c, "¿CÓMO SE HACE LA N?", 556, 420, 78, ORO, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 5 · los pasos, directos, mientras escribe en la práctica… y el paso dos resbala al revés
-T_P1 = S("L05") - .15; T_P2 = WW("L05", "paso", 1) - .12; T_P3 = WW("L05", "paso", 2) - .12
+# ---------------------------------------------------------------- L06 · «No sabe ni una letra… solo su nombre.» (su nombre en la práctica)
+T_SOLO6 = WW("L06", "solo") - .12
+@esc(S("L06") - .12)
+def nombre6(T, t0):
+    us = tramos(T, T_SOLO6 - .4, E("L06") + .1, len(FIRMA_P), .02)
+    c, _ = practica(T, [(st, us[i]) for i, st in enumerate(FIRMA_P)], T < E("L06")); c = view(c, 560, 880, 1.24 + .05 * u_(T, t0, 3))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "NO SABE NI UNA LETRA…", 556, 420, 70, CREMA, OL, -3, k=k)
+    k = pop(T, T_SOLO6, .22)
+    if k > 0: rotulo(c, "SOLO SU NOMBRE", 556, 544, 74, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- L07 · los pasos, directos, mientras escribe… y el paso dos resbala al revés
+T_P1 = S("L07") - .15; T_P2 = WW("L07", "paso", 1) - .12; T_P3 = WW("L07", "paso", 2) - .12
 def _inv(T):
-    return [u_(T, T_P1 + .5, T_P2 - T_P1 - .6), u_(T, T_P2 + .5, T_P3 - T_P2 - .6), u_(T, T_P3 + .4, E("L05") - T_P3 - .5)]
+    return [u_(T, T_P1 + .5, T_P2 - T_P1 - .6), u_(T, T_P2 + .5, T_P3 - T_P2 - .6), u_(T, T_P3 + .4, E("L07") - T_P3 - .5)]
 def _pr(T): us = _inv(T); return practica(T, [(st, us[i]) for i, st in enumerate(N_INV)], True)
 @esc(T_P1, True)
 def paso1(T, t0):
@@ -219,106 +260,172 @@ def paso3(T, t0):
     if k > 0: rotulo(c, "OTRO PALO QUE SUBE", 556, 544, 62, CREMA, OL, -3, k=k)
     return c
 
-# ---------------------------------------------------------------- 6 · «¡Se me volteó!» → И
-@esc(S("L06") - .1)
-def volteo6(T, t0):
+# ---------------------------------------------------------------- L08 · «¡Se me volteó!» → И
+@esc(S("L08") - .1)
+def volteo8(T, t0):
     c, _ = practica(T, [(st, 1) for st in N_INV]); cruz(c, PN[0], PN[1] - PN[2] / 2, pop(T, t0 + .3, .2) * .9)
     c = view(c, 560, 900, 1.2 + .06 * u_(T, t0, 1.6)); k = pop(T, t0 + .05, .2)
     if k > 0: rotulo(c, "¡SE VOLTEÓ!", 556, 420, 110, ROJO_N, CREMA, -3, k=k)
     return c
 
-# ---------------------------------------------------------------- 7 · «¡Ay, se salió de la hoja!» → la N gigante se sale a la manta
-@esc(S("L07") - .1)
-def salio7(T, t0):
-    us = tramos(T, t0 + .05, E("L07") - .3, 3, .02); c, _ = practica(T, [(st, us[i]) for i, st in enumerate(N_BIG)], True)
-    c = view(c, 560, 1000, .98 + .04 * u_(T, t0, 2)); k = pop(T, WW("L07", "salió") - .1, .22)
+# ---------------------------------------------------------------- L09 · «¡Ay, se salió de la hoja!» → la N gigante se sale a la manta
+@esc(S("L09") - .1)
+def salio9(T, t0):
+    us = tramos(T, t0 + .05, E("L09") - .3, 3, .02); c, _ = practica(T, [(st, us[i]) for i, st in enumerate(N_BIG)], True)
+    c = view(c, 540, 960, 1.0 + .04 * u_(T, t0, 2)); k = pop(T, WW("L09", "salió") - .1, .22)
     if k > 0: rotulo(c, "¡SE SALIÓ!", 556, 420, 110, ORO, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 8 · el tercer intento, ya en la carta (se corta justo antes de acabar: ¿adivinas?) → «¡Ya! ¡Ahora la A!»
-T_AH8 = WW("L08", "ahora") - .12
-def _n_us(T, t0): u = tramos(T, t0, t0 + 1.0, 3, .02); return [u[0], u[1], min(u[2], .72)]
-@esc(S("L08") - .35)
-def tercero8(T, t0):
-    c, _ = carta(T, _n_us(T, t0), mano_=True); c = view(c, 330, 760, 1.6)
+# ---------------------------------------------------------------- L10 · el giro: «¡Mami! ¡Se apagó!» (la linterna parpadea y se apaga)
+@esc(S("L10") - .2)
+def apago10(T, t0):
+    def g(c): nav(c, "susto", 560, 760, 1.5, T, "L10")
+    c = tienda(T, g, 8); u = u_(T, t0, .7); fl = 0 if u >= 1 else (1 if int(T * 18) % 3 else 0)
+    oscuro(c, .86 * (u if u >= 1 else fl)); c = view(c, 560, 860, 1.1 + .05 * u_(T, t0, 2))
+    k = pop(T, WW("L10", "se") - .05, .22)
+    if k > 0: rotulo(c, "¡SE APAGÓ!", 556, 420, 110, CREMA, OL, -3, k=k)
     return c
-@esc(T_AH8)
-def ya8(T, t0):
-    def g(c): nav(c, "feliz", 560, 760, 1.45, T, "L08")
-    c = tienda(T, g, 7); motas(c, T, 12); chispas(c, 560, 700, T, t0, 8, 320, 2181); c = view(c, 560, 860, 1.06 + .05 * u_(T, t0, 2))
+
+# ---------------------------------------------------------------- L11 · «Se acabaron las pilas. Le prestas la luz de tu celular…»
+T_LE11 = WW("L11", "le") - .12
+@esc(S("L11") - .12)
+def pilas11(T, t0):
+    c, _ = carta(T, fria=True); oscuro(c, .7 * (1 - ease(u_(T, T_LE11, .5))))
+    if T >= T_LE11: celular(c, 300 + 40 * math.sin(T * 1.5), 620, .9)
+    c = view(c, 540, 860, 1.12 + .05 * u_(T, t0, 3)); k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "SIN PILAS", 556, 420, 100, ROJO_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- L12 · «¡Pero con los ojos cerrados!» (para los niños)
+@esc(S("L12") - .12)
+def ojos12(T, t0):
+    def g(c): nav(c, "travieso", 560, 760, 1.5, T, "L12")
+    c = _tienda(8).copy(); g(c); c.alpha_composite(_celu()); c = view(c, 560, 860, 1.1 + .05 * u_(T, t0, 2))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "¡CON LOS OJOS CERRADOS!", 556, 420, 66, ORO, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- L13 · tercer intento, directo en la carta (se corta justo antes de acabar: ¿adivinas?)
+def _n_us(T, t0): u = tramos(T, t0 + .3, t0 + 2.6, 3, .02); return [u[0], u[1], min(u[2], .72)]
+@esc(S("L13") - .12)
+def tercero13(T, t0):
+    c, _ = carta(T, _n_us(T, t0), mano_=True, fria=True); celular(c, 160, 360, .7); c = view(c, 330, 760, 1.6)
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "TERCER INTENTO", 556, 420, 84, VERDE_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- L14 · «¡Ya! ¡Ahora la A!»
+@esc(S("L14") - .12)
+def ya14(T, t0):
+    def g(c): nav(c, "feliz", 560, 760, 1.45, T, "L14")
+    c = _tienda(7).copy(); g(c); c.alpha_composite(_celu()); motas(c, T, 12); chispas(c, 560, 700, T, t0, 8, 320, 2181); c = view(c, 560, 860, 1.06 + .05 * u_(T, t0, 2))
     k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "¡AHORA LA A!", 556, 420, 96, VERDE_N, CREMA, -3, k=k)
     return c
 
-# ---------------------------------------------------------------- 9 · el truco en tarjeta limpia (2 s) → escribe N… A… y vuelve a tapar la hoja
-T_A9 = WW("L09", "a") - .12; T_TAPA9 = WW("L09", "tapar") - .12
-@esc(S("L09") - .15)
-def tarjeta9(T, t0):
-    c, _ = carta(T, [1, 1, 1], brillo=.5 + .3 * math.sin(T * 5)); c = view(c, 330, 720, 1.7)
+# ---------------------------------------------------------------- L15 · el truco en tarjeta limpia (2 s) → escribe N… A… y vuelve a tapar la hoja
+T_A15 = WW("L15", "a") - .12; T_TAPA15 = WW("L15", "tapar") - .12
+@esc(S("L15") - .15)
+def tarjeta15(T, t0):
+    c, _ = carta(T, [1, 1, 1], brillo=.5 + .3 * math.sin(T * 5), fria=True); c = view(c, 330, 720, 1.7)
     rotulo(c, "LA N:", 556, 420, 96, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
     k = pop(T, t0 + .2, .22)
     if k > 0: rotulo(c, "BAJA · RESBALA · SUBE", 556, 544, 70, CREMA, OL, 3, k=k)
     return c
-@esc(T_A9)
-def a9(T, t0):
-    ua = tramos(T, t0 + .05, T_TAPA9 - .1, 2, .03)
-    c, _ = carta(T, [1, 1, 1], ua, mano_=T < T_TAPA9 - .1, brazos=u_(T, T_TAPA9, .45)); c = view(c, 420 + 120 * u_(T, T_TAPA9, .5), 760 + 140 * u_(T, T_TAPA9, .5), 1.5 - .3 * ease(u_(T, T_TAPA9, .5)))
+@esc(T_A15)
+def a15(T, t0):
+    ua = tramos(T, t0 + .05, T_TAPA15 - .1, 2, .03)
+    c, _ = carta(T, [1, 1, 1], ua, mano_=T < T_TAPA15 - .1, brazos=u_(T, T_TAPA15, .45), fria=True); c = view(c, 420 + 120 * u_(T, T_TAPA15, .5), 760 + 140 * u_(T, T_TAPA15, .5), 1.5 - .3 * ease(u_(T, T_TAPA15, .5)))
     return c
 
-# ---------------------------------------------------------------- 10 · papá levanta la sábana: «¿Qué escondes ahí, campeón?»
-@esc(S("L10") - .2)
-def papa10(T, t0):
+# ---------------------------------------------------------------- L16 · «Dos letras. Y ya no te deja ver ni una más.»
+@esc(S("L16") - .12)
+def dos16(T, t0):
+    def g(c): calido(c, .6); nav(c, "travieso", 560, 760 + 8 * math.sin(T * 4), 1.45, T)
+    c = _tienda(8).copy(); g(c); c.alpha_composite(_celu()); c = view(c, 560, 860, 1.06 + .06 * u_(T, t0, 3))
+    k = pop(T, WW("L16", "dos") - .05, .22)
+    if k > 0: rotulo(c, "«NA…»", 556, 420, 120, ORO, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- L17 · papá levanta la sábana: «¿Qué escondes ahí, campeón?»
+@esc(S("L17") - .2)
+def papa17(T, t0):
     c = _afuera().copy(); u = ease(u_(T, t0, .6))
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); put(lay, "papa_silueta", 300, 2200, 1.05 - .05 * u)
-    rim = lay.filter(ImageFilter.GaussianBlur(14)); rim.putalpha(rim.getchannel("A").point(lambda v: int(v * .5))); g = Image.new("RGBA", (W, H), ORO + (0,)); g.putalpha(rim.getchannel("A"))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); put(lay, "papa_silueta", 330, 1560, 1.7 - .05 * u)
+    rim = lay.filter(ImageFilter.GaussianBlur(14)); g = Image.new("RGBA", (W, H), ORO + (0,)); g.putalpha(rim.getchannel("A").point(lambda v: int(v * .5)))
     c.alpha_composite(g, (12, -10)); c.alpha_composite(lay)
     d = ImageDraw.Draw(c); d.polygon([(600, 1460 - 380 * u), (1080, 1460 - 470 * u), (1080, 1460), (600, 1460)], fill=SABANA_D + (255,))
     c = view(c, 520, 980, 1.0 + .05 * u_(T, t0, 2))
     return c
 
-# ---------------------------------------------------------------- 11 · «Es para Santa. Pero es para ti.» (la frase para mandar)
-T_PT11 = WW("L11", "pero") - .12
-@esc(S("L11") - .12)
-def parati11(T, t0):
-    def g(c): calido(c, ease(u_(T, t0, .6))); nav(c, "timido", 560, 760, 1.5, T, "L11")
+# ---------------------------------------------------------------- L18 · «¡Papá, no se vale! ¡Es una sorpresa!»
+@esc(S("L18") - .12)
+def novale18(T, t0):
+    def g(c): nav(c, "enojado", 560, 760, 1.5, T, "L18")
+    c = _tienda(8).copy(); g(c); c.alpha_composite(_celu()); c = view(c, 560, 860, 1.08 + .05 * u_(T, t0, 2)); k = pop(T, WW("L18", "es") - .05, .22)
+    if k > 0: rotulo(c, "¡ES UNA SORPRESA!", 556, 420, 80, ROJO_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- L19 · «Es para Santa. Pero es para ti.» (la frase para mandar)
+T_PT19 = WW("L19", "pero") - .12
+@esc(S("L19") - .12)
+def parati19(T, t0):
+    def g(c): calido(c, ease(u_(T, t0, .6))); nav(c, "timido", 560, 760, 1.5, T, "L19")
     c = tienda(T, g, 8); motas(c, T, 16); c = view(c, 560, 860, 1.08 + .06 * u_(T, t0, 3))
-    k = pop(T, T_PT11, .25)
+    k = pop(T, T_PT19, .25)
     if k > 0: rotulo(c, "«PERO ES PARA TI»", 556, 420, 90, ORO, OL, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 12 · papá contra mamá
-T_TU12 = WW("L12", "tú") - .12
-@esc(S("L12") - .12)
-def papadice12(T, t0):
-    c = pared(T, lambda s: sombra_papa(s, 420, 2040, .64, False)); c = view(c, 520, 980, 1.04 + .04 * u_(T, t0, 2))
+# ---------------------------------------------------------------- L20 · papá: «…¿Para mí?»
+@esc(S("L20") - .15)
+def parami20(T, t0):
+    c = _afuera().copy(); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); put(lay, "papa_silueta", 540, 1900, 2.1)
+    rim = lay.filter(ImageFilter.GaussianBlur(18)); g = Image.new("RGBA", (W, H), ORO + (0,)); g.putalpha(rim.getchannel("A").point(lambda v: int(v * .7)))
+    c.alpha_composite(g, (16, -14)); c.alpha_composite(lay); calido(c, .8); motas(c, T, 10)
+    c = view(c, 540, 820, 1.04 + .08 * ease(u_(T, t0, 2.5)))
+    return c
+
+# ---------------------------------------------------------------- L21 · «Bueno… un poquito para Santa también.»
+@esc(S("L21") - .12)
+def poquito21(T, t0):
+    def g(c): calido(c); nav(c, "travieso", 560, 760, 1.5, T, "L21")
+    c = tienda(T, g, 8); c = view(c, 560, 860, 1.08 + .05 * u_(T, t0, 3)); k = pop(T, WW("L21", "poquito") - .05, .22)
+    if k > 0: rotulo(c, "«UN POQUITO PARA SANTA»", 556, 420, 66, VERDE_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- L22 · papá contra mamá
+T_TU22 = WW("L22", "tú") - .12
+@esc(S("L22") - .12)
+def papadice22(T, t0):
+    c = pared(T, lambda s: sombra_papa(s, 460, 1520, 1.5, False)); c = view(c, 520, 980, 1.04 + .04 * u_(T, t0, 2))
     k = pop(T, t0 + .1, .22)
     if k > 0: rotulo(c, "PAPÁ: «AYÚDALE»", 556, 420, 88, VERDE_N, CREMA, -3, k=k)
     return c
-@esc(T_TU12)
-def tudices12(T, t0):
+@esc(T_TU22)
+def tudices22(T, t0):
     c, _ = carta(T, [1, 1, 1], [1, 1], brazos=1); c = view(c, 540, 900, 1.08 + .05 * u_(T, t0, 2))
     k = pop(T, t0 + .1, .22)
     if k > 0: rotulo(c, "TÚ: «ÉL SOLO»", 556, 420, 96, ROJO_N, CREMA, 3, k=k)
     return c
 
-# ---------------------------------------------------------------- 13 · el dilema (acaba en la segunda opción)
-T_Q13 = S("L13") - .1; T_O13 = WW("L13", "o") - .12
+# ---------------------------------------------------------------- L23 · el dilema (acaba en la segunda opción)
+T_Q23 = S("L23") - .1; T_O23 = WW("L23", "o") - .12
 def _chips1(c, T):
-    k = pop(T, T_Q13 + .05, .25)
+    k = pop(T, T_Q23 + .05, .25)
     if k > 0: rotulo(c, "¿LE AYUDAS CON LAS LETRAS…", 556, 420, 62, VERDE_N, CREMA, -3, k=k)
-    k = pop(T, T_O13, .25)
+    k = pop(T, T_O23, .25)
     if k > 0: rotulo(c, "…O QUE LA HAGA SOLO?", 556, 544, 70, ROJO_N, CREMA, 3, k=k)
-@esc(T_Q13)
-def ayudas13(T, t0):
+@esc(T_Q23)
+def ayudas23(T, t0):
     c, _ = carta(T, [1, 1, 1], [1, 1], brillo=.3); c = view(c, 380, 760, 1.4 + .05 * u_(T, t0, 2)); _chips1(c, T)
     return c
-@esc(T_O13)
-def solo13(T, t0):
+@esc(T_O23)
+def solo23(T, t0):
     def g(c): calido(c); nav(c, "concentra", 560, 760, 1.5, T)
     c = tienda(T, g, 8); c = view(c, 560, 860, 1.08 + .06 * u_(T, t0, 2)); _chips1(c, T)
     return c
 
 T_HUD = S("L02") - .1
-DIA_T[:] = [(T_TAPA9 - .1, DIAS_FALTAN, "NA")]
+DIA_T[:] = [(T_TAPA15 - .1, DIAS_FALTAN, "NA")]
 _BARRAS.clear()
 SC.sort(key=lambda x: x[0])
