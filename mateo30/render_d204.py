@@ -2065,25 +2065,40 @@ def soy(T, t0):
     c = view(c, 540, 940, 1.04 + .04 * u_(T, t0, 2.5)); k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "¡SOY MATEO!", 556, 420, 104, ORO, OL, -3, k=k)
     return c
-# ---------------------------------------------------------------- L03 · «Ahora vive en @mateo.escribe…» (el letrero dorado se enciende letra a letra)
-T_ARR3 = WW("L03", "@mateo") - .12; T_CADA3 = WW("L03", "cada") - .12
+# ---------------------------------------------------------------- L03–L04 · el perfil real: al decir el @ se ve la cabecera; al decir «parte uno», zoom al vídeo del Día 1 con un toque
+T_ARR3 = WW("L03", "@mateo") - .12; T_CADA3 = WW("L03", "cada") - .12; T_PAR4 = WW("L04", "parte") - .12; T_PERO4 = WW("L04", "pero") - .12
+@lru_cache(1)
+def _perfil():
+    im = Image.open(os.path.join(HERE, "perfil_mateo_escribe.jpg")).convert("RGBA"); k = 960 / im.width
+    im = im.resize((960, int(im.height * k)), Image.LANCZOS); m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width, im.height), 48, fill=255); im.putalpha(m)
+    fr = Image.new("RGBA", (im.width + 36, im.height + 36), (0, 0, 0, 0)); ImageDraw.Draw(fr).rounded_rectangle((0, 0, fr.width, fr.height), 64, fill=(24, 26, 36)); fr.alpha_composite(im, (18, 18))
+    return fr
+def _kf(T, keys):
+    if T <= keys[0][0]: return keys[0][1:]
+    for (t0_, *a_), (t1_, *b_) in zip(keys, keys[1:]):
+        if T < t1_: u = ease((T - t0_) / max(.01, t1_ - t0_)); return tuple(x + (y - x) * u for x, y in zip(a_, b_))
+    return keys[-1][1:]
 @esc(S("L03") - .12)
-def vive(T, t0):
-    c = sala(T, "travieso", None, 760, .95); letrero(c, T, T_ARR3, 1.6); c = view(c, 540, 1000, 1.02 + .04 * u_(T, t0, 3))
-    k = pop(T, T_CADA3, .22)
-    if k > 0: rotulo(c, "UN PEDACITO CADA NOCHE", 556, 420, 70, ROJO_N, CREMA, -3, k=k)
+def perfil(T, t0):
+    c = _sala_nav().copy(); nevada(c, T); c.alpha_composite(Image.new("RGBA", (W, H), (20, 6, 10, 150))); p = _perfil(); x0, y0 = (W - p.width) // 2, 560
+    sube = ease(u_(T, t0, .35)); c.alpha_composite(p, (x0, int(y0 + 260 * (1 - sube))))
+    k = 960 / 1080; ox, oy = x0 + 18, y0 + 18; hy_ = oy + 120 * k; tx, ty = ox + 179 * k, oy + 1074 * k
+    d = ImageDraw.Draw(c); ka = clamp(u_(T, T_ARR3 + .25, .3))
+    if ka > 0 and T < T_PAR4: d.rounded_rectangle((ox + 20 * k, oy + 120 * k, ox + 360 * k, oy + 185 * k), 22, outline=ORO + (int(255 * ka),), width=7)
+    kt = u_(T, T_PAR4 + .55, .5)
+    if 0 < kt < 1: rr = 40 + 120 * kt; d.ellipse((tx - rr, ty - rr, tx + rr, ty + rr), outline=(255, 255, 255, int(230 * (1 - kt))), width=10); d.ellipse((tx - 34, ty - 34, tx + 34, ty + 34), fill=(255, 255, 255, int(160 * (1 - kt))))
+    cx, cy, z = _kf(T, [(t0, 540, 1180, 1.0), (T_ARR3, 540, 1180, 1.02), (T_ARR3 + .45, 540, hy_ + 380, 1.07), (T_PAR4, 540, hy_ + 380, 1.08), (T_PAR4 + .55, tx + 40, ty - 60, 2.05), (T_PERO4, tx + 40, ty - 60, 2.15)])
+    c = view(c, cx, cy, z)
+    k1 = pop(T, T_CADA3, .22)
+    if k1 > 0 and T < T_PAR4: rotulo(c, "UN PEDACITO CADA NOCHE", 556, 420, 70, ROJO_N, CREMA, -3, k=k1)
+    k2 = pop(T, T_PAR4, .22)
+    if k2 > 0: rotulo(c, "¡LA PARTE 1 YA ESTÁ!", 556, 420, 84, VERDE_N, CREMA, 3, k=k2)
     return c
-# ---------------------------------------------------------------- L04 · «¡La parte uno ya está! Pero no le cuentes a nadie lo que pido…» (se abre el regalo)
-T_PERO4 = WW("L04", "pero") - .12
-@esc(S("L04") - .12)
-def parteuno(T, t0):
-    if T < T_PERO4:
-        c = sala(T, "feliz", "L04", 820, 1.0, -170); regalo(c, 800, 1320, u_(T, t0 + .2, .7), T); c = view(c, 540, 1000, 1.02 + .04 * u_(T, t0, 2))
-        rotulo(c, "¡LA PARTE 1 YA ESTÁ!", 556, 420, 84, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
-    else:
-        c = sala(T, "travieso", "L04", 1000, 1.2); c = view(c, 560, 900, 1.08 + .05 * u_(T, T_PERO4, 2))
-        rotulo(c, "¡ES SECRETO!", 556, 420, 104, ORO, OL, -3, k=pop(T, T_PERO4, .22) or .01)
-        pastilla(c, CUENTA, 1540, .85)
+@esc(T_PERO4)
+def secreto4(T, t0):
+    c = sala(T, "travieso", "L04", 1000, 1.2); c = view(c, 560, 900, 1.08 + .05 * u_(T, t0, 2))
+    rotulo(c, "¡ES SECRETO!", 556, 420, 104, ORO, OL, -3, k=pop(T, t0, .22) or .01)
+    pastilla(c, CUENTA, 1540, .85)
     return c
 # ---------------------------------------------------------------- L05 · «¿Vienes a verme? ¡Escribe "ya voy" en los comentarios!»
 T_ESC5 = WW("L05", "escribe") - .12
@@ -2101,7 +2116,7 @@ _BARRAS.clear()
 SC.sort(key=lambda x: x[0])
 
 SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
-IMPACTS = [T_TOC1, T_TOC2, T_ARR3, S("L04"), T_ESC5 + .1]
+IMPACTS = [T_TOC1, T_TOC2, T_ARR3 + .1, T_PAR4 + .55, T_ESC5 + .1]
 
 def hblur(im, k):
     if k < 2: return im
