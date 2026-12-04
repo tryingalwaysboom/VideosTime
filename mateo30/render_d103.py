@@ -2038,21 +2038,21 @@ def noveas3(T, t0):
     if k > 0: rotulo(c, "«¡NO VEAS, MAMI!»", 556, 420, 80, ROJO_N, CREMA, -3, k=k)
     return c
 
-# ---------------------------------------------------------------- 10 · conclusión: la D: palo abajo, regresas arriba, panza grande. Pegada, nunca suelta (antes del giro)
-T_PEG10 = WW("L10", "pegada") - .12
+# ---------------------------------------------------------------- 10 · conclusión, en boca de Mateo: «¡Palo, arriba… y panza pegada!» + la lista en pantalla (antes del giro)
+T_PEG10 = WW("L10", "pegada") - .12; T_ARR10 = WW("L10", "arriba") - .12; T_PAN10 = WW("L10", "panza") - .12
 @esc(S("L10") - .1)
 def concl3a(T, t0):
     c, _ = estraza(T, [(st, 1) for st in DG], brillo=.4)
-    for i, (x, y, tt) in enumerate(((DX - 80, DB - DH / 2, t0 + .4), (DX - 80, DB - DH - 40, t0 + 1.1), (DX + DW + 60, DB - DH / 2, t0 + 1.8))): num(c, i + 1, x, y, pop(T, tt, .2))
+    for i, (x, y, tt) in enumerate(((DX - 80, DB - DH / 2, t0 + .2), (DX - 80, DB - DH - 40, T_ARR10), (DX + DW + 60, DB - DH / 2, T_PAN10))): num(c, i + 1, x, y, pop(T, tt, .2))
     c = view(c, 520, 930, 1.12 + .05 * u_(T, t0, 3))
     rotulo(c, "LA D:", 556, 420, 96, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
-    k = pop(T, t0 + .4, .22)
-    if k > 0: rotulo(c, "PALO · ARRIBA · PANZA", 556, 544, 62, CREMA, OL, 3, k=k)
+    k = pop(T, t0 + .2, .22)
+    if k > 0: rotulo(c, "1 PALO · 2 ARRIBA · 3 PANZA", 556, 544, 56, CREMA, OL, 3, k=k)
     return c
 @esc(T_PEG10)
 def nada3(T, t0):
     c, _ = carta_piso(T, da_items(), brillo=.6 + .4 * math.sin(T * 5)); chispas(c, 520, 690, T, t0 + .05, 8, 300, 331); c = view(c, 480, 760, 1.3 + .05 * u_(T, t0, 2.5))
-    rotulo(c, "PEGADA, NUNCA SUELTA", 556, 420, 70, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    rotulo(c, "¡PANZA PEGADA!", 556, 420, 84, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
     return c
 
 # ---------------------------------------------------------------- 11 · la abuela se asoma… y lee la primera palabra en voz alta
