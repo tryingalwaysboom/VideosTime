@@ -148,7 +148,7 @@ def sc_nadie(T):
     c = sala("timido", 540, 900, 1.35 + .05 * u_(T, T2, 3), T, "S02"); V.motas(c, T)
     d = ImageDraw.Draw(c); r = random.Random(4)
     for i in range(8):
-        x = r.uniform(140, 940); y = 1500 - ((T - T2) * r.uniform(160, 260) + r.uniform(0, 500)) % 1200
+        x = r.choice((r.uniform(110, 280), r.uniform(800, 970))); y = 1500 - ((T - T2) * r.uniform(160, 260) + r.uniform(0, 500)) % 1200
         corazon(d, x + 18 * math.sin(T * 3 + i), y, r.uniform(20, 34), (ROJO_N, (255, 150, 180), ORO)[i % 3])
     kr = pop(T, WW("S02", "nadie") - .12, .25)
     if kr > 0: rotulo(c, "«PENSABA QUE NADIE IBA A VENIR…»", 540, 330, 50, CREMA, OL, -2, k=kr)
@@ -158,10 +158,10 @@ T3 = S("S03") - .12
 def sc_mil(T):
     """«Y ya casi llegamos a mil.»: perfil real con 608, y debajo la barra que avanza hasta 608 de 1000."""
     c = V._ventana().copy(); V.oscurecer(c, NOCHE, 120); nieve(c, T)
-    paste_phone(c, 540, 820, .92, 0)
+    paste_phone(c, 540, 700, .8, 0)
     frac = (AHORA / META) * ease(u_(T, T3 + .2, 1.0))
-    xe = barra(c, 500, 1180, 720, frac, T)
-    V.tiza(c, f"{int(META * frac)}", min(xe, 820), 1080, 60, CREMA, 0, f=V.F_BAL, stroke=3, borde=True)
+    xe = barra(c, 470, 1200, 620, frac, T)
+    V.tiza(c, f"{int(META * frac)}", min(max(xe, 220), 720), 1100, 60, CREMA, 0, f=V.F_BAL, stroke=3, borde=True)
     kr = pop(T, WW("S03", "mil") - .12, .25)
     if kr > 0: rotulo(c, "¡CASI 1000!", 540, 300, 100, ROJO_N, CREMA, -4, k=kr * (1 + .03 * math.sin(T * 8)))
     return c
@@ -196,7 +196,7 @@ def sc_comparte(T):
     kr = pop(T, TCOM, .25)
     if kr > 0: rotulo(c, "¡COMPÁRTEME!", 540, 300, 96, ROJO_N, CREMA, -4, k=kr)
     kq = pop(T, WW("S04", "quieras") - .15, .25)
-    if kq > 0: rotulo(c, "CON ALGUIEN QUE QUIERAS ❤", 480, 1110, 48, ORO, OL, 2, k=kq)
+    if kq > 0: rotulo(c, "CON ALGUIEN QUE QUIERAS", 480, 1110, 48, ORO, OL, 2, k=kq)
     return c
 
 SCENES = [(0, sc_608), (T2, sc_nadie), (T3, sc_mil), (T4, sc_gracias), (TCOM, sc_comparte)]
