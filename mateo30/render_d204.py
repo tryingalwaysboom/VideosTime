@@ -1946,130 +1946,153 @@ FIRMA_P = [st for i, ch in enumerate("MATE") for st in LN(ch, 330 + i * 120, 900
 
 
 
-# ================================================================ AVISO «¡TOC, TOC! SOY MATEO» (primera cuenta). Mateo con su camiseta verde, dentro de la pantalla, del otro lado del cristal.
+# ================================================================ AVISO «¡TOC, TOC! SOY MATEO» (primera cuenta), estilo navideño: Mateo con su camiseta verde y gorro de Santa, en la sala con el árbol.
 CUENTA = "@mateo.escribe"
-def verde(c, kind, hx, hy, s, T, lid=None, sx=1.0, sy=1.0):
-    hab = lid is not None and talk(lid, T); name = f"verde_{kind}_hab" if hab else f"verde_{kind}"
-    if abs(sx - 1) < .01 and abs(sy - 1) < .01: put(c, name, hx, hy + 498 * s, s); return
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); put(lay, name, hx, hy + 498 * s, s)
-    lay = lay.resize((int(W * sx), int(H * sy)), Image.BILINEAR); c.alpha_composite(lay, (int(hx - hx * sx), int(hy - hy * sy)))
-@lru_cache(1)
-def _estudio():
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
-    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(255 - 12 * k), int(206 - 56 * k), int(110 - 46 * k)))
-    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((80, 300, 1000, 1400), fill=(255, 248, 220, 160)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(130)))
-    r = random.Random(204)
-    for i in range(26):
-        x, y, rr = r.randint(0, W), r.randint(0, H), r.randint(12, 28); col = r.choice(((80, 170, 230), (90, 190, 120), (240, 90, 90), (150, 110, 220)))
-        ImageDraw.Draw(im).ellipse((x - rr, y - rr, x + rr, y + rr), fill=col + (200,))
-    return im
-@lru_cache(1)
-def _cristal():
-    """Los reflejos del cristal de la pantalla, por delante de Mateo."""
-    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
-    for x0, w_, a in ((-200, 140, 46), (60, 50, 34), (700, 220, 30), (980, 60, 40)): d.polygon([(x0, H), (x0 + w_, H), (x0 + w_ + 900, 0), (x0 + 900, 0)], fill=(255, 255, 255, a))
-    g = g.filter(ImageFilter.GaussianBlur(6))
-    v = Image.new("RGBA", (W, H), (20, 30, 60, 0)); m = Image.new("L", (W, H), 120); ImageDraw.Draw(m).rounded_rectangle((40, 40, W - 40, H - 40), 120, fill=0); v.putalpha(m.filter(ImageFilter.GaussianBlur(60))); g.alpha_composite(v)
-    return g
-def vaho(c, cx, cy, rx, ry, k):
-    if k <= 0: return
-    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=(236, 244, 250, int(170 * k))); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(40)))
-def dedo_traza(c, pts, u, w=26):
-    """Trazo hecho con el dedo sobre el vaho: se ve el fondo más nítido y un borde brillante."""
-    q = parcial(pts, u)
-    if len(q) < 2: return None
-    d = ImageDraw.Draw(c); d.line(q, fill=(255, 255, 255, 120), width=w + 10, joint="curve"); d.line(q, fill=(255, 238, 200, 255), width=w, joint="curve")
-    return q[-1]
-def yema(c, tip):
-    if tip is None: return
-    x, y = tip; d = ImageDraw.Draw(c); d.ellipse((x - 44, y - 54, x + 44, y + 54), fill=(222, 166, 132)); d.ellipse((x - 38, y - 48, x + 38, y + 46), fill=(240, 186, 150)); d.ellipse((x - 18, y - 36, x + 18, y - 6), fill=(252, 222, 200))
-def palma(c, x, y, k=1.0):
-    """La mano de Mateo aplastada contra el cristal (se ve la palma, más clara donde apoya). Sin contornos."""
-    if k <= 0: return
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); s = k
-    d.ellipse((x - 150 * s, y - 120 * s, x + 150 * s, y + 160 * s), fill=(236, 178, 144)); d.ellipse((x - 120 * s, y - 90 * s, x + 120 * s, y + 130 * s), fill=(250, 206, 176))
-    for i, (dx, L) in enumerate(((-110, 150), (-40, 210), (32, 220), (100, 180))):
-        d.rounded_rectangle((x + (dx - 30) * s, y - (90 + L) * s, x + (dx + 30) * s, y - 60 * s), int(30 * s), fill=(236, 178, 144)); d.rounded_rectangle((x + (dx - 22) * s, y - (84 + L) * s, x + (dx + 22) * s, y - 70 * s), int(22 * s), fill=(250, 206, 176))
-    d.rounded_rectangle((x + 120 * s, y - 40 * s, x + 260 * s, y + 20 * s), int(30 * s), fill=(236, 178, 144))
+def gorro(c, hx, hy, s, T=0.0):
+    """Gorro de Santa sobre el pelo de Mateo (para las capas verde_*). Sin contornos negros duros."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); by = hy - 250 * s; sw = math.sin(T * 2.2) * 14 * s
+    by = hy - 258 * s
+    d.polygon([(hx - 190 * s, by), (hx + 190 * s, by), (hx + 120 * s + sw, by - 190 * s), (hx + 270 * s + sw, by - 90 * s)], fill=(196, 30, 40))
+    d.polygon([(hx - 190 * s, by), (hx + 40 * s, by - 250 * s), (hx + 120 * s + sw, by - 190 * s), (hx + 190 * s, by)], fill=(226, 54, 58))
+    d.rounded_rectangle((hx - 215 * s, by - 34 * s, hx + 215 * s, by + 46 * s), int(40 * s), fill=(250, 248, 240))
+    d.ellipse((hx + 250 * s + sw - 40 * s, by - 130 * s, hx + 250 * s + sw + 40 * s, by - 50 * s), fill=(250, 248, 240))
     c.alpha_composite(lay)
-def golpe(c, x, y, T, t):
-    u = (T - t) / .45
-    if not 0 <= u < 1: return
-    d = ImageDraw.Draw(c)
-    for j in range(2): rr = 60 + 200 * u + j * 50; d.ellipse((x - rr, y - rr, x + rr, y + rr), outline=(255, 255, 255, int(200 * (1 - u))), width=8)
-    d.text((x, y - 120 - 60 * u), "TOC", font=font(F_BAL, 90), fill=(255, 255, 255, int(255 * (1 - u))), anchor="mm", stroke_width=8, stroke_fill=OL + (int(255 * (1 - u)),))
-def escena(T, kind="feliz", lid=None, z=1.06, sx=1.0, sy=1.0, cx=540, cy=900, hy=700, s=1.35):
-    c = _estudio().copy(); verde(c, kind, 540, hy, s, T, lid, sx, sy)
+def verde(c, kind, hx, hy, s, T, lid=None, dx=0.0, rot=0.0, hat=True):
+    hab = lid is not None and talk(lid, T); name = f"verde_{kind}_hab" if hab else f"verde_{kind}"
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); put(lay, name, hx + dx, hy + 498 * s, s)
+    if hat: gorro(lay, hx + dx, hy, s, T)
+    if rot: lay = lay.rotate(rot, resample=Image.BICUBIC, center=(hx, hy + 900 * s))
+    c.alpha_composite(lay)
+@lru_cache(1)
+def _sala_nav():
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(120 - 40 * k), int(34 - 10 * k), int(40 - 10 * k)))          # pared roja cálida
+    for x in range(0, W, 140): d.line((x, 0, x, 1500), fill=(108, 28, 34), width=6)
+    d.rectangle((40, 360, 360, 820), fill=(20, 30, 72)); d.rectangle((40, 360, 360, 820), outline=(240, 226, 200), width=18)    # ventana con nieve
+    d.line((200, 360, 200, 820), fill=(240, 226, 200), width=10); d.line((40, 590, 360, 590), fill=(240, 226, 200), width=10)
+    d.rectangle((0, 1460, W, H), fill=(110, 70, 46)); [d.line((0, y, W, y), fill=(92, 58, 38), width=5) for y in range(1520, H, 110)]
+    tx = 860                                                                                                                    # el árbol
+    for i, (yy, ww) in enumerate(((1460, 380), (1240, 320), (1020, 260), (820, 200), (640, 140))):
+        d.polygon([(tx - ww, yy), (tx, yy - 330), (tx + ww, yy)], fill=(26 + i * 4, 104 + i * 8, 64 + i * 4))
+    d.rectangle((tx - 40, 1460, tx + 40, 1560), fill=(96, 60, 36))
+    r = random.Random(2042)
+    for i in range(22):
+        x, y = tx + r.randint(-300, 300), r.randint(560, 1430); col = r.choice(((226, 60, 60), ORO, (80, 150, 230), (250, 250, 250)))
+        d.ellipse((x - 22, y - 22, x + 22, y + 22), fill=col)
+    estrella(im, tx, 330, 70, ORO, .1)
+    for i in range(7):                                                                                                          # guirnalda arriba
+        x = 40 + i * 170; d.arc((x - 20, 90, x + 170, 230), 0, 180, fill=(40, 120, 70), width=26)
+    for i in range(3): x = 160 + i * 300; d.rounded_rectangle((x, 1380, x + 170, 1500), 16, fill=((40, 120, 200), (226, 60, 60), ORO)[i]); d.rectangle((x + 70, 1380, x + 100, 1500), fill=CREMA)   # regalos
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((80, 380, 1000, 1500), fill=(255, 196, 120, 110)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(140)))
+    return im
+LUCES = [(860 + 290 * math.sin(i * 1.7) * (i / 30), 600 + i * 28) for i in range(30)]
+def nevada(c, T, n=70, seed=5):
+    d = ImageDraw.Draw(c); r = random.Random(seed)
+    for i in range(n):
+        x = r.uniform(0, W) + 30 * math.sin(T * .9 + i); sp = r.uniform(60, 140); y = (r.uniform(0, H) + T * sp) % H; rr = r.uniform(4, 11)
+        d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=(255, 255, 255, 210))
+def sala(T, kind="feliz", lid=None, hy=820, s=1.3, dx=0.0, rot=0.0):
+    c = _sala_nav().copy(); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); luces(ImageDraw.Draw(lay), LUCES, T, 12); c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(2)))
+    verde(c, kind, 540, hy, s, T, lid, dx, rot); calido(c, .5); nevada(c, T); motas(c, T, 12)
     return c
-def cristal(c, T): c.alpha_composite(_cristal())
 def pastilla(c, txt, cy, k=1.0, col=ROJO_N):
     if k <= 0: return
     f = font(F_BAL, int(96 * k)); d = ImageDraw.Draw(c); w = d.textlength(txt, font=f); pad = 46 * k
     d.rounded_rectangle((540 - w / 2 - pad, cy - 80 * k, 540 + w / 2 + pad, cy + 80 * k), int(80 * k), fill=col, outline=CREMA, width=int(10 * k))
     d.text((540, cy + 4 * k), txt, font=f, fill=CREMA, anchor="mm")
-# ---------------------------------------------------------------- L01 · «¡Toc, toc! ¿Hay alguien ahí?» (fotograma 0: la cara aplastada contra el cristal)
+def golpe(c, x, y, T, t):
+    u = (T - t) / .45
+    if not 0 <= u < 1: return
+    d = ImageDraw.Draw(c)
+    for j in range(2): rr = 50 + 180 * u + j * 46; d.ellipse((x - rr, y - rr, x + rr, y + rr), outline=(255, 255, 255, int(220 * (1 - u))), width=8)
+    d.text((x, y - 40 * u), "TOC", font=font(F_BAL, int(110 + 30 * u)), fill=ORO + (int(255 * (1 - u)),), anchor="mm", stroke_width=10, stroke_fill=OL + (int(255 * (1 - u)),))
+def casita(c, x, y, k):
+    """Casita de jengibre que aparece al decir «me cambié de casa»."""
+    if k <= 0: return
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); s = k
+    d.rectangle((x - 150 * s, y - 120 * s, x + 150 * s, y + 140 * s), fill=(176, 100, 46)); d.polygon([(x - 190 * s, y - 110 * s), (x, y - 290 * s), (x + 190 * s, y - 110 * s)], fill=(150, 80, 34))
+    for i in range(6): d.arc((x - 190 * s + i * 63 * s, y - 140 * s, x - 127 * s + i * 63 * s, y - 80 * s), 0, 180, fill=CREMA, width=int(12 * s))
+    d.rounded_rectangle((x - 45 * s, y + 10 * s, x + 45 * s, y + 140 * s), int(40 * s), fill=(226, 60, 60)); d.ellipse((x - 120 * s, y - 70 * s, x - 50 * s, y), fill=ORO); d.ellipse((x + 50 * s, y - 70 * s, x + 120 * s, y), fill=ORO)
+    for i, col in enumerate(((226, 60, 60), (60, 170, 90), ORO)): d.ellipse((x - 110 * s + i * 110 * s, y - 210 * s, x - 80 * s + i * 110 * s, y - 180 * s), fill=col)
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((x - 260 * s, y - 330 * s, x + 260 * s, y + 220 * s), fill=ORO + (90,)); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(50)))
+    c.alpha_composite(lay)
+def letrero(c, T, t0, dur=1.7):
+    """Letrero dorado de feria con foquitos: la cuenta se enciende letra a letra, al ritmo de la voz."""
+    txt = CUENTA; f = font(F_BAL, 98); d = ImageDraw.Draw(c); w = d.textlength(txt, font=f); x0, y0, x1, y1 = 540 - w / 2 - 60, 1080, 540 + w / 2 + 60, 1300
+    d.rounded_rectangle((x0 + 10, y0 + 16, x1 + 10, y1 + 16), 40, fill=(0, 0, 0, 120)); d.rounded_rectangle((x0, y0, x1, y1), 40, fill=(130, 24, 34)); d.rounded_rectangle((x0 + 16, y0 + 16, x1 - 16, y1 - 16), 30, outline=ORO, width=8)
+    n = int((x1 - x0) // 52)
+    for i in range(n):
+        for yy in (y0 + 8, y1 - 8):
+            on = (int(T * 8) + i) % 2 == 0; xx = x0 + 26 + i * 52; d.ellipse((xx - 11, yy - 11, xx + 11, yy + 11), fill=(255, 240, 180) if on else (180, 140, 60))
+    u = clamp((T - t0) / dur); k = int(round(len(txt) * u)); x = 540 - w / 2
+    for i, ch in enumerate(txt):
+        cw = d.textlength(ch, font=f)
+        if i < k:
+            g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).text((x + cw / 2, (y0 + y1) / 2), ch, font=f, fill=ORO + (200,), anchor="mm"); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(10)))
+            d = ImageDraw.Draw(c); d.text((x + cw / 2, (y0 + y1) / 2), ch, font=f, fill=(255, 246, 210), anchor="mm")
+        else: d.text((x + cw / 2, (y0 + y1) / 2), ch, font=f, fill=(96, 30, 36), anchor="mm")
+        x += cw
+def regalo(c, x, y, u, T):
+    """Caja de regalo que se abre y deja salir la etiqueta PARTE 1."""
+    d = ImageDraw.Draw(c); lid = ease(u)
+    d.rounded_rectangle((x - 190, y - 120, x + 190, y + 170), 18, fill=(40, 120, 200)); d.rectangle((x - 26, y - 120, x + 26, y + 170), fill=ORO)
+    ly = y - 160 - 160 * lid; d.rounded_rectangle((x - 214, ly, x + 214, ly + 70), 16, fill=(30, 100, 180)); d.rectangle((x - 26, ly, x + 26, ly + 70), fill=ORO)
+    if lid > .2:
+        k = clamp((lid - .2) / .8); ty = y - 120 - 210 * k; d.rounded_rectangle((x - 190 * k, ty - 70 * k, x + 190 * k, ty + 70 * k), int(30 * k), fill=CREMA, outline=ROJO_N, width=int(8 * k) or 1)
+        if k > .3: d.text((x, ty), "PARTE 1", font=font(F_BAL, int(84 * k)), fill=ROJO_N, anchor="mm")
+        chispas(c, x, ty, T, T - lid * .6, 7, 260, 2049)
+# ---------------------------------------------------------------- L01 · «¡Toc, toc! ¿Hay alguien ahí?» (fotograma 0: Mateo pegado a la pantalla, golpea el cristal)
 T_TOC1 = WW("L01", "toc") - .06; T_TOC2 = WW("L01", "toc", 1) - .06; T_HAY1 = WW("L01", "hay") - .12
 @esc(0)
 def toc(T, t0):
-    aplasta = .5 + .5 * math.cos(min(1, (T - T_TOC2) / .4) * math.pi) if T > T_TOC2 else 1.0
-    c = escena(T, "feliz", "L01", 1.0, 1.0 + .08 * aplasta, 1.0 - .05 * aplasta, hy=780, s=1.55)
-    vaho(c, 540, 1060, 240, 120, .8); palma(c, 250, 1250, .9); palma(c, 830, 1200, .9 * (1 if T > .1 else 0))
-    golpe(c, 250, 1050, T, T_TOC1); golpe(c, 830, 1000, T, T_TOC2); cristal(c, T)
-    c = view(c, 540, 900, 1.04 + .03 * math.sin(T * 9) * (T < T_HAY1))
+    c = sala(T, "feliz", "L01", 1000, 1.3); golpe(c, 260, 1180, T, T_TOC1); golpe(c, 820, 1120, T, T_TOC2)
+    sh = sum(18 * math.exp(-(T - t) * 10) for t in (T_TOC1, T_TOC2) if T >= t)
+    c = view(c, 540 + sh * math.sin(T * 90), 900 + sh * math.cos(T * 70), 1.04)
     rotulo(c, "¡TOC, TOC!", 556, 420, 110, VERDE_N, CREMA, -3, k=1)
     return c
 @esc(T_HAY1)
 def hay(T, t0):
-    c = escena(T, "neutral", "L01", hy=820, s=1.35); cristal(c, T); c = view(c, 560, 860, 1.08 + .06 * u_(T, t0, 1.5))
+    c = sala(T, "neutral", "L01", 1000, 1.15, 60 * math.sin(T * 3), -4 * math.sin(T * 3)); c = view(c, 560, 880, 1.06 + .05 * u_(T, t0, 1.5))
     k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "¿HAY ALGUIEN AHÍ?", 556, 420, 86, ROJO_N, CREMA, 3, k=k)
     return c
-# ---------------------------------------------------------------- L02 · «¡Soy Mateo! Me cambié de casa…» (dibuja una casita en el vaho)
+# ---------------------------------------------------------------- L02 · «¡Soy Mateo! Me cambié de casa…» (aparece la casita de jengibre)
 T_ME2 = WW("L02", "me") - .12
-CASITA = [_poli([(380, 1300), (380, 1100), (540, 980), (700, 1100), (700, 1300), (380, 1300)], 30, 2401, 2), _poli([(500, 1300), (500, 1200), (580, 1200), (580, 1300)], 12, 2402, 2)]
 @esc(S("L02") - .12)
 def soy(T, t0):
-    c = escena(T, "feliz", "L02", hy=780, s=1.3); vaho(c, 540, 1150, 330, 240, ease(u_(T, t0, .5)))
-    us = tramos(T, T_ME2, E("L02") + .1, 2, .02); tip = None
-    for i, pts in enumerate(CASITA): tip = dedo_traza(c, pts, us[i]) or tip
-    yema(c, tip if T < E("L02") + .1 else None); cristal(c, T); c = view(c, 540, 960, 1.04 + .04 * u_(T, t0, 2.5))
-    k = pop(T, t0 + .05, .22)
+    c = sala(T, "feliz", "L02", 1000, 1.15, -120 * ease(u_(T, T_ME2, .4))); casita(c, 800, 1240, back(u_(T, T_ME2 + .1, .35)) * .95)
+    c = view(c, 540, 940, 1.04 + .04 * u_(T, t0, 2.5)); k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "¡SOY MATEO!", 556, 420, 104, ORO, OL, -3, k=k)
     return c
-# ---------------------------------------------------------------- L03 · «Ahora vive en @mateo.escribe…» (la cuenta escrita con el dedo en el vaho)
+# ---------------------------------------------------------------- L03 · «Ahora vive en @mateo.escribe…» (el letrero dorado se enciende letra a letra)
 T_ARR3 = WW("L03", "@mateo") - .12; T_CADA3 = WW("L03", "cada") - .12
 @esc(S("L03") - .12)
 def vive(T, t0):
-    c = escena(T, "travieso", None, hy=720, s=1.15); vaho(c, 540, 1250, 480, 190, 1.0)
-    u = u_(T, T_ARR3, 1.7); f = font(F_BAL, 104); txt = CUENTA
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); d.text((540, 1250), txt, font=f, fill=(150, 72, 20, 255), anchor="mm", stroke_width=5, stroke_fill=(255, 255, 255, 220))
-    w = d.textlength(txt, font=f); x0 = 540 - w / 2; m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rectangle((0, 0, x0 + w * u, H), fill=255)
-    lay.putalpha(ImageChops.multiply(lay.getchannel("A"), m)); c.alpha_composite(lay)
-    if 0 < u < 1: yema(c, (x0 + w * u, 1280))
-    cristal(c, T); c = view(c, 540, 1000, 1.02 + .04 * u_(T, t0, 3))
+    c = sala(T, "travieso", None, 760, .95); letrero(c, T, T_ARR3, 1.6); c = view(c, 540, 1000, 1.02 + .04 * u_(T, t0, 3))
     k = pop(T, T_CADA3, .22)
     if k > 0: rotulo(c, "UN PEDACITO CADA NOCHE", 556, 420, 70, ROJO_N, CREMA, -3, k=k)
     return c
-# ---------------------------------------------------------------- L04 · «¡La parte uno ya está! Pero no le cuentes a nadie lo que pido…»
+# ---------------------------------------------------------------- L04 · «¡La parte uno ya está! Pero no le cuentes a nadie lo que pido…» (se abre el regalo)
 T_PERO4 = WW("L04", "pero") - .12
 @esc(S("L04") - .12)
 def parteuno(T, t0):
-    kind = "feliz" if T < T_PERO4 else "travieso"
-    c = escena(T, kind, "L04", hy=800, s=1.35); chispas(c, 560, 640, T, t0, 8, 320, 2041); cristal(c, T); c = view(c, 560, 880, 1.06 + .06 * u_(T, t0, 2.5))
-    rotulo(c, "¡LA PARTE 1 YA ESTÁ!", 556, 420, 84, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
-    pastilla(c, CUENTA, 1240, pop(T, t0 + .2, .3) if T < T_PERO4 else 1.0)
-    k = pop(T, T_PERO4, .22)
-    if k > 0: rotulo(c, "¡ES SECRETO!", 556, 544, 70, ORO, OL, -3, k=k)
+    if T < T_PERO4:
+        c = sala(T, "feliz", "L04", 760, .95); regalo(c, 540, 1300, u_(T, t0 + .2, .7), T); c = view(c, 540, 1000, 1.02 + .04 * u_(T, t0, 2))
+        rotulo(c, "¡LA PARTE 1 YA ESTÁ!", 556, 420, 84, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    else:
+        c = sala(T, "travieso", "L04", 1000, 1.2); c = view(c, 560, 900, 1.08 + .05 * u_(T, T_PERO4, 2))
+        rotulo(c, "¡ES SECRETO!", 556, 420, 104, ORO, OL, -3, k=pop(T, T_PERO4, .22) or .01)
+        pastilla(c, CUENTA, 1540, .85)
     return c
-# ---------------------------------------------------------------- L05 · «¿Vienes a verme? ¡Escribe "ya voy" en los comentarios!» (choca la mano contra el cristal)
+# ---------------------------------------------------------------- L05 · «¿Vienes a verme? ¡Escribe "ya voy" en los comentarios!»
 T_ESC5 = WW("L05", "escribe") - .12
 @esc(S("L05") - .12)
 def yavoy(T, t0):
-    c = escena(T, "feliz", "L05", hy=800, s=1.35); palma(c, 760, 1160, ease(u_(T, T_ESC5 - .2, .3)) * 1.1); golpe(c, 760, 960, T, T_ESC5 + .1)
-    cristal(c, T); c = view(c, 560, 900, 1.04 + .05 * u_(T, t0, 3))
+    c = sala(T, "feliz", "L05", 1000, 1.15, 0, 5 * math.sin(T * 6) * (T > T_ESC5)); c = view(c, 560, 900, 1.04 + .05 * u_(T, t0, 3))
     rotulo(c, "¿VIENES A VERME?", 556, 420, 90, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
     k = pop(T, T_ESC5, .25)
     if k > 0: rotulo(c, "COMENTA «YA VOY»", 556, 544, 80, ORO, OL, 3, k=k)
+    pastilla(c, CUENTA, 1540, .85 * pop(T, t0 + .3, .3))
     return c
 T_HUD = 1e9
 DIA_T[:] = []
