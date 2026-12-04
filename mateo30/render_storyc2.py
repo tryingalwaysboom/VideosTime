@@ -125,11 +125,11 @@ T2 = S("S02") - .12; TCUE = WW("S02", "propia") - .12; TARR = WW("S02", "@mateo"
 def sc_cuenta(T):
     """«Sí, mi amor. Ahora Mateo tiene su propia cuenta: @mateo.escribe»: zoom al perfil real hasta el @."""
     c = V._ventana().copy(); V.oscurecer(c, NOCHE, 130); nieve(c, T)
-    z = .95 + .35 * ease(u_(T, TCUE, 1.2))
-    paste_phone(c, 540 + 90 * (z - .95), 950 + 260 * (z - .95), z, 0)
+    z = .92 + .18 * ease(u_(T, TCUE, 1.2))
+    paste_phone(c, 540, 860 + 200 * (z - .92), z, 0)
     if T >= TARR:
         kk = pop(T, TARR, .3); dd = ImageDraw.Draw(c)
-        rotulo(c, "@mateo.escribe", 540, 1180, 92, ROJO_N, CREMA, -3, k=kk)
+        rotulo(c, "@mateo.escribe", 540, 1210, 92, ROJO_N, CREMA, -3, k=kk)
     kr = pop(T, TCUE, .25)
     if kr > 0: rotulo(c, "¡SU PROPIA CUENTA!", 540, 300, 76, ORO, OL, 3, k=kr)
     return c
@@ -158,10 +158,12 @@ def sc_feliz(T):
 
 def sc_sigue(T):
     """«¿Me sigues? Así no te pierdes mi carta.»: el perfil real con el + de seguir latiendo y aros que invitan a tocarlo."""
-    c = sala("timido", 860, 1300, .62, T, "S04", blur=10); V.oscurecer(c, NOCHE, 60); nieve(c, T, 25, 4)
-    paste_phone(c, 470, 960, .98, -2)
+    c = sala(None, 0, 0, 1, T, blur=10); V.oscurecer(c, NOCHE, 60); nieve(c, T, 25, 4)
+    hab = talk("S04", T); V.put(c, "nav_feliz_hab" if hab else "nav_feliz", 860, 1150 + 498 * .55, .55)
+    if hab: V.mouth(c, 860, 1150 + 150 * .55, T, True, int(26 * .55))
+    paste_phone(c, 440, 960, .92, -2)
     # el + del avatar en la captura: (1003, 305) sobre 1080 de ancho → posición dentro del móvil
-    sx = 760 / PERF.width; px = 470 - _PH.width * .98 / 2 + (30 + 1003 * sx) * .98; py = 960 - _PH.height * .98 / 2 + (110 + 305 * sx) * .98
+    sx = 760 / PERF.width; px = 440 - _PH.width * .92 / 2 + (30 + 1003 * sx) * .92; py = 960 - _PH.height * .92 / 2 + (110 + 305 * sx) * .92
     dd = ImageDraw.Draw(c); u = ((T - TSIG) % .9) / .9; rr = 40 + 90 * u
     dd.ellipse((px - rr, py - rr, px + rr, py + rr), outline=ORO + (int(255 * (1 - u)),), width=9)
     kr = pop(T, TSIG, .25)
