@@ -1,0 +1,336 @@
+# ================================================================ «LA CARTA DE MATEO» · DÍA 3 — «La D despegada» (ganó QUE CONTESTE ÉL)
+# UN SOLO lugar y momento: el piso de la sala, junto al nacimiento, de noche, con el crayón dorado. Práctica en papel de estraza.
+# Cero relleno: nada de «ayer», «esta mañana» ni «faltan N noches» en la voz. La votación solo en un rótulo (L13).
+ORO_C = (232, 178, 40); ORO_O = (120, 78, 20); ESTRAZA = (214, 178, 132); ESTRAZA_D = (178, 140, 96); MADERA = (150, 96, 58); MADERA_D = (118, 72, 42)
+def crayon(c, items, w=22):
+    grafito(c, items, w + 10, ORO_O); return grafito(c, items, w, ORO_C)
+def mano_crayon(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2):
+    """La mano de Mateo con el crayón dorado (entra desde abajo a la derecha). Sin contornos negros."""
+    K = 2; n = int(1150 * s); lay = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); q = lambda *v: tuple(a * s * K for a in v)
+    man2 = tuple(int(v * .78) for v in manga)
+    d.line(q(560, 600, 1200, 1240), fill=man2, width=int(292 * s * K)); d.line(q(560, 600, 1200, 1240), fill=manga, width=int(268 * s * K))
+    d.line(q(505, 545, 560, 600), fill=(250, 244, 230), width=int(300 * s * K))
+    d.polygon([q(48, 48), q(140, 96), q(96, 140)], fill=ORO_O)                                                          # la punta del crayón
+    d.line(q(110, 110, 520, 520), fill=(176, 120, 20), width=int(88 * s * K)); d.line(q(114, 106, 516, 508), fill=ORO_C, width=int(68 * s * K))
+    d.line(q(250, 250, 380, 380), fill=(120, 70, 14), width=int(90 * s * K))                                               # la etiqueta
+    d.line(q(170, 150, 460, 440), fill=(255, 240, 190), width=int(12 * s * K))
+    d.ellipse(q(250, 262, 632, 644), fill=PIEL_S); d.ellipse(q(260, 270, 620, 630), fill=PIEL)
+    for a, b in ((250, 470), (300, 548), (368, 606)): d.ellipse(q(a - 62, b - 62, a + 62, b + 62), fill=PIEL_S); d.ellipse(q(a - 55, b - 58, a + 55, b + 50), fill=PIEL)
+    d.line(q(262, 240, 372, 330), fill=PIEL_S, width=int(104 * s * K)); d.ellipse(q(210, 188, 314, 292), fill=PIEL_S)
+    d.line(q(262, 240, 372, 330), fill=PIEL, width=int(90 * s * K)); d.ellipse(q(217, 195, 307, 285), fill=PIEL); d.ellipse(q(228, 204, 270, 246), fill=(252, 220, 196))
+    d.ellipse(q(300, 330, 440, 452), fill=PIEL_S); d.ellipse(q(306, 336, 434, 446), fill=PIEL)
+    lay = lay.resize((n, n), Image.LANCZOS)
+    c.alpha_composite(lay, (int(tip[0] - 58 * s + tiembla * math.sin(T * 31)), int(tip[1] - 58 * s + tiembla * math.cos(T * 27))))
+# ---- las letras: la D bien, la D despegada («IO») y la D con panza chiquita («P»)
+def palo(x, top, base, seed): return _poli([(x, top), (x, base)], 8, seed, 1.4)
+def panza(x, top, base, w, seed, j=1.6):
+    cy, ry = (top + base) / 2, (base - top) / 2
+    return _poli([(x + w * math.cos(a), cy + ry * math.sin(a)) for a in [(-math.pi / 2 + math.pi * i / 22) for i in range(23)]], 30, seed, j)
+def Dd(x, base, h, w, seed): return [palo(x, base - h, base, seed), panza(x, base - h, base, w, seed + 1)]
+def IO(x, base, h, w, seed):
+    cx, cy, r = x + w + 60, base - h / 2, h * .36
+    return [palo(x, base - h, base, seed), _poli([(cx + r * math.cos(a), cy + r * math.sin(a)) for a in [(-math.pi / 2 + 2 * math.pi * i / 30) for i in range(31)]], 40, seed + 1, 2.0)]
+def Pp(x, base, h, w, seed): return [palo(x, base - h, base, seed), panza(x, base - h, base - h * .5, w * .8, seed + 1)]
+# ---- el papel de estraza (para practicar), en el piso de madera
+@lru_cache(1)
+def _piso3():
+    im = Image.new("RGBA", (W, H), MADERA + (255,)); d = ImageDraw.Draw(im); r = random.Random(303)
+    for y in range(0, H, 150):
+        d.line((0, y, W, y), fill=MADERA_D, width=6); off = r.randint(0, 400)
+        for x in range(-off, W, 520): d.line((x, y, x, y + 150), fill=MADERA_D, width=4)
+        for i in range(10): yy = y + r.randint(12, 138); d.line((r.randint(0, W), yy, r.randint(0, W), yy + r.randint(-3, 3)), fill=(162, 106, 66), width=2)
+    for x, y, col in ((70, 300, (255, 90, 80)), (1010, 420, ORO), (60, 1500, (110, 220, 140)), (1020, 1700, (120, 180, 255)), (980, 240, (255, 90, 80))):
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((x - 60, y - 60, x + 60, y + 60), fill=col + (150,)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(30)))
+    for i in range(40): x, y = r.randint(0, 260), r.randint(0, 200); d.line((x, y, x + r.randint(-30, 30), y + r.randint(10, 40)), fill=(214, 186, 90), width=4)   # paja del nacimiento
+    return im
+EX0, EY0, EX1, EY1 = 130, 620, 950, 1210
+@lru_cache(1)
+def _estraza():
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).polygon([(EX0 + 14, EY0 + 24), (EX1 + 18, EY0 + 10), (EX1 + 10, EY1 + 26), (EX0 + 20, EY1 + 34)], fill=(40, 20, 6, 150)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(im); d.polygon([(EX0, EY0), (EX1, EY0 - 14), (EX1 - 6, EY1), (EX0 + 8, EY1 + 10)], fill=ESTRAZA); r = random.Random(304)
+    for i in range(500): x, y = r.randint(EX0 + 10, EX1 - 10), r.randint(EY0 + 10, EY1 - 10); d.point((x, y), fill=ESTRAZA_D)
+    d.line((EX0 + 30, EY0 + 40, EX1 - 40, EY0 + 26), fill=(196, 40, 40), width=8)                                       # el listón rojo del regalo
+    return im
+DX, DB, DH, DW = 430, 1110, 380, 230          # la D del papel de estraza: x del palo, línea base, alto, ancho de la panza
+def estraza(T, items=(), mano_=None, tipx=None, brillo=0.0):
+    c = _piso3().copy(); lay = _estraza().copy()
+    if brillo > 0 and items:
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, items, 56, ORO); g = g.filter(ImageFilter.GaussianBlur(16)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
+    tip = crayon(lay, items); c.alpha_composite(lay)
+    if tipx is not None: tip = tipx
+    if tip and mano_: mano_crayon(c, tip, T)
+    return c, tip
+def punto(c, x, y, k, col=ORO):
+    if k <= 0: return
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((x - 70 * k, y - 70 * k, x + 70 * k, y + 70 * k), fill=col + (160,)); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(18)))
+    ImageDraw.Draw(c).ellipse((x - 26 * k, y - 26 * k, x + 26 * k, y + 26 * k), fill=CREMA, outline=ORO, width=6)
+def etiqueta(c, txt, x, y, k=1.0, col=CREMA):
+    if k <= 0: return
+    d = ImageDraw.Draw(c); f = font(F_BAL, int(64 * k)); d.text((x, y), txt, font=f, fill=col, anchor="mm", stroke_width=7, stroke_fill=OL)
+# ---- la carta en el piso: NA (plumón verde, del camión) + D y A (crayón dorado, hoy)
+DAB = (760, 548, 150, 96, 690, 120)          # línea base, x del palo de la D, alto, ancho de la panza, centro x de la A, ancho de la A
+def da_items(us=(1, 1, 1, 1, 1)):
+    S_ = Dd(DAB[1], DAB[0], DAB[2], DAB[3], 3301) + LN("A", DAB[4], DAB[0], DAB[2], DAB[5], 3310)
+    return [(st, us[i]) for i, st in enumerate(S_)]
+def carta_piso(T, da=None, mano_=False, brillo=0.0, rot=0):
+    c = _piso3().copy(); lay = _carta().copy(); grafito(lay, firma()); estrella(lay, 870, 1170, 52, ORO, .2)
+    plumon(lay, NA_items(), 20); tip = None
+    if da:
+        if brillo > 0:
+            g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, [(st, 1) for st, _ in NA_items()] + da, 50, ORO); g = g.filter(ImageFilter.GaussianBlur(14)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
+            plumon(lay, NA_items(), 20)
+        tip = crayon(lay, da, 18)
+    if rot: lay = lay.rotate(rot, resample=Image.BICUBIC, center=(540, 930))
+    c.alpha_composite(lay)
+    if tip and mano_: mano_crayon(c, tip, T, .7)
+    return c, tip
+# ---- la sala de noche: el nacimiento, el árbol desenfocado y un cojín rojo en primer plano
+@lru_cache(2)
+def _sala3(blur=0):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(58 + 40 * k), int(36 + 22 * k), int(52 + 10 * k)))
+    r = random.Random(305)
+    for i in range(46):                                                                                                    # luces del árbol (bokeh)
+        x, y = r.randint(560, 1080), r.randint(200, 1100); col = r.choice((ORO, (255, 90, 80), (110, 220, 140), (120, 180, 255))); rr = r.randint(18, 46)
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((x - rr, y - rr, x + rr, y + rr), fill=col + (120,)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(10)))
+    d = ImageDraw.Draw(im); d.rectangle((0, 1180, W, H), fill=MADERA); [d.line((0, y, W, y), fill=MADERA_D, width=5) for y in range(1240, H, 120)]
+    d.rounded_rectangle((40, 900, 560, 1200), 20, fill=(96, 120, 64)); d.rounded_rectangle((40, 900, 560, 940), 20, fill=(120, 150, 80))      # base de musgo
+    d.polygon([(110, 920), (300, 700), (490, 920)], fill=(120, 74, 40)); d.polygon([(90, 930), (300, 680), (510, 930), (480, 940), (300, 720), (120, 940)], fill=(214, 186, 90))  # el pesebre y su techo de paja
+    d.rectangle((150, 920, 450, 1100), fill=(92, 56, 30)); d.rectangle((180, 950, 420, 1100), fill=(60, 36, 22))
+    for x, h_, col in ((230, 120, (160, 90, 110)), (300, 70, (240, 230, 210)), (370, 130, (90, 110, 160))): d.rounded_rectangle((x - 30, 1100 - h_, x + 30, 1100), 26, fill=col); d.ellipse((x - 22, 1100 - h_ - 40, x + 22, 1100 - h_ + 4), fill=(230, 190, 150))
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((200, 540, 400, 740), fill=ORO + (150,)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(30)))
+    estrella(im, 300, 650, 48, ORO, .2)
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    return im
+@lru_cache(2)
+def _cojin(blur=0):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((-60, 1460, 1140, 2100), 160, fill=(150, 30, 40)); d.rounded_rectangle((-50, 1472, 1130, 2100), 150, fill=(196, 44, 54))
+    for x in range(40, W, 120): d.line((x, 1500, x + 60, 1560), fill=(230, 210, 190), width=6); d.line((x + 60, 1500, x, 1560), fill=(230, 210, 190), width=6)   # bordado
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    return im
+def sala3(T, blur=0, gente=None):
+    c = _sala3(blur).copy()
+    if gente: gente(c)
+    c.alpha_composite(_cojin(min(blur, 4)))
+    return c
+def manos_tapan(c, T, u):
+    """«¡Tápate los ojos!»: tus dos manos suben y tapan la cámara; entre los dedos se ve lo que pasa. Sin contornos negros."""
+    if u <= 0: return
+    y0 = H + 200 - (H + 200 - 0) * ease(clamp(u)); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for sg, cx in ((-1, 300), (1, 780)):
+        d.rounded_rectangle((cx - 230, y0 + 900, cx + 230, y0 + 2200), 160, fill=(222, 164, 130)); d.rounded_rectangle((cx - 220, y0 + 910, cx + 220, y0 + 2200), 150, fill=(240, 186, 150))
+        for i, (dx, L) in enumerate(((-165, 560), (-60, 720), (55, 690), (160, 560))):
+            x = cx + sg * dx; d.rounded_rectangle((x - 44, y0 + 960 - L, x + 44, y0 + 1000), 44, fill=(222, 164, 130)); d.rounded_rectangle((x - 38, y0 + 966 - L, x + 38, y0 + 1000), 38, fill=(240, 186, 150))
+            d.ellipse((x - 22, y0 + 980 - L, x + 22, y0 + 1020 - L), fill=(250, 214, 196))
+    c.alpha_composite(lay)
+def _chips3(c, T, t_q, t_o):
+    k = pop(T, t_q + .05, .25)
+    if k > 0: rotulo(c, "¿QUE LA ABUELA OPINE…", 556, 420, 70, VERDE_N, CREMA, -3, k=k)
+    k = pop(T, t_o, .25)
+    if k > 0: rotulo(c, "…O QUE NO SE META?", 556, 544, 70, ROJO_N, CREMA, 3, k=k)
+
+# ---------------------------------------------------------------- 1 · gancho: tu hijo quiso escribir una D… y le salieron dos letras: una I y una O (la «IO» desde el fotograma 0)
+T_DOS1 = WW("L01", "dos") - .12; T_I1 = WW("L01", "i") - .05; T_O1 = WW("L01", "o") - .05
+IOS = IO(DX - 80, DB, DH, DW - 60, 3101)
+@esc(0)
+def gancho3(T, t0):
+    us = tramos(T, -.3, T_DOS1 - .2, 2, .1); c, tip = estraza(T, [(st, us[i]) for i, st in enumerate(IOS)], "c"); c = view(c, 560, 930, 1.3 - .08 * u_(T, 0, T_DOS1))
+    return c
+@esc(T_DOS1)
+def io3(T, t0):
+    c, _ = estraza(T, [(st, 1) for st in IOS]); etiqueta(c, "I", DX - 80, DB + 80, pop(T, T_I1, .2), ORO); etiqueta(c, "O", DX + DW + 60, DB + 80, pop(T, T_O1, .2), ORO)
+    c = view(c, 560, 960, 1.18 + .05 * u_(T, t0, 2))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "¿«IO»?", 556, 420, 100, ROJO_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 2 · «¡Se me despegó la panza!»
+@esc(S("L02") - .12)
+def despego3(T, t0):
+    def g(c): nav(c, "enojado", 640, 780, 1.3, T, "L02")
+    c = sala3(T, 6, g); c = view(c, 600, 900, 1.06 + .05 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡SE ME DESPEGÓ LA PANZA!»", 556, 420, 60, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 3 · la D es un palo y una panza. Pero la panza va pegada, de arriba hasta abajo (EL OBJETIVO)
+T_PERO3 = WW("L03", "pero") - .12
+DOK = Dd(DX, DB, DH, DW, 3120)
+@esc(S("L03") - .15)
+def dpp3(T, t0):
+    us = tramos(T, t0 + .25, T_PERO3 - .2, 2, .15); c, _ = estraza(T, [(st, us[i]) for i, st in enumerate(DOK)], "c")
+    etiqueta(c, "PALO", DX - 110, DB - DH / 2, pop(T, t0 + .4, .2)); etiqueta(c, "PANZA", DX + DW + 30, DB - DH - 50, pop(T, T_PERO3 - .5, .2))
+    c = view(c, 540, 940, 1.15)
+    rotulo(c, "LA D = PALO + PANZA", 556, 420, 84, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+@esc(T_PERO3)
+def pegada3(T, t0):
+    c, _ = estraza(T, [(st, 1) for st in DOK], brillo=.4); punto(c, DX, DB - DH, pop(T, t0 + .3, .25)); punto(c, DX, DB, pop(T, t0 + .9, .25))
+    c = view(c, 520, 940, 1.22 + .05 * u_(T, t0, 2.5))
+    rotulo(c, "LA D = PALO + PANZA", 556, 420, 84, ORO, OL, -3, k=1)
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "LA PANZA VA PEGADA", 556, 544, 66, VERDE_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 4 · solo le faltan dos letras para la palabra que no deja leer a nadie (el misterio, abierto pronto)
+T_PAL4 = WW("L04", "para") - .12
+def huecos(c, k):
+    if k <= 0: return
+    d = ImageDraw.Draw(c)
+    for x in (DAB[1] + 50, DAB[4]): d.rounded_rectangle((x - 60, DAB[0] - 160, x + 60, DAB[0] + 10), 16, outline=ORO, width=int(8 * k))
+@esc(S("L04") - .15)
+def faltan3(T, t0):
+    c, _ = carta_piso(T); huecos(c, pop(T, t0 + .3, .3)); c = view(c, 480, 760, 1.32 + .05 * u_(T, t0, 2))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "«NA _ _»", 556, 420, 100, ORO, OL, -3, k=k)
+    return c
+@esc(T_PAL4)
+def nadie3(T, t0):
+    def g(c): nav(c, "travieso", 600, 760 + 10 * math.sin(T * 5), 1.35, T)
+    c = sala3(T, 6, g); c = view(c, 580, 880, 1.06 + .05 * u_(T, t0, 2)); k = pop(T, t0 + .2, .22)
+    if k > 0: rotulo(c, "NO DEJA LEER A NADIE", 556, 420, 70, ROJO_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 5 · otro intento: la panza le sale chiquita, como una P
+T_COMO5 = WW("L05", "como") - .12
+PPS = Pp(DX, DB, DH, DW, 3130)
+@esc(S("L05") - .15)
+def intento3(T, t0):
+    us = tramos(T, t0 + .25, T_COMO5 - .1, 2, .1); c, tip = estraza(T, [(st, us[i]) for i, st in enumerate(PPS)], "c"); c = view(c, 560, 940, 1.26)
+    k = pop(T, T_COMO5, .22)
+    if k > 0: rotulo(c, "¿UNA P?", 556, 420, 110, ROJO_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 6 · «¡Esa es la P de papá!» (primera pista, sin desvelar nada)
+@esc(S("L06") - .12)
+def papa3(T, t0):
+    def g(c): calido(c, ease(u_(T, t0, .6))); nav(c, "feliz", 600, 760, 1.4, T, "L06")
+    c = sala3(T, 7, g); motas(c, T, 12); c = view(c, 580, 870, 1.06 + .06 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡ES LA P DE PAPÁ!»", 556, 420, 74, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 7 · paso uno: el palo, de arriba hacia abajo. Paso dos: regresas arriba, sin despegar (directo, sin anunciar)
+T_PA1 = S("L07") - .15; T_PA2 = WW("L07", "paso", 1) - .12; T_PA3 = S("L08") - .15; T_TRU8 = WW("L08", "el", 1) - .12
+DG = Dd(DX, DB, DH, DW, 3140)
+def _ud(T): return [u_(T, T_PA1 + .55, T_PA2 - T_PA1 - .7), u_(T, T_PA3 + .5, T_TRU8 - T_PA3 - .6)]
+def _guiada3(T, brillo=0.0):
+    us = _ud(T); its = [(st, us[i]) for i, st in enumerate(DG)]
+    if us[0] < 1: tip = parcial(DG[0], max(us[0], .001))[-1]
+    elif T < T_PA3 + .5: tip = (DX, DB - (DH) * ease(u_(T, T_PA2 + .5, T_PA3 - T_PA2 - .6)))        # paso dos: el crayón regresa arriba, sin despegar
+    elif us[1] < 1: tip = parcial(DG[1], max(us[1], .001))[-1]
+    else: tip = (DX, DB)
+    return estraza(T, its, "c", tipx=tip, brillo=brillo)
+@esc(T_PA1, True)
+def paso1_3(T, t0):
+    c, _ = _guiada3(T); c = view(c, 470, 940, 1.4)
+    rotulo(c, "PASO 1", 556, 420, 100, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .5, .22)
+    if k > 0: rotulo(c, "EL PALO, HACIA ABAJO", 556, 544, 62, CREMA, OL, -3, k=k)
+    return c
+@esc(T_PA2, True)
+def paso2_3(T, t0):
+    c, _ = _guiada3(T); flecha_up(c, DX - 90, DB - 20, DB - DH + 40, u_(T, t0 + .3, .7)); c = view(c, 470, 940, 1.4)
+    rotulo(c, "PASO 2", 556, 420, 100, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .45, .22)
+    if k > 0: rotulo(c, "REGRESAS ARRIBA, SIN DESPEGAR", 556, 544, 52, CREMA, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 8 · paso tres: una panza grande que baja hasta el final del palo. El truco: la panza toca el palo dos veces
+@esc(T_PA3, True)
+def paso3_3(T, t0):
+    c, _ = _guiada3(T); c = view(c, 560, 940, 1.36)
+    rotulo(c, "PASO 3", 556, 420, 100, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .45, .22)
+    if k > 0: rotulo(c, "UNA PANZA GRANDE, HASTA ABAJO", 556, 544, 52, CREMA, OL, -3, k=k)
+    return c
+@esc(T_TRU8)
+def truco3(T, t0):
+    c, _ = estraza(T, [(st, 1) for st in DG], brillo=.5); punto(c, DX, DB - DH, pop(T, t0 + .5, .25)); punto(c, DX, DB, pop(T, t0 + 1.1, .25))
+    etiqueta(c, "1", DX - 70, DB - DH - 10, pop(T, t0 + .5, .2), ORO); etiqueta(c, "2", DX - 70, DB + 10, pop(T, t0 + 1.1, .2), ORO)
+    c = view(c, 520, 930, 1.18 + .05 * u_(T, t0, 2.5))
+    rotulo(c, "EL TRUCO:", 556, 420, 92, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .3, .22)
+    if k > 0: rotulo(c, "TOCA EL PALO 2 VECES", 556, 544, 64, VERDE_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 9 · «¡No veas, mami! ¡Tápate los ojos!» → tus manos tapan la cámara; entre los dedos, él escribe D y A en la carta
+T_TAPA9 = WW("L09", "tápate") - .12; T_FIN9 = S("L10") - .1
+def _uda(T): return tramos(T, S("L09") + .4, T_FIN9 + .2, 5, .03)
+@esc(S("L09") - .12)
+def noveas3(T, t0):
+    c, tip = carta_piso(T, da_items(_uda(T)), True); c = view(c, 600, 780, 1.42)
+    manos_tapan(c, T, u_(T, T_TAPA9, .45) * .92)
+    k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡NO VEAS, MAMI!»", 556, 420, 80, ROJO_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 10 · conclusión: la D: palo abajo, regresas arriba, panza grande. Pegada, nunca suelta (antes del giro)
+T_PEG10 = WW("L10", "pegada") - .12
+@esc(S("L10") - .1)
+def concl3a(T, t0):
+    c, _ = estraza(T, [(st, 1) for st in DG], brillo=.4)
+    for i, (x, y, tt) in enumerate(((DX - 80, DB - DH / 2, t0 + .4), (DX - 80, DB - DH - 40, t0 + 1.1), (DX + DW + 60, DB - DH / 2, t0 + 1.8))): num(c, i + 1, x, y, pop(T, tt, .2))
+    c = view(c, 520, 930, 1.12 + .05 * u_(T, t0, 3))
+    rotulo(c, "LA D:", 556, 420, 96, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .4, .22)
+    if k > 0: rotulo(c, "PALO · ARRIBA · PANZA", 556, 544, 62, CREMA, OL, 3, k=k)
+    return c
+@esc(T_PEG10)
+def nada3(T, t0):
+    c, _ = carta_piso(T, da_items(), brillo=.6 + .4 * math.sin(T * 5)); chispas(c, 520, 690, T, t0 + .05, 8, 300, 331); c = view(c, 480, 760, 1.3 + .05 * u_(T, t0, 2.5))
+    rotulo(c, "PEGADA, NUNCA SUELTA", 556, 420, 70, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    return c
+
+# ---------------------------------------------------------------- 11 · la abuela se asoma… y lee la primera palabra en voz alta
+T_LEE11 = WW("L11", "lee") - .12
+@esc(S("L11") - .15)
+def asoma3(T, t0):
+    def g(c): nav(c, "neutral", 380, 800, 1.1, T); abuela(c, "sonrie", 1180 - 380 * ease(u_(T, t0 + .1, .9)), 700, 1.15, T)
+    c = sala3(T, 4, g); c = view(c, 560, 920, 1.04 + .04 * u_(T, t0, 2))
+    return c
+@esc(T_LEE11)
+def lee3(T, t0):
+    c, _ = carta_piso(T, da_items(), brillo=.3); c = view(c, 480, 760, 1.3 + .06 * ease(u_(T, t0, 2)))
+    k = pop(T, t0 + .3, .25)
+    if k > 0: rotulo(c, "«NADA»", 556, 420, 120, ORO, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 12 · abuela: «¿Nada? ¿No le vas a pedir nada a Santa?»
+@esc(S("L12") - .12)
+def abuela3(T, t0):
+    def g(c): abuela(c, "sorpresa", 560, 700, 1.45, T, "L12")
+    c = sala3(T, 7, g); c = view(c, 560, 860, 1.04 + .05 * u_(T, t0, 2.5))
+    return c
+
+# ---------------------------------------------------------------- 13 · Mateo, él solo: «Nada. Ya verás.» (ganó QUE CONTESTE ÉL: solo rótulo, sin voz)
+@esc(S("L13") - .12)
+def yaveras3(T, t0):
+    def g(c): calido(c, .7); nav(c, "travieso", 560, 760, 1.45, T, "L13")
+    c = sala3(T, 7, g); c = view(c, 560, 880, 1.06 + .06 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "GANÓ: QUE CONTESTE ÉL", 556, 420, 60, VERDE_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 14 · abuela: «Así no se le escribe a Santa, mi amor.»
+@esc(S("L14") - .12)
+def asi3(T, t0):
+    def g(c): nav(c, "timido", 330, 860, 1.0, T); abuela(c, "habla", 760, 700, 1.25, T, "L14")
+    c = sala3(T, 5, g); c = view(c, 560, 940, 1.04 + .05 * u_(T, t0, 2.5))
+    return c
+
+# ---------------------------------------------------------------- 15 · ¿dejas que la abuela le diga cómo escribirla… o le pides que no se meta? (acaba aquí)
+T_Q15 = S("L15") - .1; T_O15 = WW("L15", "o") - .12
+@esc(T_Q15)
+def opine3(T, t0):
+    def g(c): abuela(c, "sonrie", 600, 680, 1.4, T)
+    c = sala3(T, 7, g); c = view(c, 580, 860, 1.04 + .05 * u_(T, t0, 2)); _chips3(c, T, T_Q15, T_O15)
+    return c
+@esc(T_O15)
+def nosemeta3(T, t0):
+    def g(c): calido(c); nav(c, "timido", 560, 760, 1.45, T)
+    c = sala3(T, 7, g); c = view(c, 560, 880, 1.06 + .06 * u_(T, t0, 2)); _chips3(c, T, T_Q15, T_O15)
+    return c
+
+T_HUD = S("L02") - .1
+DIA_T[:] = [(T_FIN9 - .2, DIAS_FALTAN, "NADA")]
+_BARRAS.clear()
+SC.sort(key=lambda x: x[0])
