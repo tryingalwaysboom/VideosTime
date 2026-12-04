@@ -1960,6 +1960,7 @@ def gorro(c, hx, hy, s, T=0.0):
 def verde(c, kind, hx, hy, s, T, lid=None, dx=0.0, rot=0.0, hat=True):
     hab = lid is not None and talk(lid, T); name = f"verde_{kind}_hab" if hab else f"verde_{kind}"
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); put(lay, name, hx + dx, hy + 498 * s, s)
+    if hab: mouth(lay, hx + dx, hy + 150 * s, T, True, int(34 * s))
     if hat: gorro(lay, hx + dx, hy, s, T)
     if rot: lay = lay.rotate(rot, resample=Image.BICUBIC, center=(hx, hy + 900 * s))
     c.alpha_composite(lay)
@@ -2004,7 +2005,7 @@ def golpe(c, x, y, T, t):
     u = (T - t) / .45
     if not 0 <= u < 1: return
     d = ImageDraw.Draw(c)
-    for j in range(2): rr = 50 + 180 * u + j * 46; d.ellipse((x - rr, y - rr, x + rr, y + rr), outline=(255, 255, 255, int(220 * (1 - u))), width=8)
+    for j in range(2): rr = 40 + 110 * u + j * 36; d.ellipse((x - rr, y - rr, x + rr, y + rr), outline=(255, 255, 255, int(220 * (1 - u))), width=8)
     d.text((x, y - 40 * u), "TOC", font=font(F_BAL, int(110 + 30 * u)), fill=ORO + (int(255 * (1 - u)),), anchor="mm", stroke_width=10, stroke_fill=OL + (int(255 * (1 - u)),))
 def casita(c, x, y, k):
     """Casita de jengibre que aparece al decir «me cambié de casa»."""
@@ -2045,7 +2046,7 @@ def regalo(c, x, y, u, T):
 T_TOC1 = WW("L01", "toc") - .06; T_TOC2 = WW("L01", "toc", 1) - .06; T_HAY1 = WW("L01", "hay") - .12
 @esc(0)
 def toc(T, t0):
-    c = sala(T, "feliz", "L01", 1000, 1.3); golpe(c, 260, 1180, T, T_TOC1); golpe(c, 820, 1120, T, T_TOC2)
+    c = sala(T, "feliz", "L01", 1000, 1.3); golpe(c, 190, 1220, T, T_TOC1); golpe(c, 880, 1160, T, T_TOC2)
     sh = sum(18 * math.exp(-(T - t) * 10) for t in (T_TOC1, T_TOC2) if T >= t)
     c = view(c, 540 + sh * math.sin(T * 90), 900 + sh * math.cos(T * 70), 1.04)
     rotulo(c, "¡TOC, TOC!", 556, 420, 110, VERDE_N, CREMA, -3, k=1)
@@ -2077,7 +2078,7 @@ T_PERO4 = WW("L04", "pero") - .12
 @esc(S("L04") - .12)
 def parteuno(T, t0):
     if T < T_PERO4:
-        c = sala(T, "feliz", "L04", 760, .95); regalo(c, 540, 1300, u_(T, t0 + .2, .7), T); c = view(c, 540, 1000, 1.02 + .04 * u_(T, t0, 2))
+        c = sala(T, "feliz", "L04", 820, 1.0, -170); regalo(c, 800, 1320, u_(T, t0 + .2, .7), T); c = view(c, 540, 1000, 1.02 + .04 * u_(T, t0, 2))
         rotulo(c, "¡LA PARTE 1 YA ESTÁ!", 556, 420, 84, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
     else:
         c = sala(T, "travieso", "L04", 1000, 1.2); c = view(c, 560, 900, 1.08 + .05 * u_(T, T_PERO4, 2))
