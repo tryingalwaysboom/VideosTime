@@ -2015,12 +2015,22 @@ def shhh(T, t0):
     c = cuarto(T, "travieso", "L02", True, 1.3, 540, 760); k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "¡SHHH!", 556, 420, 130, VERDE_N, CREMA, -3, k=k)
     return c
-# ---------------------------------------------------------------- L03 · «Por eso se mudó a su propia cuenta: @mateo.escribe»
+# ---------------------------------------------------------------- L03 · «Por eso se mudó a su propia cuenta: @mateo.escribe» (el perfil real; zoom al vídeo del Día 1)
 T_ARR3 = WW("L03", "@mateo") - .12
+@lru_cache(1)
+def _perfil():
+    im = Image.open(os.path.join(HERE, "perfil_mateo_escribe.jpg")).convert("RGBA"); k = 960 / im.width
+    im = im.resize((960, int(im.height * k)), Image.LANCZOS); m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width, im.height), 48, fill=255); im.putalpha(m)
+    fr = Image.new("RGBA", (im.width + 36, im.height + 36), (0, 0, 0, 0)); ImageDraw.Draw(fr).rounded_rectangle((0, 0, fr.width, fr.height), 64, fill=(24, 26, 36)); fr.alpha_composite(im, (18, 18))
+    return fr
 @esc(S("L03") - .12)
 def mudo(T, t0):
-    c = _cuarto().copy(); oscurecer(c, (10, 14, 40), 120); celu_perfil(c, T, t0); c = view(c, 540, 980, 1.0 + .05 * u_(T, t0, 3))
-    pastilla(c, CUENTA, 1300, pop(T, T_ARR3, .3))
+    c = _cuarto().copy(); oscurecer(c, (10, 14, 40), 140); p = _perfil(); x0, y0 = (W - p.width) // 2, 560
+    c.alpha_composite(p, (x0, y0))
+    k = 960 / 1080; tx, ty = x0 + 18 + 180 * k, y0 + 18 + 1075 * k                  # el vídeo del Día 1 en el perfil
+    u = ease(u_(T, T_ARR3 + .3, 1.3)); cx = 540 + (tx - 540) * u; cy = 1060 + (ty - 1060) * u
+    c = view(c, cx, cy - 60 * u, 1.0 + 1.05 * u)
+    pastilla(c, CUENTA, 420, pop(T, T_ARR3, .3))
     return c
 # ---------------------------------------------------------------- L04 · «¡Ya subí la parte uno! ¡Ven a verla!»
 @esc(S("L04") - .12)
@@ -2055,9 +2065,6 @@ def tupides(T, t0):
     k = pop(T, WW("L06", "cuéntamelo") - .05, .22)
     if k > 0: rotulo(c, "DÍMELO EN LOS COMENTARIOS", 556, 544, 56, ORO, OL, 3, k=k)
     return c
-@esc(E("L06") - .05)
-def bucle(T, t0):
-    return cuarto(T, "travieso", None, True, 1.04)
 T_HUD = 1e9
 DIA_T[:] = []
 _BARRAS.clear()
