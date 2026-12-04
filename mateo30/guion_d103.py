@@ -4,7 +4,7 @@
 # UN SOLO lugar y momento (regla de cero relleno, 4 dic): el piso de la sala, junto al nacimiento, con el crayón dorado.
 # Nada de «ayer», «esta mañana» ni «faltan N noches» en la voz. Gancho: la D despegada que parece «IO» (error visible en el fotograma 0).
 # Misterio abierto pronto (L04). Lección: la D — palo abajo, regresas arriba, panza grande pegada (toca el palo dos veces).
-# Escribe en la carta: D y A → la primera palabra queda NADA (la barra la destapa). Conclusión (L10) antes del giro (la abuela).
+# Escribe en la carta: D y A → la primera palabra queda NADA (la barra la destapa). Conclusión (L10) antes del giro (la abuela), dicha por Mateo en una frase corta + la lista en pantalla (4 dic: la D se explicaba 3 veces y sonaba forzado).
 # Dilema 3 de la guía: ¿dejas que la abuela opine… o le pides que no se meta?
 # Voces (eleven_v4): N = mamá narradora (Lily), K = Mateo (Daniela), A = abuela Pilar.
 VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "A": "aYQAm4rWuigkeuRA5i92"}
@@ -18,7 +18,7 @@ LINEAS = [
  ("L07", "N", "[gentle, clear] Paso uno: el palo, de arriba hacia abajo. Paso dos: regresas arriba, sin despegar.", "Paso *uno:* el palo, de arriba hacia *abajo.* Paso *dos:* regresas *arriba,* sin *despegar.*"),
  ("L08", "N", "[clear, warm] Paso tres: una panza grande que baja hasta el final del palo. El truco: la panza toca el palo dos veces.", "Paso *tres:* una panza *grande* que baja hasta el final del *palo.* El *truco:* la panza toca el palo *dos* veces."),
  ("L09", "K", "[urgent, playful kid] ¡No veas, mami! ¡Tápate los ojos!", "¡No *veas,* mami! ¡Tápate los *ojos!*"),
- ("L10", "N", "[warm, confident] La D: palo abajo, regresas arriba, panza grande. Pegada, nunca suelta.", "La *D:* palo *abajo,* regresas *arriba,* panza *grande.* *Pegada,* nunca *suelta.*"),
+ ("L10", "K", "[proud, cheerful kid] ¡Palo, arriba… y panza pegada!", "¡*Palo,* *arriba…* y panza *pegada!*"),
  ("L11", "N", "[tense, soft] La abuela se asoma… y lee la primera palabra en voz alta.", "La *abuela* se asoma… y lee la primera palabra en voz *alta.*"),
  ("L12", "A", "[surprised, grandmother] ¿Nada? ¿No le vas a pedir nada a Santa?", "¿*Nada?* ¿No le vas a pedir *nada* a *Santa?*"),
  ("L13", "K", "[calm, secretive kid] Nada. Ya verás.", "*Nada.* Ya *verás.*"),
