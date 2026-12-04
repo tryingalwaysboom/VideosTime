@@ -162,10 +162,11 @@ def sc_sigue(T):
     hab = talk("S04", T); V.put(c, "nav_feliz_hab" if hab else "nav_feliz", 860, 1150 + 498 * .55, .55)
     if hab: V.mouth(c, 860, 1150 + 150 * .55, T, True, int(26 * .55))
     paste_phone(c, 440, 960, .92, -2)
-    # el + del avatar en la captura: (1003, 305) sobre 1080 de ancho → posición dentro del móvil
-    sx = 760 / PERF.width; px = 440 - _PH.width * .92 / 2 + (30 + 1003 * sx) * .92; py = 960 - _PH.height * .92 / 2 + (110 + 305 * sx) * .92
-    dd = ImageDraw.Draw(c); u = ((T - TSIG) % .9) / .9; rr = 40 + 90 * u
-    dd.ellipse((px - rr, py - rr, px + rr, py + rr), outline=ORO + (int(255 * (1 - u)),), width=9)
+    # botón «Seguir» de la captura (x 36–456, y 372–492 sobre 1080 de ancho) → posición dentro del móvil; aro que late a su alrededor
+    sx = 760 / PERF.width; k_ = .92; ox = 440 - _PH.width * k_ / 2; oy = 960 - _PH.height * k_ / 2
+    x0, y0, x1, y1 = [ox + (30 + v * sx) * k_ if i % 2 == 0 else oy + (110 + v * sx) * k_ for i, v in enumerate((36, 372, 456, 492))]
+    dd = ImageDraw.Draw(c); u = ((T - TSIG) % .9) / .9; g = 8 + 34 * u
+    dd.rounded_rectangle((x0 - g, y0 - g, x1 + g, y1 + g), int(40 + g), outline=ORO + (int(255 * (1 - u)),), width=9)
     kr = pop(T, TSIG, .25)
     if kr > 0: rotulo(c, "¡SÍGUEME!", 540, 300, 104, ROJO_N, CREMA, -4, k=kr * (1 + .04 * math.sin(T * 9)))
     kh = pop(T, WW("S04", "pierdes") - .12, .25)
