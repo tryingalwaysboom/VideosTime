@@ -1,0 +1,324 @@
+# ================================================================ CUENTA NUEVA · «LA CARTA DE MATEO» · DÍA 1 — «No mires, mami»
+# UN SOLO lugar y momento: el fuerte de sábanas bajo la mesa del comedor, de noche, con linterna y lápiz azul.
+# Chispa: papá dice que sí a trabajar en Nochebuena (su sombra en la sábana, al teléfono). Niños: sombra de conejito + la N volteada.
+# Error escondido: una И chiquita en la esquina de abajo de la carta, desde el primer plano; nadie la menciona.
+NOCHES = 20
+AZ_L = (52, 98, 200); AZ_LD = (30, 60, 140); MANTA = (64, 92, 150); MANTA_D = (44, 66, 116); SABANA = (236, 228, 206); SABANA_D = (196, 184, 156)
+LAMPARA = (255, 214, 140)
+def lapiz_az(c, items, w=13): return grafito(c, items, w, AZ_LD)
+def mano_azul(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2):
+    """La mano de Mateo con el lápiz azul (entra desde abajo a la derecha). Sin contornos negros."""
+    K = 2; n = int(1150 * s); lay = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); q = lambda *v: tuple(a * s * K for a in v)
+    man2 = tuple(int(v * .78) for v in manga)
+    d.line(q(560, 600, 1200, 1240), fill=man2, width=int(292 * s * K)); d.line(q(560, 600, 1200, 1240), fill=manga, width=int(268 * s * K))
+    d.line(q(505, 545, 560, 600), fill=(250, 244, 230), width=int(300 * s * K))
+    d.polygon([q(60, 60), q(140, 104), q(104, 140)], fill=(236, 200, 152)); d.polygon([q(60, 60), q(92, 76), q(76, 92)], fill=AZ_LD)
+    d.line(q(124, 124, 520, 520), fill=AZ_LD, width=int(64 * s * K)); d.line(q(128, 120, 516, 508), fill=AZ_L, width=int(40 * s * K))
+    d.ellipse(q(250, 262, 632, 644), fill=PIEL_S); d.ellipse(q(260, 270, 620, 630), fill=PIEL)
+    for a, b in ((250, 470), (300, 548), (368, 606)): d.ellipse(q(a - 62, b - 62, a + 62, b + 62), fill=PIEL_S); d.ellipse(q(a - 55, b - 58, a + 55, b + 50), fill=PIEL)
+    d.line(q(262, 240, 372, 330), fill=PIEL_S, width=int(104 * s * K)); d.ellipse(q(210, 188, 314, 292), fill=PIEL_S)
+    d.line(q(262, 240, 372, 330), fill=PIEL, width=int(90 * s * K)); d.ellipse(q(217, 195, 307, 285), fill=PIEL); d.ellipse(q(228, 204, 270, 246), fill=(252, 220, 196))
+    d.ellipse(q(300, 330, 440, 452), fill=PIEL_S); d.ellipse(q(306, 336, 434, 446), fill=PIEL)
+    lay = lay.resize((n, n), Image.LANCZOS)
+    c.alpha_composite(lay, (int(tip[0] - 64 * s + tiembla * math.sin(T * 31)), int(tip[1] - 64 * s + tiembla * math.cos(T * 27))))
+def etiqueta(c, txt, x, y, k=1.0, col=CREMA):
+    if k <= 0: return
+    d = ImageDraw.Draw(c); f = font(F_BAL, int(64 * k)); d.text((x, y), txt, font=f, fill=col, anchor="mm", stroke_width=7, stroke_fill=OL)
+def cruz(c, x, y, k, w=22):
+    if k <= 0: return
+    d = ImageDraw.Draw(c); r = 120 * k
+    for a, b in (((x - r, y - r), (x + r, y + r)), ((x + r, y - r), (x - r, y + r))): d.line((a, b), fill=(150, 20, 30), width=w + 8); d.line((a, b), fill=(226, 54, 58), width=w)
+# ---- la luz de la linterna: un cono cálido y los bordes en penumbra
+@lru_cache(4)
+def _linterna(cx=540, cy=900, r=760):
+    g = Image.new("RGBA", (W, H), (6, 8, 30, 175)); m = Image.new("L", (W, H), 255); ImageDraw.Draw(m).ellipse((cx - r, cy - r * 1.1, cx + r, cy + r * 1.1), fill=0)
+    g.putalpha(m.filter(ImageFilter.GaussianBlur(170)).point(lambda v: int(v * .72)))
+    w = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(w).ellipse((cx - r * .7, cy - r * .7, cx + r * .7, cy + r * .7), fill=LAMPARA + (60,)); g.alpha_composite(w.filter(ImageFilter.GaussianBlur(120)))
+    return g
+# ---- la manta del suelo, vista desde arriba (colcha de cuadros azules con estrellitas)
+@lru_cache(1)
+def _manta():
+    im = Image.new("RGBA", (W, H), MANTA + (255,)); d = ImageDraw.Draw(im); r = random.Random(2011)
+    for y in range(0, H, 180):
+        for x in range(0, W, 180):
+            if (x // 180 + y // 180) % 2: d.rectangle((x, y, x + 180, y + 180), fill=MANTA_D)
+    for x in range(0, W, 180): d.line((x, 0, x, H), fill=(140, 160, 210), width=3)
+    for y in range(0, H, 180): d.line((0, y, W, y), fill=(140, 160, 210), width=3)
+    for i in range(40): estrella(im, r.randint(0, W), r.randint(0, H), r.randint(10, 18), (236, 214, 130), r.uniform(0, 1))
+    return im
+CNY = (880, 1236, 46, 34)        # la И chiquita de la esquina (el error escondido): centro x, línea base, alto, ancho
+NA_N = Nn(270, 740, 150, 110, 2101); NA_A = LN("A", 440, 740, 150, 120, 2110)
+def carta(T, n_us=None, a_us=None, mano_=False, brillo=0.0, brazos=0.0, zoomc=None):
+    """La carta sobre la manta, bajo la linterna. n_us/a_us: avance de cada trazo de la N y la A."""
+    c = _manta().copy(); lay = _carta().copy(); tip = None
+    grafito(lay, [(st, 1) for st in Ninv(CNY[0], CNY[1], CNY[2], CNY[3], 2131, 1.2)], 7, AZ_LD)            # el error escondido
+    items = []
+    if n_us is not None: items += [(st, n_us[i]) for i, st in enumerate(NA_N)]
+    if a_us is not None: items += [(st, a_us[i]) for i, st in enumerate(NA_A)]
+    if brillo > 0 and items:
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, items, 40, ORO); g = g.filter(ImageFilter.GaussianBlur(14)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
+    tip = lapiz_az(lay, items); c.alpha_composite(lay); c.alpha_composite(_linterna(520, 820, 720))
+    if tip and mano_: mano_azul(c, tip, T, .72)
+    if brazos > 0: brazos_tapan(c, brazos)
+    return c, tip
+def brazos_tapan(c, u):
+    """Los dos brazos de Mateo (suéter rojo) tapan la hoja desde abajo. Manos sin contorno."""
+    e = ease(clamp(u)); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for sg in (-1, 1):
+        x0, y0 = 540 + sg * 620, 2200; x1, y1 = 540 + sg * (120 + 160 * (1 - e)), 2200 - 1400 * e
+        d.line((x0, y0, x1, y1), fill=(150, 26, 34), width=250); d.line((x0, y0, x1, y1), fill=ROJO_N, width=226)
+        for k_, col in ((.18, (250, 244, 230)), (.32, (40, 130, 80))): xx, yy = x1 + (x0 - x1) * k_, y1 + (y0 - y1) * k_; d.line((xx - 110, yy - 30 * sg, xx + 110, yy + 30 * sg), fill=col, width=26)
+        hx, hy = x1 - sg * 40, y1 - 60; d.ellipse((hx - 120, hy - 100, hx + 120, hy + 110), fill=PIEL_S); d.ellipse((hx - 112, hy - 94, hx + 112, hy + 100), fill=PIEL)
+        for i in range(4): fx = hx - sg * (60 - i * 40); d.ellipse((fx - 30, hy - 150 + abs(i - 1.5) * 18, fx + 30, hy - 40), fill=PIEL)
+    c.alpha_composite(lay)
+# ---- la hoja de práctica (de un cuadernito), para los intentos
+PX0, PY0, PX1, PY1 = 230, 640, 850, 1180
+@lru_cache(1)
+def _practica():
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((PX0 + 14, PY0 + 20, PX1 + 16, PY1 + 24), fill=(4, 10, 30, 150)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    d = ImageDraw.Draw(im); d.rectangle((PX0, PY0, PX1, PY1), fill=(250, 248, 238))
+    for y in range(PY0 + 70, PY1, 64): d.line((PX0, y, PX1, y), fill=(170, 200, 236), width=3)
+    d.line((PX0 + 70, PY0, PX0 + 70, PY1), fill=(236, 140, 150), width=3)
+    for y in range(PY0 + 40, PY1, 70): d.ellipse((PX0 + 22, y - 10, PX0 + 42, y + 10), fill=MANTA_D)
+    return im
+PN = (560, 1040, 300, 220)        # la N de práctica: centro x, base, alto, ancho
+N_INV = Ninv(PN[0], PN[1], PN[2], PN[3], 2141)
+N_BIG = Nn(560, 1500, 1150, 760, 2151, 2.4)
+def practica(T, items=(), mano_=False):
+    c = _manta().copy(); lay = _practica().copy(); tip = lapiz_az(lay, items, 15); c.alpha_composite(lay); c.alpha_composite(_linterna(540, 900, 760))
+    if tip and mano_: mano_azul(c, tip, T, .8)
+    return c, tip
+# ---- dentro del fuerte: la sábana iluminada por la linterna
+@lru_cache(2)
+def _tienda(blur=0):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(150 + 60 * (1 - abs(k - .55))), int(120 + 50 * (1 - abs(k - .55))), int(90 + 30 * (1 - abs(k - .55)))))
+    for x in range(-200, W + 200, 150): d.line((x, 0, x + 120, H), fill=(200, 168, 120), width=10)       # pliegues de la sábana
+    r = random.Random(2161)
+    for i in range(34): estrella(im, r.randint(0, W), r.randint(0, 1300), r.randint(14, 24), (240, 206, 120), r.uniform(0, 1))
+    d = ImageDraw.Draw(im); d.rectangle((0, 1380, W, H), fill=MANTA); d.rectangle((70, 0, 130, 1400), fill=(96, 60, 36)); d.rectangle((950, 0, 1010, 1400), fill=(96, 60, 36))    # patas de la mesa
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    return im
+def tienda(T, gente=None, blur=6):
+    c = _tienda(blur).copy()
+    if gente: gente(c)
+    calido(c, .8); c.alpha_composite(_linterna(540, 1000, 820))
+    return c
+# ---- la pared de sábana desde dentro, con sombras proyectadas
+@lru_cache(1)
+def _pared():
+    im = Image.new("RGBA", (W, H), SABANA + (255,)); d = ImageDraw.Draw(im)
+    for x in range(-300, W + 300, 120): d.line((x, 0, x + 80, H), fill=SABANA_D, width=14)
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((100, 300, 980, 1500), fill=(255, 220, 150, 120)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(160)))
+    return im
+def pared(T, sombra=None):
+    c = _pared().copy(); s = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if sombra: sombra(s)
+    s = s.filter(ImageFilter.GaussianBlur(10)); s.putalpha(s.getchannel("A").point(lambda v: int(v * .62))); c.alpha_composite(s)
+    vg = Image.new("RGBA", (W, H), (10, 8, 30, 0)); m = Image.new("L", (W, H), 150); ImageDraw.Draw(m).ellipse((60, 200, 1020, 1700), fill=0); vg.putalpha(m.filter(ImageFilter.GaussianBlur(140))); c.alpha_composite(vg)
+    return c
+def sombra_papa(s, x, y, k=1.0, tel=True):
+    put(s, "papa_silueta", x, y, k)
+    if tel:
+        d = ImageDraw.Draw(s); hx, hy = x + 120 * k, y - 1260 * k
+        d.rounded_rectangle((hx - 30 * k, hy - 70 * k, hx + 30 * k, hy + 70 * k), 14, fill=(30, 26, 50, 255)); d.line((x + 230 * k, y - 760 * k, hx, hy + 40 * k), fill=(30, 26, 50, 255), width=int(80 * k))
+def sombra_conejo(s, x, y, T):
+    d = ImageDraw.Draw(s); col = (30, 26, 50, 255); o = 18 * math.sin(T * 6)
+    d.ellipse((x - 150, y - 90, x + 150, y + 110), fill=col)
+    d.ellipse((x - 120, y - 420 + o, x - 40, y - 60), fill=col); d.ellipse((x + 20, y - 440 - o, x + 100, y - 70), fill=col)
+    d.ellipse((x + 60, y - 30, x + 90, y), fill=SABANA + (255,)); d.rectangle((x - 70, y + 80, x + 80, y + 600), fill=col)
+# ---- fuera: el comedor a oscuras y el fuerte que brilla por dentro
+@lru_cache(1)
+def _afuera():
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(18 + 20 * k), int(22 + 16 * k), int(56 + 26 * k)))
+    d.rectangle((640, 300, 980, 760), fill=(24, 40, 90)); d.rectangle((640, 300, 980, 760), outline=(90, 70, 60), width=16); d.ellipse((860, 360, 930, 430), fill=(240, 236, 210))
+    d.rectangle((0, 1380, W, H), fill=(54, 36, 40))
+    d.polygon([(60, 820), (1020, 820), (1080, 1460), (0, 1460)], fill=SABANA); d.rectangle((40, 790, 1040, 830), fill=(110, 70, 42))     # la sábana sobre la mesa
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((200, 900, 880, 1500), fill=LAMPARA + (200,)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
+    d = ImageDraw.Draw(im)
+    for x in range(120, 1000, 130): d.line((x, 840, x - 30, 1450), fill=(214, 196, 160), width=8)
+    d.polygon([(470, 1460), (540, 1080), (610, 1460)], fill=(255, 226, 160))                                                               # la rendija con luz
+    return im
+
+# ---------------------------------------------------------------- 1 · gancho: los brazos tapan la hoja, bajo la linterna (fotograma 0)
+@esc(0)
+def gancho1(T, t0):
+    c, _ = carta(T, brazos=1); c = view(c, 540, 900, 1.12 + .05 * u_(T, 0, 2))
+    k = pop(T, .05, .22)
+    if k > 0: rotulo(c, "PROHIBIDO MIRAR", 556, 420, 92, ROJO_N, CREMA, -3, k=k)
+    return c
+@esc(WW("L01", "santa") - .15)
+def afuera1(T, t0):
+    c = _afuera().copy(); c = view(c, 540, 1050 - 60 * u_(T, t0, 2), 1.1 + .06 * u_(T, t0, 2))
+    return c
+@esc(WW("L01", "prohibió") - .12)
+def asoma1(T, t0):
+    def g(c): nav(c, "travieso", 560, 760 + 40 * (1 - ease(u_(T, t0, .5))), 1.4, T)
+    c = tienda(T, g); c = view(c, 560, 880, 1.06 + .05 * u_(T, t0, 2))
+    return c
+
+# ---------------------------------------------------------------- 2 · «¡No mires, mami! ¡Es secreto!»
+@esc(S("L02") - .12)
+def secreto1(T, t0):
+    def g(c): nav(c, "susto", 560, 740, 1.5, T, "L02")
+    c = tienda(T, g, 7); c = view(c, 560, 860, 1.08 + .05 * u_(T, t0, 2)); k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "«¡ES SECRETO!»", 556, 420, 86, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 3 · la chispa: la sombra de papá en la sábana, al teléfono
+T_NB3 = WW("L03", "nochebuena") - .12; T_TAM3 = WW("L03", "también") - .12
+@esc(S("L03") - .15)
+def sombra3(T, t0):
+    x = 760 - 160 * ease(u_(T, t0, 1.2))
+    c = pared(T, lambda s: sombra_papa(s, x, 1980, .62)); c = view(c, 540, 960, 1.04 + .04 * u_(T, t0, 2))
+    k = pop(T, T_NB3, .22)
+    if k > 0: rotulo(c, "«EN NOCHEBUENA TAMBIÉN TRABAJO»", 556, 420, 52, CREMA, OL, -3, k=k)
+    return c
+@esc(T_TAM3)
+def escucha3(T, t0):
+    def g(c): nav(c, "triste", 560, 760, 1.5, T)
+    c = tienda(T, g, 8); c = view(c, 560, 840, 1.12 + .06 * u_(T, t0, 2))
+    rotulo(c, "«EN NOCHEBUENA TAMBIÉN TRABAJO»", 556, 420, 52, CREMA, OL, -3, k=1)
+    return c
+
+# ---------------------------------------------------------------- 4 · «Mami… ¿cómo se hace la N?» (para los niños: el conejito de sombra en la sábana)
+@esc(S("L04") - .15)
+def conejo4(T, t0):
+    c = pared(T, lambda s: sombra_conejo(s, 420 + 40 * math.sin(T * 2), 1060, T))
+    def g(c2): nav(c2, "concentra", 0, 0, 0, T)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nav(lay, "concentra", 800, 980, 1.0, T, "L04"); c.alpha_composite(lay)
+    c = view(c, 600, 960, 1.04 + .05 * u_(T, t0, 2)); k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "¿CÓMO SE HACE LA N?", 556, 420, 78, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 5 · los pasos, directos, mientras escribe en la práctica… y el paso dos resbala al revés
+T_P1 = S("L05") - .15; T_P2 = WW("L05", "paso", 1) - .12; T_P3 = WW("L05", "paso", 2) - .12
+def _inv(T):
+    return [u_(T, T_P1 + .5, T_P2 - T_P1 - .6), u_(T, T_P2 + .5, T_P3 - T_P2 - .6), u_(T, T_P3 + .4, E("L05") - T_P3 - .5)]
+def _pr(T): us = _inv(T); return practica(T, [(st, us[i]) for i, st in enumerate(N_INV)], True)
+@esc(T_P1, True)
+def paso1(T, t0):
+    c, _ = _pr(T); c = view(c, 560, 900, 1.3)
+    rotulo(c, "PASO 1", 556, 420, 100, ORO, OL, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .5, .22)
+    if k > 0: rotulo(c, "UN PALO QUE BAJA", 556, 544, 64, CREMA, OL, -3, k=k)
+    return c
+@esc(T_P2, True)
+def paso2(T, t0):
+    c, _ = _pr(T); c = view(c, 600, 880, 1.36)
+    rotulo(c, "PASO 2", 556, 420, 100, ROJO_N, CREMA, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .4, .22)
+    if k > 0: rotulo(c, "RESBALA COMO EN EL TOBOGÁN", 556, 544, 54, CREMA, OL, 3, k=k)
+    return c
+@esc(T_P3, True)
+def paso3(T, t0):
+    c, _ = _pr(T); c = view(c, 620, 900, 1.3)
+    rotulo(c, "PASO 3", 556, 420, 100, VERDE_N, CREMA, 3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .4, .22)
+    if k > 0: rotulo(c, "OTRO PALO QUE SUBE", 556, 544, 62, CREMA, OL, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 6 · «¡Se me volteó!» → И
+@esc(S("L06") - .1)
+def volteo6(T, t0):
+    c, _ = practica(T, [(st, 1) for st in N_INV]); cruz(c, PN[0], PN[1] - PN[2] / 2, pop(T, t0 + .3, .2) * .9)
+    c = view(c, 560, 900, 1.2 + .06 * u_(T, t0, 1.6)); k = pop(T, t0 + .05, .2)
+    if k > 0: rotulo(c, "¡SE VOLTEÓ!", 556, 420, 110, ROJO_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 7 · «¡Ay, se salió de la hoja!» → la N gigante se sale a la manta
+@esc(S("L07") - .1)
+def salio7(T, t0):
+    us = tramos(T, t0 + .05, E("L07") - .3, 3, .02); c, _ = practica(T, [(st, us[i]) for i, st in enumerate(N_BIG)], True)
+    c = view(c, 560, 1000, .98 + .04 * u_(T, t0, 2)); k = pop(T, WW("L07", "salió") - .1, .22)
+    if k > 0: rotulo(c, "¡SE SALIÓ!", 556, 420, 110, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 8 · el tercer intento, ya en la carta (se corta justo antes de acabar: ¿adivinas?) → «¡Ya! ¡Ahora la A!»
+T_AH8 = WW("L08", "ahora") - .12
+def _n_us(T, t0): u = tramos(T, t0, t0 + 1.0, 3, .02); return [u[0], u[1], min(u[2], .72)]
+@esc(S("L08") - .35)
+def tercero8(T, t0):
+    c, _ = carta(T, _n_us(T, t0), mano_=True); c = view(c, 330, 760, 1.6)
+    return c
+@esc(T_AH8)
+def ya8(T, t0):
+    def g(c): nav(c, "feliz", 560, 760, 1.45, T, "L08")
+    c = tienda(T, g, 7); motas(c, T, 12); chispas(c, 560, 700, T, t0, 8, 320, 2181); c = view(c, 560, 860, 1.06 + .05 * u_(T, t0, 2))
+    k = pop(T, t0 + .05, .22)
+    if k > 0: rotulo(c, "¡AHORA LA A!", 556, 420, 96, VERDE_N, CREMA, -3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 9 · el truco en tarjeta limpia (2 s) → escribe N… A… y vuelve a tapar la hoja
+T_A9 = WW("L09", "a") - .12; T_TAPA9 = WW("L09", "tapar") - .12
+@esc(S("L09") - .15)
+def tarjeta9(T, t0):
+    c, _ = carta(T, [1, 1, 1], brillo=.5 + .3 * math.sin(T * 5)); c = view(c, 330, 720, 1.7)
+    rotulo(c, "LA N:", 556, 420, 96, ORO, OL, -3, k=pop(T, t0 + .05, .22) or .01)
+    k = pop(T, t0 + .2, .22)
+    if k > 0: rotulo(c, "BAJA · RESBALA · SUBE", 556, 544, 70, CREMA, OL, 3, k=k)
+    return c
+@esc(T_A9)
+def a9(T, t0):
+    ua = tramos(T, t0 + .05, T_TAPA9 - .1, 2, .03)
+    c, _ = carta(T, [1, 1, 1], ua, mano_=T < T_TAPA9 - .1, brazos=u_(T, T_TAPA9, .45)); c = view(c, 420 + 120 * u_(T, T_TAPA9, .5), 760 + 140 * u_(T, T_TAPA9, .5), 1.5 - .3 * ease(u_(T, T_TAPA9, .5)))
+    return c
+
+# ---------------------------------------------------------------- 10 · papá levanta la sábana: «¿Qué escondes ahí, campeón?»
+@esc(S("L10") - .2)
+def papa10(T, t0):
+    c = _afuera().copy(); u = ease(u_(T, t0, .6))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); put(lay, "papa_silueta", 300, 2200, 1.05 - .05 * u)
+    rim = lay.filter(ImageFilter.GaussianBlur(14)); rim.putalpha(rim.getchannel("A").point(lambda v: int(v * .5))); g = Image.new("RGBA", (W, H), ORO + (0,)); g.putalpha(rim.getchannel("A"))
+    c.alpha_composite(g, (12, -10)); c.alpha_composite(lay)
+    d = ImageDraw.Draw(c); d.polygon([(600, 1460 - 380 * u), (1080, 1460 - 470 * u), (1080, 1460), (600, 1460)], fill=SABANA_D + (255,))
+    c = view(c, 520, 980, 1.0 + .05 * u_(T, t0, 2))
+    return c
+
+# ---------------------------------------------------------------- 11 · «Es para Santa. Pero es para ti.» (la frase para mandar)
+T_PT11 = WW("L11", "pero") - .12
+@esc(S("L11") - .12)
+def parati11(T, t0):
+    def g(c): calido(c, ease(u_(T, t0, .6))); nav(c, "timido", 560, 760, 1.5, T, "L11")
+    c = tienda(T, g, 8); motas(c, T, 16); c = view(c, 560, 860, 1.08 + .06 * u_(T, t0, 3))
+    k = pop(T, T_PT11, .25)
+    if k > 0: rotulo(c, "«PERO ES PARA TI»", 556, 420, 90, ORO, OL, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 12 · papá contra mamá
+T_TU12 = WW("L12", "tú") - .12
+@esc(S("L12") - .12)
+def papadice12(T, t0):
+    c = pared(T, lambda s: sombra_papa(s, 420, 2040, .64, False)); c = view(c, 520, 980, 1.04 + .04 * u_(T, t0, 2))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "PAPÁ: «AYÚDALE»", 556, 420, 88, VERDE_N, CREMA, -3, k=k)
+    return c
+@esc(T_TU12)
+def tudices12(T, t0):
+    c, _ = carta(T, [1, 1, 1], [1, 1], brazos=1); c = view(c, 540, 900, 1.08 + .05 * u_(T, t0, 2))
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "TÚ: «ÉL SOLO»", 556, 420, 96, ROJO_N, CREMA, 3, k=k)
+    return c
+
+# ---------------------------------------------------------------- 13 · el dilema (acaba en la segunda opción)
+T_Q13 = S("L13") - .1; T_O13 = WW("L13", "o") - .12
+def _chips1(c, T):
+    k = pop(T, T_Q13 + .05, .25)
+    if k > 0: rotulo(c, "¿LE AYUDAS CON LAS LETRAS…", 556, 420, 62, VERDE_N, CREMA, -3, k=k)
+    k = pop(T, T_O13, .25)
+    if k > 0: rotulo(c, "…O QUE LA HAGA SOLO?", 556, 544, 70, ROJO_N, CREMA, 3, k=k)
+@esc(T_Q13)
+def ayudas13(T, t0):
+    c, _ = carta(T, [1, 1, 1], [1, 1], brillo=.3); c = view(c, 380, 760, 1.4 + .05 * u_(T, t0, 2)); _chips1(c, T)
+    return c
+@esc(T_O13)
+def solo13(T, t0):
+    def g(c): calido(c); nav(c, "concentra", 560, 760, 1.5, T)
+    c = tienda(T, g, 8); c = view(c, 560, 860, 1.08 + .06 * u_(T, t0, 2)); _chips1(c, T)
+    return c
+
+T_HUD = S("L02") - .1
+DIA_T[:] = [(T_TAPA9 - .1, DIAS_FALTAN, "NA")]
+_BARRAS.clear()
+SC.sort(key=lambda x: x[0])
