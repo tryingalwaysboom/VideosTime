@@ -1989,7 +1989,7 @@ def _calle_luces(c, T, box):
             x = x0 + ((i * 90 + T * 60 * (1 + j)) % (x1 - x0)); y = yy + 26 * math.sin((x - x0) / 150 + j)
             col = (ORO, (255, 90, 80), (110, 220, 140), (120, 180, 255))[(i + j) % 4]; a = .6 + .4 * math.sin(T * 3 + i)
             d.ellipse((x - 18, y - 18, x + 18, y + 18), fill=col + (int(60 * a),)); d.ellipse((x - 7, y - 7, x + 7, y + 7), fill=col)
-def frente(T, papa_hab=None, gira=0.0, sema=None, panaderia=False, gorro_papa=False, panza=0.0, mueve=True):
+def frente(T, papa_hab=None, gira=0.0, sema=None, panaderia=False, gorro_papa=False, panza=0.0, mueve=True, gente=True):
     c = _frente_bg().copy(); d = ImageDraw.Draw(c)
     sp = 0 if not mueve else 1
     for i in range(6):                                                                                    # rayas del carril que vienen hacia ti
@@ -2007,6 +2007,7 @@ def frente(T, papa_hab=None, gira=0.0, sema=None, panaderia=False, gorro_papa=Fa
             on = (sema == "rojo" and i == 0) or (sema == "verde" and i == 2); y = 350 + i * 100
             if on: g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((420, y - 120, 660, y + 120), fill=col + (120,)); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(40)))
             ImageDraw.Draw(c).ellipse((508, y - 34, 572, y + 34), fill=col if on else _rot_(col, .25))
+    if not gente: return c
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); SIL = (28, 26, 46); RIM = (255, 190, 110)
     d.rounded_rectangle((90, 860, 470, 1500), 90, fill=(40, 40, 56)); d.rounded_rectangle((610, 860, 990, 1500), 90, fill=(40, 40, 56))       # respaldos
     hx, hy = 300, 980                                                                                     # tú, de espaldas: pelo con moño
@@ -2118,6 +2119,84 @@ def encuesta(c, T, t0):
     if k < 1: lay = lay.resize((int(W * k), int(H * k)), Image.BILINEAR); c.alpha_composite(lay, (int(W * (1 - k) / 2), int(H * (1 - k) / 2)))
     else: c.alpha_composite(lay)
 
+# ---- papá con cara: se gira desde el asiento del copiloto (mismo estilo que Mateo: piel, contorno y pelo de su paleta)
+P_PIEL, P_PIEL_S, P_OL, P_PELO, P_PELO_D, P_CHAQ, P_CHAQ_D = (243, 194, 155), (216, 153, 111), (29, 22, 48), (74, 46, 30), (47, 28, 18), (46, 66, 112), (32, 46, 82)
+def papa_cara(c, cx, cy, s, T, lid=None, expr="feliz", panza=0.0, gorro_mano=0.0):
+    K = 2; n = int(900 * s); lay = Image.new("RGBA", (n * K, int(n * 1.25) * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    ox, oy = n * K / 2, n * K * .42; q = lambda *v: tuple((ox if i % 2 == 0 else oy) + a * s * K for i, a in enumerate(v)); w = lambda v: max(1, int(v * s * K))
+    # cuerpo: chaqueta azul de trabajo con la camiseta blanca de panadero
+    bulge = 120 * back(panza) if panza > 0 else 0
+    d.rounded_rectangle(q(-360 - bulge * .2, 190, 360 + bulge * .2, 760), w(170), fill=P_CHAQ, outline=P_OL, width=w(7))
+    if bulge: d.ellipse(q(-250 - bulge, 380, 250 + bulge, 820), fill=P_CHAQ, outline=P_OL, width=w(7)); d.rectangle(q(-240 - bulge, 380, 240 + bulge, 520), fill=P_CHAQ)
+    d.polygon([q(-95, 196), q(95, 196), q(0, 340)], fill=(250, 248, 240), outline=P_OL, width=w(6))
+    d.line(q(-95, 196, -30, 420), fill=P_CHAQ_D, width=w(14)); d.line(q(95, 196, 30, 420), fill=P_CHAQ_D, width=w(14))
+    d.rectangle(q(-58, 110, 58, 215), fill=P_PIEL_S); d.line(q(-58, 110, -58, 205), fill=P_OL, width=w(6)); d.line(q(58, 110, 58, 205), fill=P_OL, width=w(6))
+    # orejas y cabeza
+    for sg in (-1, 1): d.ellipse(q(sg * 158 - 36, -40, sg * 158 + 36, 52), fill=P_PIEL, outline=P_OL, width=w(6)); d.ellipse(q(sg * 158 - 16, -18, sg * 158 + 14, 30), fill=P_PIEL_S)
+    d.rounded_rectangle(q(-162, -200, 162, 190), w(150), fill=P_PIEL, outline=P_OL, width=w(7))
+    barba = Image.new("L", lay.size, 0); ImageDraw.Draw(barba).ellipse(q(-150, -40, 150, 186), fill=150); ImageDraw.Draw(barba).ellipse(q(-112, -120, 112, 100), fill=0)
+    lay.paste(Image.new("RGBA", lay.size, (176, 128, 96, 255)), (0, 0), barba); d = ImageDraw.Draw(lay)
+    d.rounded_rectangle(q(-162, -200, 162, 190), w(150), outline=P_OL, width=w(7))
+    # pelo (mismo castaño que Mateo): volumen arriba, raya al lado y mechones
+    hp = [q(-166, -40), q(-174, -120), q(-150, -190), q(-96, -236), q(-20, -252), q(60, -246), q(124, -214), q(166, -156), q(172, -60), q(150, -86), q(132, -128),
+          q(70, -140), q(20, -120), q(-30, -150), q(-90, -128), q(-136, -96), q(-150, -40)]
+    d.polygon(hp, fill=P_PELO, outline=P_OL, width=w(7))
+    for a_, b_ in (((-110, -200), (-40, -150)), ((-20, -232), (40, -170)), ((60, -226), (120, -170))): d.line(q(*a_, *b_), fill=P_PELO_D, width=w(9))
+    d.polygon([q(-60, -244), q(-20, -292), q(10, -246)], fill=P_PELO, outline=P_OL, width=w(6))
+    # cejas, ojos, nariz, mejillas y boca
+    sube = 14 if expr == "sorpresa" else 0
+    for sg in (-1, 1): d.line(q(sg * 96, -82 - sube, sg * 28, -96 - sube), fill=P_PELO_D, width=w(20))
+    if expr == "risa":
+        for sg in (-1, 1): d.arc(q(sg * 62 - 34, -54, sg * 62 + 34, 4), 200, 340, fill=P_OL, width=w(9))
+    else:
+        for sg in (-1, 1):
+            ex = sg * 62; d.ellipse(q(ex - 32, -62, ex + 32, 6), fill=(255, 253, 244), outline=P_OL, width=w(6))
+            mx = 6 * math.sin(T * .9); d.ellipse(q(ex - 17 + mx, -44, ex + 17 + mx, -6), fill=(96, 58, 34)); d.ellipse(q(ex - 9 + mx, -34, ex + 9 + mx, -14), fill=P_OL); d.ellipse(q(ex - 4 + mx, -38, ex + 3 + mx, -31), fill=(255, 255, 255))
+    d.ellipse(q(-24, 4, 24, 58), fill=P_PIEL_S); d.arc(q(-24, 4, 24, 58), 20, 160, fill=P_OL, width=w(5))
+    for sg in (-1, 1): d.ellipse(q(sg * 98 - 34, 34, sg * 98 + 34, 72), fill=(241, 140, 131))
+    if lid is not None and talk(lid, T):
+        a = .35 + .65 * abs(math.sin(T * 15)); d.ellipse(q(-46, 88, 46, 100 + 52 * a), fill=(122, 30, 44), outline=P_OL, width=w(6)); d.ellipse(q(-26, 104 + 30 * a, 26, 98 + 50 * a), fill=(234, 129, 119))
+        d.chord(q(-40, 90, 40, 112), 180, 360, fill=(255, 253, 244))
+    elif expr == "risa": d.chord(q(-62, 70, 62, 160), 0, 180, fill=(122, 30, 44), outline=P_OL, width=w(6)); d.chord(q(-50, 74, 50, 100), 0, 180, fill=(255, 253, 244))
+    else: d.arc(q(-56, 62, 56, 130), 25, 155, fill=P_OL, width=w(8))
+    lay = lay.resize((n, int(n * 1.25)), Image.LANCZOS)
+    c.alpha_composite(lay, (int(cx - n / 2), int(cy - n * .42)))
+def mano_adulto(c, x, y, s=1.0, ang=-.35, manga=P_CHAQ):
+    """Mano de papá (dorso, mano derecha), sin contornos: palma de 5 lados, dedos juntos (el medio el más largo), pulgar bajo a ~40°."""
+    SK, SKS = (243, 194, 155), (216, 153, 111); K = 2; n = int(520 * s)
+    lay = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); o = n * K / 2
+    q = lambda px, py: (o + px * s * K, o + py * s * K)
+    d.line([q(10, 120), q(40, 260)], fill=_rot_(manga, .8), width=int(150 * s * K)); d.line([q(10, 120), q(40, 260)], fill=manga, width=int(134 * s * K))
+    palma = [q(-62, -40), q(-20, -58), q(30, -56), q(66, -36), q(60, 52), q(-56, 58)]
+    nud = [(-48, -44, 70), (-16, -54, 84), (18, -52, 78), (50, -40, 62)]
+    for col, gr in ((SKS, 6), (SK, 0)):
+        d.polygon([q(px + (gr if px > 0 else -gr), py) for px, py in [(-62, -40), (-20, -58), (30, -56), (66, -36), (60, 52), (-56, 58)]], fill=col)
+        for fx, fy, L in nud:
+            ex, ey = fx + 6, fy - L; d.line([q(fx, fy), q(ex, ey)], fill=col, width=int((30 + gr) * s * K)); d.ellipse([*q(ex - 15 - gr / 2, ey - 15 - gr / 2), *q(ex + 15 + gr / 2, ey + 15 + gr / 2)], fill=col)
+        d.line([q(-50, 40), q(-104, -4), q(-122, -40)], fill=col, width=int((34 + gr) * s * K), joint="curve"); d.ellipse([*q(-138 - gr / 2, -56 - gr / 2), *q(-106 + gr / 2, -24 + gr / 2)], fill=col)
+    for fx, fy, L in nud: d.ellipse([*q(fx - 7, fy - L + 2), *q(fx + 13, fy - L + 16)], fill=(250, 222, 200))
+    lay = lay.rotate(math.degrees(-ang), resample=Image.BICUBIC).resize((n, n), Image.LANCZOS)
+    c.alpha_composite(lay, (int(x - n / 2), int(y - n / 2)))
+@lru_cache(4)
+def _fondo_papa(pan):
+    return frente(0, panaderia=pan, mueve=False, gente=False).filter(ImageFilter.GaussianBlur(10))
+def papa_gira(T, lid=None, expr="feliz", panza=0.0, pan=False, sema=None, gorro_=0.0, s=1.3, cx=600, cy=860):
+    """Papá gira la cabeza hacia el asiento de atrás: se le ve la cara. Detrás, el parabrisas de noche."""
+    c = _fondo_papa(pan).copy(); _calle_luces(c, T, (70, 240, 1010, 760)); nieve(c, T, 30, 19, (70, 240, 1010, 1160), -20, 140)
+    d = ImageDraw.Draw(c); d.rounded_rectangle((330, 700, 1100, 2100), 150, fill=(44, 44, 60)); d.rounded_rectangle((330, 700, 1100, 2100), 150, outline=(64, 64, 84), width=8)
+    d.rounded_rectangle((560, 520, 860, 720), 70, fill=(52, 52, 70))
+    by = 4 * math.sin(T * 8.3)
+    papa_cara(c, cx, cy + by, s, T, lid, expr, panza)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(lay).line((cx - 330 * s, cy + 250 * s, cx + 120 * s, cy + 900 * s), fill=(70, 72, 86), width=int(56 * s)); c.alpha_composite(lay)
+    if panza > 0: mano_adulto(c, cx - 40 + 18 * math.sin(T * 14), cy + 560 * s + by, .95)
+    if gorro_ > 0:
+        u = ease(clamp(gorro_)); gx, gy = cx - 40 - 150 * u, cy + 380 - 220 * u
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gorro(g, gx, gy + 330 * .6, .6, 1); c.alpha_composite(g); mano_adulto(c, gx + 110, gy + 150, .9)
+    else: mano_adulto(c, cx - 330, cy + 330 + by, .9)
+    calido(c, .35); barrido(c, T, off=1.3)
+    if sema: semaforo_luz(c, T)
+    return c
+
 T_NARIZ = WW("L03", "cómo")
 # tiempos de los trazos
 T_PAL0, T_PAL1 = S("L06") + .1, E("L06") - .1
@@ -2166,13 +2245,14 @@ def nariz3(T, t0):
 # ---------------------------------------------------------------- L04 · papá: «Un palito… y una panza. Como yo.»
 @esc(S("L04") - .12)
 def papa4(T, t0):
-    c = frente(T, "L04", gira=ease(u_(T, t0, .5))); c = view(c, 760, 1050, 1.3 + .05 * u_(T, t0, 2))
+    c = papa_gira(T, "L04", cy=900 - 60 * (1 - ease(u_(T, t0, .45)))); c = view(c, 600, 980, 1.18 + .05 * u_(T, t0, 2))
     k = pop(T, t0 + .1, .22)
     if k > 0: rotulo(c, "PAPÁ: «UN PALITO…»", 556, 420, 80, CREMA, OL, -3, k=k)
     return c
+
 @esc(WW("L04", "y") - .12)
 def panza4(T, t0):
-    c = frente(T, "L04", gira=1, panza=u_(T, WW("L04", "como") - .1, .4)); c = view(c, 700, 1180, 1.18 + .05 * u_(T, t0, 2))
+    c = papa_gira(T, "L04", expr="risa" if T > WW("L04", "como") + .9 else "feliz", panza=u_(T, WW("L04", "como") - .15, .4), cy=760); c = view(c, 600, 1080, 1.08 + .05 * u_(T, t0, 2))
     k = pop(T, t0 + .1, .22)
     if k > 0: rotulo(c, "…Y UNA PANZA", 556, 420, 96, ORO, OL, 3, k=k)
     return c
@@ -2208,7 +2288,7 @@ def pe7(T, t0):
 # ---------------------------------------------------------------- L08 · papá: «¿Una P… de papá?»
 @esc(S("L08") - .12)
 def papa8(T, t0):
-    c = frente(T, "L08", gira=ease(u_(T, t0, .4)), sema="rojo", mueve=False); c = view(c, 760, 1000, 1.4 + .05 * u_(T, t0, 2))
+    c = papa_gira(T, "L08", expr="sorpresa", sema="rojo", cy=880 - 50 * (1 - ease(u_(T, t0, .4)))); c = view(c, 600, 900, 1.35 + .06 * u_(T, t0, 2))
     k = pop(T, WW("L08", "papá") - .05, .22)
     if k > 0: rotulo(c, "«¿DE PAPÁ?»", 556, 420, 100, CREMA, OL, 3, k=k)
     return c
@@ -2281,7 +2361,7 @@ def llega(T, t0):
 # ---------------------------------------------------------------- L14 · papá: «Llegamos, campeón. Me toca hornear.»
 @esc(S("L14") - .12)
 def papa14(T, t0):
-    c = frente(T, "L14", gira=ease(u_(T, t0, .4)), panaderia=True, mueve=False); c = view(c, 760, 1000, 1.25 + .05 * u_(T, t0, 2))
+    c = papa_gira(T, "L14", pan=True); c = view(c, 600, 960, 1.2 + .05 * u_(T, t0, 2))
     k = pop(T, WW("L14", "hornear") - .05, .22)
     if k > 0: rotulo(c, "«ME TOCA HORNEAR»", 556, 420, 80, CREMA, OL, -3, k=k)
     return c
@@ -2294,13 +2374,11 @@ def pide15(T, t0):
 # ---------------------------------------------------------------- L16 · papá: «¿Mi gorro de panadero?… Cuídamelo.»
 @esc(S("L16") - .12)
 def gorro16(T, t0):
-    c = frente(T, "L16", gira=1, panaderia=True, mueve=False)
-    u = ease(u_(T, t0 + .2, 1.2)); x, y = 760 - 300 * u, 1120 - 200 * u
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gorro(lay, x, y + 300, .55, 1); c.alpha_composite(lay)
-    c = view(c, 640, 1000, 1.3 + .06 * u_(T, t0, 2))
+    c = papa_gira(T, "L16", pan=True, gorro_=u_(T, t0 + .2, 1.2)); c = view(c, 560, 1000, 1.12 + .05 * u_(T, t0, 2))
     k = pop(T, t0 + .15, .22)
     if k > 0: rotulo(c, "EL GORRO DE PANADERO", 556, 420, 74, CREMA, OL, 3, k=k)
     return c
+
 @esc(WW("L16", "cuídamelo") - .12)
 def adios16(T, t0):
     c = ventana(T, t0, papa_x=520, adios=False); c = view(c, 540, 900, 1.05 + .05 * u_(T, t0, 2))
