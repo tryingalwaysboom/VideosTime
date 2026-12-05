@@ -135,10 +135,63 @@ def flecha_compartir(c, cx, cy, s, T):
     paste_rot(c, lay, cx, cy, s, 0)
 
 
+from functools import lru_cache
+@lru_cache(maxsize=4)
+def _plaza(blur=0):
+    """Fondo nuevo, solo de esta story: plaza del pueblo nevada de noche (cielo violeta, luna, casitas con ventanas encendidas,
+    pinos, farolas y guirnalda) — distinto de la sala y la ventana de las otras stories."""
+    import numpy as np
+    y = np.linspace(0, 1, H)[:, None]
+    top, mid, bot = np.array((38, 26, 84)), np.array((92, 58, 140)), np.array((214, 150, 170))
+    g = np.where(y < .55, top + (mid - top) * (y / .55), mid + (bot - mid) * ((y - .55) / .45))
+    im = Image.fromarray(np.repeat(g[:, None, :], W, 1).reshape(H, W, 3).astype("uint8")).convert("RGBA"); d = ImageDraw.Draw(im)
+    r = random.Random(21)
+    for _ in range(140):
+        x, yy = r.uniform(0, W), r.uniform(0, 900); rr = r.choice((1.5, 2, 2.5, 3.5))
+        d.ellipse((x - rr, yy - rr, x + rr, yy + rr), fill=(255, 250, 230, r.randint(120, 255)))
+    halo = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(halo).ellipse((660, 120, 1000, 460), fill=(255, 240, 200, 90))
+    im.alpha_composite(halo.filter(ImageFilter.GaussianBlur(50)))
+    d.ellipse((740, 200, 920, 380), fill=(255, 246, 214)); d.ellipse((790, 230, 820, 260), fill=(240, 228, 196)); d.ellipse((850, 300, 880, 330), fill=(240, 228, 196))
+    d.polygon([(0, 1000), (260, 880), (520, 960), (800, 860), (1080, 950), (1080, 1300), (0, 1300)], fill=(178, 170, 214))
+    for i, (x, w_, h_, col) in enumerate(((40, 220, 200, (196, 90, 80)), (300, 200, 240, (90, 120, 170)), (540, 240, 190, (220, 170, 90)), (820, 230, 230, (120, 150, 110)))):
+        y0 = 1180 - h_
+        d.rectangle((x, y0, x + w_, 1180), fill=col, outline=OL, width=5)
+        d.polygon([(x - 26, y0 + 6), (x + w_ / 2, y0 - 110), (x + w_ + 26, y0 + 6)], fill=(250, 250, 255), outline=OL)
+        for wx in (x + 34, x + w_ - 84):
+            d.rectangle((wx, y0 + 50, wx + 50, y0 + 110), fill=(255, 214, 120), outline=OL, width=4)
+            d.line([(wx + 25, y0 + 50), (wx + 25, y0 + 110)], fill=OL, width=3)
+        d.rectangle((x + w_ / 2 - 30, 1100, x + w_ / 2 + 30, 1180), fill=(110, 70, 50), outline=OL, width=4)
+    for x in (10, 270, 790, 1060):
+        d.polygon([(x - 70, 1220), (x, 1000), (x + 70, 1220)], fill=(40, 110, 80), outline=OL)
+        d.polygon([(x - 50, 1090), (x, 1000), (x + 50, 1090)], fill=(250, 250, 255))
+    d.rectangle((0, 1180, W, H), fill=(236, 238, 252))
+    for k in range(6):
+        yy = 1260 + k * 110; d.ellipse((-200 + (k % 2) * 300, yy, 700 + (k % 2) * 300, yy + 70), fill=(220, 224, 246))
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dg = ImageDraw.Draw(glow)
+    for x in (150, 930):
+        dg.ellipse((x - 150, 660, x + 150, 960), fill=(255, 220, 140, 110))
+    im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40)))
+    for x in (150, 930):
+        d.rectangle((x - 9, 820, x + 9, 1260), fill=(50, 50, 70)); d.rounded_rectangle((x - 34, 770, x + 34, 830), 10, fill=(255, 226, 150), outline=OL, width=5)
+    pts = [(150 + (930 - 150) * i / 30, 830 + 110 * math.sin(math.pi * i / 30)) for i in range(31)]
+    d.line(pts, fill=OL, width=4)
+    for i, (x, yy) in enumerate(pts[1:-1:2]):
+        d.ellipse((x - 11, yy - 2, x + 11, yy + 22), fill=(ROJO_N, ORO, VERDE_N, (120, 170, 255))[i % 4], outline=OL, width=2)
+    return im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
+
+def plaza(kind, hx, hy, s, T, lid=None, blur=0):
+    c = _plaza(blur).copy(); nieve(c, T, 45, 13)
+    if kind is None: return c
+    hab = lid is not None and talk(lid, T)
+    V.put(c, f"nav_{kind}_hab" if hab else f"nav_{kind}", hx, hy + 498 * s, s)
+    if hab: V.mouth(c, hx, hy + 150 * s, T, True, int(26 * s))
+    return c
+
+
 T1C = WW("S01", "ceros") - .12; T1N = WW("S01", "5000") - .12
 def sc_ceros(T):
     """«¿Cuántos ceros tiene 5000?»: Mateo pensativo; en la pizarra flotante sale un 5 y luego signos de interrogación donde irían los ceros."""
-    c = sala("susto" if T < T1N else "neutral", 300, 1010, 1.0, T, "S01"); V.motas(c, T)
+    c = plaza("susto" if T < T1N else "neutral", 300, 1010, 1.0, T, "S01")
     k5 = pop(T, T1N, .3)
     if k5 > 0: V.tiza(c, "5", 520, 720, 220 * k5, ORO, -4, f=V.F_BAL, stroke=6, borde=True)
     for i in range(3):
@@ -152,7 +205,7 @@ T2 = S("S02") - .12; TTRES = WW("S02", "tres") - .1; TSOMOS = WW("S02", "2461") 
 def sc_tres(T):
     """«Tres, mi amor. Y ya somos 2461.»: los ? se vuelven 0 0 0 (5000); luego el perfil real con 2461."""
     if T < TSOMOS:
-        c = sala(None, 0, 0, 1, T, blur=10); V.oscurecer(c, NOCHE, 60); V.motas(c, T)
+        c = plaza(None, 0, 0, 1, T, blur=10); V.oscurecer(c, NOCHE, 60)
         V.tiza(c, "5", 260, 800, 230, ORO, -4, f=V.F_BAL, stroke=6, borde=True)
         for i in range(3):
             kk = pop(T, TTRES + i * .12, .25)
@@ -161,7 +214,7 @@ def sc_tres(T):
         kr = pop(T, TTRES, .25)
         if kr > 0: rotulo(c, "¡TRES CEROS!", 540, 330, 96, ROJO_N, CREMA, -3, k=kr)
         return c
-    c = V._ventana().copy(); V.oscurecer(c, NOCHE, 120); nieve(c, T)
+    c = plaza(None, 0, 0, 1, T, blur=12); V.oscurecer(c, NOCHE, 90)
     paste_phone(c, 540, 860, .92 * (1 + .04 * ease(u_(T, TSOMOS, 1.5))), 0)
     kr = pop(T, TSOMOS, .25)
     if kr > 0: rotulo(c, "¡YA SOMOS 2461!", 540, 330, 90, ORO, OL, -3, k=kr * (1 + .03 * math.sin(T * 8)))
@@ -171,7 +224,7 @@ T3 = S("S03") - .12
 def sc_mil(T):
     """«¡Pasamos los mil! ¡Gracias, gracias!»: Mateo salta y rompe una cinta de meta con «1000»; confeti de estrellas."""
     salto = 30 * abs(math.sin((T - T3) * 8))
-    c = sala("feliz", 540, 980 - salto, 1.15, T, "S03"); V.motas(c, T)
+    c = plaza("feliz", 540, 980 - salto, 1.15, T, "S03")
     u = ease(u_(T, T3 + .7, 1.0)); d = ImageDraw.Draw(c)
     if u <= 0:                                            # cinta de meta entera con «1000», a la altura del pecho
         tira = Image.new("RGBA", (1040, 70), (0, 0, 0, 0)); dt = ImageDraw.Draw(tira)
@@ -190,7 +243,7 @@ def sc_mil(T):
 T4 = S("S04") - .12; TSIG = WW("S04", "sígueme") - .15; TCOM = WW("S04", "compárteme") - .15
 def sc_meta(T):
     """«¿Me ayudas a llegar a 5000?»: barra dorada que avanza de 0 a 2461 de 5000; Mateo pequeño animando."""
-    c = sala(None, 0, 0, 1, T, blur=10); V.oscurecer(c, NOCHE, 60); nieve(c, T, 25, 4)
+    c = plaza(None, 0, 0, 1, T, blur=8); V.oscurecer(c, NOCHE, 40)
     frac = (AHORA / META) * ease(u_(T, T4 + .2, 1.0))
     xe = barra(c, 470, 640, 620, frac, T)
     V.tiza(c, f"{int(META * frac)}", min(max(xe, 220), 720), 545, 64, CREMA, 0, f=V.F_BAL, stroke=3, borde=True)
@@ -202,7 +255,7 @@ def sc_meta(T):
 
 def sc_sigue(T):
     """«Sígueme… y compárteme con alguien que quieras.»: perfil real con aro en «Seguir»; luego botón de compartir que late."""
-    c = sala(None, 0, 0, 1, T, blur=10); V.oscurecer(c, NOCHE, 60); nieve(c, T, 25, 6)
+    c = plaza(None, 0, 0, 1, T, blur=10); V.oscurecer(c, NOCHE, 60)
     if T < TCOM:
         paste_phone(c, 540, 900, .92, -1)
         sx = 760 / PERF.width; k_ = .92; ox = 540 - _PH.width * k_ / 2; oy = 900 - _PH.height * k_ / 2
