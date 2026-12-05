@@ -187,23 +187,24 @@ def candado(c, x, y, s, T, abierto=0.0, temblor=0.0, etiqueta=False):
         dt.polygon([(60, 10), (410, 10), (410, 140), (60, 140), (10, 75)], fill=(253, 246, 228), outline=OL)
         dt.line([(60, 10), (410, 10), (410, 140), (60, 140), (10, 75), (60, 10)], fill=OL, width=7)
         dt.text((235, 52), "8000", font=V.font(V.F_BAL, 64), fill=ROJO_N, anchor="mm"); dt.text((235, 108), "SEGUIDORES", font=V.font(V.F_BAL, 36), fill=OL, anchor="mm")
-        paste_rot(c, tg, x + 230 * s, y + 170 * s, etiqueta * s * .9, -12 + 4 * math.sin(T * 3))
+        paste_rot(c, tg, x, y + 300 * s, etiqueta * 1.2, -6 + 3 * math.sin(T * 3))
 
 T2 = S("S02") - .1; T7 = WW("S02", "8000") - .12; T3 = S("S03") - .1; TJUN = WW("S03", "juntos") - .1
 def sc_puerta(T):
     """«¡La puerta del día 3 tiene candado!»: desde el fotograma 0, el calendario con la puerta 3 bloqueada; candado que tiembla; zoom."""
     c = _cuarto().copy(); calendario(c, T)
     x0, y0, x1, y1 = CAL; cw, ch = (x1 - x0) / 6, (y1 - y0) / 4; px, py = x0 + cw / 2, y0 + ch / 2
-    candado(c, px, py + 40, .55, T, 0, 1.0 if T < 1.2 else .3)
+    candado(c, px, py + 40, .62, T, 0, 1.0 if T < 1.2 else .3)
     hab = talk("S01", T); V.put(c, "nav_susto_hab" if hab else "nav_susto", 820, 1130 + 498 * .62, .62)
     if hab: V.mouth(c, 820, 1130 + 150 * .62, T, True, int(26 * .62))
-    rotulo(c, "DÍA 3", 540, 220, 110, ROJO_N, CREMA, -4, k=1 + .05 * math.sin(T * 9))
-    return V.view(c, px + (540 - px) * (1 - ease(u_(T, 0, 2.2))), py + (900 - py) * (1 - ease(u_(T, 0, 2.2))), 1.0 + .7 * ease(u_(T, 0, 2.2)))
+    z = ease(u_(T, 0, 2.2)); c = V.view(c, 540 + (px - 540) * z * .8, 900 + (py - 900) * z * .8, 1.0 + .6 * z)
+    rotulo(c, "DÍA 3", 540, 300, 120, ROJO_N, CREMA, -4, k=1 + .05 * math.sin(T * 9))
+    return c
 
 def sc_7500(T):
     """«Se abre cuando lleguemos a 8000 seguidores.»: candado gigante con etiqueta 7500 y la llave flotando."""
     c = _cuarto(10).copy(); V.oscurecer(c, NOCHE, 60)
-    candado(c, 540, 840, 1.6, T, 0, .15, etiqueta=pop(T, T7, .3))
+    candado(c, 540, 700, 1.5, T, 0, .15, etiqueta=pop(T, T7, .3))
     kr = pop(T, T2 + .05, .25)
     if kr > 0: rotulo(c, "SE ABRE CON…", 540, 300, 92, ORO, OL, -3, k=kr)
     return c
@@ -213,18 +214,18 @@ def sc_juntos(T):
     c = _cuarto(6).copy(); V.oscurecer(c, NOCHE, 30)
     hab = talk("S03", T); V.put(c, "nav_feliz_hab" if hab else "nav_feliz", 760, 1000 + 498 * .8, .8)
     if hab: V.mouth(c, 760, 1000 + 150 * .8, T, True, int(26 * .8))
-    ab = ease(u_(T, TJUN, .4)); candado(c, 330, 760, 1.0, T, ab, 0 if ab else .2)
-    if ab: chispas_oro(c, T, TJUN, 330, 760, 16, 420, 4)
+    ab = ease(u_(T, TJUN, .4)); candado(c, 310, 800, 1.0, T, ab, 0 if ab else .2)
+    if ab: chispas_oro(c, T, TJUN, 310, 800, 16, 420, 4)
     kb = pop(T, WW("S03", "sígueme") - .1, .3)
     if kb > 0:
         b = Image.new("RGBA", (560, 150), (0, 0, 0, 0)); db = ImageDraw.Draw(b)
         db.rounded_rectangle((0, 0, 559, 149), 75, fill=(254, 44, 85), outline=OL, width=7)
         db.text((280, 76), "+ Seguir", font=V.font(V.F_BAL, 76), fill=(255, 255, 255), anchor="mm")
-        paste_rot(c, b, 540, 1180, kb * (1 + .05 * max(0, math.sin(T * 7))), 0)
+        paste_rot(c, b, 540, 560, kb * (1 + .05 * max(0, math.sin(T * 7))), 0)
     kr = pop(T, T3 + .05, .25)
     if kr > 0: rotulo(c, "¿ME AYUDAS A ABRIRLA?", 540, 300, 70, ORO, OL, -3, k=kr)
     kj = pop(T, TJUN, .25)
-    if kj > 0: rotulo(c, "¡JUNTOS!", 540, 420, 96, ROJO_N, CREMA, 4, k=kj)
+    if kj > 0: rotulo(c, "¡JUNTOS!", 310, 1080, 96, ROJO_N, CREMA, 4, k=kj)
     return c
 
 SCENES = [(0, sc_puerta), (T2, sc_7500), (T3, sc_juntos)]
