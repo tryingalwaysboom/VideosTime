@@ -2203,7 +2203,7 @@ T_PAL0, T_PAL1 = S("L06") + .1, E("L06") - .1
 T_LOOP0, T_LOOP1 = E("L06"), S("L07") - .05              # empieza la panza… y el frenazo la cierra a la mitad: una P
 T_FIX0, T_FIX1 = WW("L10", "despacito"), WW("L10", "y") - .1
 T_D = WW("L10", "D", 1) - .05
-T_A0 = WW("L11", "esa") + .2; T_A1 = S("L12") - .2          # la A final, él solo
+T_A0 = WW("L11", "esa") - .05; T_A1 = S("L12") - .25          # la A final, él solo
 def a_us(T): return (ease(u_(T, T_A0, (T_A1 - T_A0) * .62)), ease(u_(T, T_A0 + (T_A1 - T_A0) * .7, (T_A1 - T_A0) * .3)))
 T_NADA = S("L12")
 
@@ -2243,18 +2243,37 @@ def nariz3(T, t0):
     c = view(c, 540, 900, 2.1 + .1 * u_(T, t0, 2.6)); return c
 
 # ---------------------------------------------------------------- L04 · papá: «Un palito… y una panza. Como yo.»
-@esc(S("L04") - .12)
-def papa4(T, t0):
-    c = papa_gira(T, "L04", cy=900 - 60 * (1 - ease(u_(T, t0, .45)))); c = view(c, 600, 980, 1.18 + .05 * u_(T, t0, 2))
-    k = pop(T, t0 + .1, .22)
-    if k > 0: rotulo(c, "PAPÁ: «UN PALITO…»", 556, 420, 80, CREMA, OL, -3, k=k)
+@lru_cache(1)
+def _fondo_truco():
+    c, _ = regazo(10.0, 0, 0, 0); c = c.filter(ImageFilter.GaussianBlur(18)); oscuro(c, .35); return c
+T_PAL_V = WW("L04", "palito") - .05; T_PAN_V = WW("L04", "una") - .05; T_PANZA4 = WW("L04", "panza") + .35
+def tarjeta_truco(T, t0):
+    """La tarjeta del truco (limpia, para capturar), sincronizada con lo que dice papá."""
+    c = _fondo_truco().copy(); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    k = ease(u_(T, t0, .25)); y0 = 560 + 60 * (1 - k)
+    d.rounded_rectangle((150, y0, 930, y0 + 720), 46, fill=(0, 0, 0, 90)); d.rounded_rectangle((140, y0 - 12, 920, y0 + 706), 46, fill=CREMA + (255,), outline=ORO_D + (255,), width=8)
+    for yy in range(int(y0 + 100), int(y0 + 640), 70): d.line((190, yy, 870, yy), fill=(226, 220, 236), width=3)
+    pal = ease(u_(T, T_PAL_V, .7)); pan = ease(u_(T, T_PAN_V, T_PANZA4 - T_PAN_V - .05)); x0, ya, yb = 400, y0 + 70, y0 + 520
+    if pal > 0: d.line((x0, ya, x0, ya + (yb - ya) * pal), fill=MOR_D, width=46); d.ellipse((x0 - 23, ya - 23, x0 + 23, ya + 23), fill=MOR_D)
+    if pal > 0: ey = ya + (yb - ya) * pal; d.ellipse((x0 - 23, ey - 23, x0 + 23, ey + 23), fill=MOR_D)
+    if pan > 0:
+        pts = [(x0 + 250 * math.cos(math.radians(-90 + 180 * t / 40 * pan)), (ya + yb) / 2 + (yb - ya) / 2 * math.sin(math.radians(-90 + 180 * t / 40 * pan))) for t in range(41)]
+        d.line(pts, fill=MOR_L, width=46, joint="curve")
+        for p_ in (pts[0], pts[-1]): d.ellipse((p_[0] - 23, p_[1] - 23, p_[0] + 23, p_[1] + 23), fill=MOR_L)
+    f = font(F_BAL, 58)
+    if T >= T_PAL_V + .1: d.text((530, y0 + 606), "UN PALITO", font=f, fill=MOR_D, anchor="mm")
+    if T >= T_PAN_V + .1: d.text((530, y0 + 664), "+ UNA PANZA", font=f, fill=MOR_L, anchor="mm")
+    c.alpha_composite(lay)
+    kk = pop(T, t0 + .05, .22)
+    if kk > 0: rotulo(c, "PAPÁ: EL TRUCO DE LA D", 556, 420, 80, MOR_D, CREMA, -3, k=kk)
     return c
-
-@esc(WW("L04", "y") - .12)
+@esc(S("L04") - .12)
+def truco4(T, t0): return tarjeta_truco(T, t0)
+@esc(T_PANZA4)
 def panza4(T, t0):
-    c = papa_gira(T, "L04", expr="risa" if T > WW("L04", "como") + .9 else "feliz", panza=u_(T, WW("L04", "como") - .15, .4), cy=760); c = view(c, 600, 1080, 1.08 + .05 * u_(T, t0, 2))
-    k = pop(T, t0 + .1, .22)
-    if k > 0: rotulo(c, "…Y UNA PANZA", 556, 420, 96, ORO, OL, 3, k=k)
+    c = papa_gira(T, "L04", expr="risa" if T > WW("L04", "como") + .3 else "feliz", panza=u_(T, WW("L04", "como") - .15, .4), cy=820); c = view(c, 600, 1060, 1.05 + .05 * u_(T, t0, 1.5))
+    k = pop(T, WW("L04", "como") - .05, .22)
+    if k > 0: rotulo(c, "«COMO YO»", 556, 420, 110, ORO, OL, 3, k=k)
     return c
 
 # ---------------------------------------------------------------- L05 · «¡Papá, no mires! ¡Mami me ayuda!»
@@ -2323,33 +2342,10 @@ def d10(T, t0):
     return c
 
 # ---------------------------------------------------------------- L11 · «¡Y ahora la A! ¡Esa ya me la sé!» (semáforo en verde; la escribe él solo)
-T_TRUCO = T_D + .2
-@lru_cache(1)
-def _fondo_truco():
-    c, _ = regazo(33.0, 1, 1, 1); c = c.filter(ImageFilter.GaussianBlur(18)); oscuro(c, .35); return c
-@esc(T_TRUCO)
-def truco10(T, t0):
-    """La tarjeta del truco (limpia, para capturar): la D = un palito + una panza."""
-    c = _fondo_truco().copy(); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    k = ease(u_(T, t0, .25)); y0 = 560 + 60 * (1 - k)
-    d.rounded_rectangle((150, y0, 930, y0 + 720), 46, fill=(0, 0, 0, 90)); d.rounded_rectangle((140, y0 - 12, 920, y0 + 706), 46, fill=CREMA + (255,), outline=ORO_D + (255,), width=8)
-    for yy in range(int(y0 + 100), int(y0 + 640), 70): d.line((190, yy, 870, yy), fill=(226, 220, 236), width=3)
-    pal = ease(u_(T, t0 + .2, .35)); pan = ease(u_(T, t0 + .6, .6)); x0, ya, yb = 400, y0 + 70, y0 + 520
-    if pal > 0: d.line((x0, ya, x0, ya + (yb - ya) * pal), fill=MOR_D, width=46); d.ellipse((x0 - 23, ya - 23, x0 + 23, ya + 23), fill=MOR_D)
-    if pan > 0:
-        pts = [(x0 + 250 * math.cos(math.radians(-90 + 180 * t / 40 * pan)), (ya + yb) / 2 + (yb - ya) / 2 * math.sin(math.radians(-90 + 180 * t / 40 * pan))) for t in range(41)]
-        d.line(pts, fill=MOR_L, width=46, joint="curve")
-        for p_ in (pts[0], pts[-1]): d.ellipse((p_[0] - 23, p_[1] - 23, p_[0] + 23, p_[1] + 23), fill=MOR_L)
-    if pal >= 1: d.ellipse((x0 - 23, yb - 23, x0 + 23, yb + 23), fill=MOR_D)
-    f = font(F_BAL, 58)
-    if pal > .5: d.text((530, y0 + 606), "UN PALITO", font=f, fill=MOR_D, anchor="mm")
-    if pan > .5: d.text((530, y0 + 664), "+ UNA PANZA", font=f, fill=MOR_L, anchor="mm")
-    c.alpha_composite(lay)
-    kk = pop(T, t0 + .05, .22)
-    if kk > 0: rotulo(c, "EL TRUCO DE LA D", 556, 420, 92, MOR_D, CREMA, -3, k=kk)
-    return c
-
-@esc(T_A0 - .05)
+@esc(S("L11") - .12)
+def verde11(T, t0):
+    c = frente(T, sema="verde", mueve=T > t0 + .4); c = view(c, 540, 560, 1.3 - .08 * ease(u_(T, t0, 1.2))); return c
+@esc(T_A0 - .15)
 def solo11(T, t0):
     c, _ = regazo(T, 1, 1, 1, mano_=True, a2=a_us(T)); c = view(c, 700, 720, 1.5 + .06 * u_(T, t0, 2.5))
     k = pop(T, t0 + .1, .22)
