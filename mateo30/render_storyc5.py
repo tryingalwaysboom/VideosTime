@@ -172,14 +172,17 @@ def sc_mil(T):
     """«¡Pasamos los mil! ¡Gracias, gracias!»: Mateo salta y rompe una cinta de meta con «1000»; confeti de estrellas."""
     salto = 30 * abs(math.sin((T - T3) * 8))
     c = sala("feliz", 540, 980 - salto, 1.15, T, "S03"); V.motas(c, T)
-    u = ease(u_(T, T3 + .2, .5)); d = ImageDraw.Draw(c)
-    for lado in (-1, 1):                                  # la cinta de meta se parte en dos y cae hacia los lados
-        x0 = 540 + lado * 40 * u * 8; ang = lado * 25 * u
-        tira = Image.new("RGBA", (520, 70), (0, 0, 0, 0)); dt = ImageDraw.Draw(tira)
-        dt.rectangle((0, 8, 520, 62), fill=ROJO_N, outline=OL, width=6)
-        dt.text((260 + lado * -120, 35), "1000", font=V.font(V.F_BAL, 46), fill=CREMA, anchor="mm")
-        paste_rot(c, tira, x0 + lado * 260, 900 + 120 * u, 1.0, ang)
-    chispas_oro(c, T, T3 + .2, 540, 800, 16, 480, 7)
+    u = ease(u_(T, T3 + .7, 1.0)); d = ImageDraw.Draw(c)
+    if u <= 0:                                            # cinta de meta entera con «1000», a la altura del pecho
+        tira = Image.new("RGBA", (1040, 70), (0, 0, 0, 0)); dt = ImageDraw.Draw(tira)
+        dt.rectangle((0, 8, 1040, 62), fill=ROJO_N, outline=OL, width=6)
+        dt.text((520, 35), "1000", font=V.font(V.F_BAL, 50), fill=CREMA, anchor="mm")
+        paste_rot(c, tira, 540, 1230, 1.0, 0)
+    else:                                                 # se parte en dos y cae hacia los lados
+        for lado in (-1, 1):
+            tira = Image.new("RGBA", (520, 70), (0, 0, 0, 0)); ImageDraw.Draw(tira).rectangle((0, 8, 520, 62), fill=ROJO_N, outline=OL, width=6)
+            paste_rot(c, tira, 540 + lado * (260 + 160 * u), 1230 + 160 * u, 1.0, lado * 35 * u)
+    chispas_oro(c, T, T3 + .7, 540, 1230, 16, 480, 7)
     kr = pop(T, T3 + .05, .25)
     if kr > 0: rotulo(c, "«¡PASAMOS LOS MIL!»", 540, 320, 84, ORO, OL, -4, k=kr)
     return c
@@ -189,12 +192,12 @@ def sc_meta(T):
     """«¿Me ayudas a llegar a 5000?»: barra dorada que avanza de 0 a 2461 de 5000; Mateo pequeño animando."""
     c = sala(None, 0, 0, 1, T, blur=10); V.oscurecer(c, NOCHE, 60); nieve(c, T, 25, 4)
     frac = (AHORA / META) * ease(u_(T, T4 + .2, 1.0))
-    xe = barra(c, 470, 820, 620, frac, T)
-    V.tiza(c, f"{int(META * frac)}", min(max(xe, 220), 720), 720, 64, CREMA, 0, f=V.F_BAL, stroke=3, borde=True)
-    hab = talk("S04", T); V.put(c, "nav_feliz_hab" if hab else "nav_feliz", 540, 940 + 498 * .7, .7)
-    if hab: V.mouth(c, 540, 940 + 150 * .7, T, True, int(26 * .7))
+    xe = barra(c, 470, 640, 620, frac, T)
+    V.tiza(c, f"{int(META * frac)}", min(max(xe, 220), 720), 545, 64, CREMA, 0, f=V.F_BAL, stroke=3, borde=True)
+    hab = talk("S04", T); V.put(c, "nav_feliz_hab" if hab else "nav_feliz", 540, 1000 + 498 * .7, .7)
+    if hab: V.mouth(c, 540, 1000 + 150 * .7, T, True, int(26 * .7))
     kr = pop(T, T4 + .05, .25)
-    if kr > 0: rotulo(c, "META: 5000", 540, 330, 104, ROJO_N, CREMA, -3, k=kr)
+    if kr > 0: rotulo(c, "META: 5000", 540, 300, 104, ROJO_N, CREMA, -3, k=kr)
     return c
 
 def sc_sigue(T):
@@ -223,7 +226,7 @@ def sc_sigue(T):
     return c
 
 SCENES = [(0, sc_ceros), (T2, sc_tres), (T3, sc_mil), (T4, sc_meta), (TSIG, sc_sigue)]
-IMPACTS = [TTRES, T3 + .2, TSIG, TCOM]
+IMPACTS = [TTRES, T3 + .7, TSIG, TCOM]
 
 TW = .16
 def frame(T):
@@ -254,7 +257,7 @@ def video(out):
         ins += ["-i", os.path.join(R.VOZ, lid + ".wav")]; ms = max(0, int(TL[lid][0] * 1000))
         flt.append(f"[{i}:a]aresample=48000,afade=t=in:d=0.012,adelay={ms}|{ms},apad[a{i}]")
     n = len(TL)
-    efx = [(sx("brillo"), T1N, -13), (sx("brillo"), TTRES, -11), (sx("brillo"), TSOMOS, -11), (sx("resultado"), T3 + .2, -12),
+    efx = [(sx("brillo"), T1N, -13), (sx("brillo"), TTRES, -11), (sx("brillo"), TSOMOS, -11), (sx("resultado"), T3 + .7, -12),
            (sx("brillo"), TSIG, -10), (sx("brillo"), TCOM, -10)]
     for j, (pth, t, db) in enumerate(efx):
         ins += ["-i", pth]; ms = max(0, int(t * 1000))
