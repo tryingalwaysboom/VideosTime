@@ -19,7 +19,7 @@ if EP in ("11", "12", "13", "14", "15", "16", "17", "19"): TEMPO.update(N=1.03, 
 if EP == "18": TEMPO.update(N=1.0, K=1.0)
 if EP in ("20", "101"): TEMPO.update(N=.98 if EP == "20" else 1.07, K=1.0)      # día 20: sin recortes y un pelo más pausada, para llegar a 62 s sin relleno
 if EP == "102": TEMPO.update(N=1.15, K=1.0)
-if EP in ("103", "201", "202", "203", "204"): TEMPO.update(N=1.07, K=1.0)      # día 3: guion ya sin relleno; ritmo del Día 1      # La carta, día 2: guion largo; un pelo más ágil para quedar en 62–68 s
+if EP in ("103", "201", "202", "203", "204", "205"): TEMPO.update(N=1.07, K=1.0)      # día 3: guion ya sin relleno; ritmo del Día 1      # La carta, día 2: guion largo; un pelo más ágil para quedar en 62–68 s
 #   # día 7: narradora a su velocidad natural   # Mateo: más agudo sin cambiar la velocidad
 
 def lead_silence(f):
@@ -30,10 +30,10 @@ def lead_silence(f):
 
 offs = {}
 CUTS = {"L01": [(1.80, 2.05), (2.48, 2.60)]} if EP == "4" else ({"L01": [(2.82, 3.8)]} if EP == "9" else {})   # día 9: fuera la pausa larga antes de «te lo dijo tu esposo»
-if EP in ("11", "12", "13", "14", "15", "16", "17", "19", "101", "21", "102", "103", "201", "202", "203", "204"):      # día 11: fluido, sin pausas — se recortan los silencios de dentro de cada frase a unos 0,3 s
+if EP in ("11", "12", "13", "14", "15", "16", "17", "19", "101", "21", "102", "103", "201", "202", "203", "204", "205"):      # día 11: fluido, sin pausas — se recortan los silencios de dentro de cada frase a unos 0,3 s
     import glob as _g
     for _f in _g.glob(os.path.join(SRC, "*.json")):
-        _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + (.12 if EP in ("101", "102", "103", "201", "202", "203", "204") else .15), 2), round(_w[i + 1]["inicio"] - (.12 if EP in ("101", "102", "103", "201", "202", "203", "204") else .15), 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > (.34 if EP in ("101", "102", "103", "201", "202", "203", "204") else .42)]
+        _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + (.12 if EP in ("101", "102", "103", "201", "202", "203", "204", "205") else .15), 2), round(_w[i + 1]["inicio"] - (.12 if EP in ("101", "102", "103", "201", "202", "203", "204", "205") else .15), 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > (.34 if EP in ("101", "102", "103", "201", "202", "203", "204", "205") else .42)]
         if _c: CUTS[os.path.basename(_f)[:-5]] = _c
 if EP == "101": CUTS.setdefault("L04", []).append((2.68, 3.13))      # La carta, día 1: fuera la pausa de 0,78 s entre «Navidad.» y «Y la hoja…»
 #      # pausas dentro del gancho: fuera, para que dure menos
