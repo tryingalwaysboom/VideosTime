@@ -28,7 +28,7 @@ DIAS_FALTAN = 2; LETRAS_ON = "NA"
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {f"L{i:02d}": .2 for i in range(2, 20)}; BASE.update({"L04": .35, "L07": 1.1, "L10": .5, "L11": .3, "L12": 1.5, "L13": .25, "L14": 1.1, "L16": .5, "L18": .9, "L19": .5})
+BASE = {f"L{i:02d}": .2 for i in range(2, 20)}; BASE.update({"L04": .3, "L07": .9, "L10": .4, "L11": .3, "L12": 1.1, "L13": .25, "L14": .8, "L16": .4, "L18": .6, "L19": .4})
 FLEX = tuple(f"L{i:02d}" for i in range(2, 20))
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L19"][1] - .1 + COLA
@@ -2131,7 +2131,7 @@ T_NADA = S("L12")
 # ---------------------------------------------------------------- L01 · gancho: Mateo escribe en el carro que se mueve (fotograma 0)
 @esc(0)
 def gancho1(T, t0):
-    c = atras(T, "concentra", "L01", nariz=False); c = view(c, 540, 860 + 30 * math.sin(T * 8), 1.32 + .06 * u_(T, 0, 1.8))
+    c = atras(T, "travieso", "L01", nariz=False); c = view(c, 540, 860 + 30 * math.sin(T * 8), 1.32 + .06 * u_(T, 0, 1.8))
     k = pop(T, .03, .2)
     if k > 0: rotulo(c, "SU PRIMERA PALABRA A SANTA", 556, 420, 64, ROJO_N, CREMA, -3, k=k)
     return c
@@ -2338,7 +2338,7 @@ def _chips19(c, T):
     k = pop(T, T_Q19 + .05, .25)
     if k > 0: rotulo(c, "¿LE PREGUNTAS…", 556, 420, 92, VERDE_N, CREMA, -3, k=k)
     k = pop(T, T_O19, .25)
-    if k > 0: rotulo(c, "…O NO: ES SU CARTA?", 556, 560, 80, ROJO_N, CREMA, 3, k=k)
+    if k > 0: rotulo(c, "…O NO: ES SU CARTA?", 556, 522, 80, ROJO_N, CREMA, 3, k=k)
 @esc(T_Q19)
 def pregunta19(T, t0):
     c, _ = regazo(T, 1, 1, 1, a2=(1, 1), brillo=(.3, .3, .3), b4=.3); c = view(c, 540, 760, 1.2 + .05 * u_(T, t0, 2)); _chips19(c, T); return c
