@@ -204,7 +204,14 @@ def sc_puerta(T):
 def sc_7500(T):
     """«Se abre cuando lleguemos a 8000 seguidores.»: candado gigante con etiqueta 7500 y la llave flotando."""
     c = _cuarto(10).copy(); V.oscurecer(c, NOCHE, 60)
-    candado(c, 540, 700, 1.5, T, 0, .15, etiqueta=pop(T, T7, .3))
+    kv = pop(T, T2, .3)
+    if kv > 0:
+        vc = Image.new("RGBA", (600, 800), (0, 0, 0, 0)); dv = ImageDraw.Draw(vc)
+        dv.rounded_rectangle((8, 8, 592, 792), 46, fill=(28, 30, 52), outline=OL, width=12)
+        dv.text((300, 120), "VÍDEO", font=V.font(V.F_BAL, 70), fill=CREMA, anchor="mm")
+        dv.text((300, 230), "DÍA 3", font=V.font(V.F_BAL, 120), fill=ORO, anchor="mm", stroke_width=6, stroke_fill=OL)
+        paste_rot(c, vc, 540, 840, 1.25 * kv * (1 + .015 * math.sin(T * 4)), -3)
+    candado(c, 540, 960, 1.0 * pop(T, T2 + .35, .3) + .001, T, 0, .15, etiqueta=pop(T, T7, .3))
     kr = pop(T, T2 + .05, .25)
     if kr > 0: rotulo(c, "DÍA 3 SE PUBLICA CON…", 540, 300, 70, ORO, OL, -3, k=kr)
     return c
