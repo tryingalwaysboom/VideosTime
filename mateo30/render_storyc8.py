@@ -198,7 +198,7 @@ def sc_puerta(T):
     hab = talk("S01", T); V.put(c, "nav_susto_hab" if hab else "nav_susto", 820, 1130 + 498 * .62, .62)
     if hab: V.mouth(c, 820, 1130 + 150 * .62, T, True, int(26 * .62))
     z = ease(u_(T, 0, 2.2)); c = V.view(c, 540 + (px - 540) * z * .8, 900 + (py - 900) * z * .8, 1.0 + .6 * z)
-    rotulo(c, "DÍA 3", 540, 300, 120, ROJO_N, CREMA, -4, k=1 + .05 * math.sin(T * 9))
+    rotulo(c, "PRÓXIMO VÍDEO: DÍA 3", 540, 300, 80, ROJO_N, CREMA, -4, k=1 + .05 * math.sin(T * 9))
     return c
 
 def sc_7500(T):
@@ -206,7 +206,7 @@ def sc_7500(T):
     c = _cuarto(10).copy(); V.oscurecer(c, NOCHE, 60)
     candado(c, 540, 700, 1.5, T, 0, .15, etiqueta=pop(T, T7, .3))
     kr = pop(T, T2 + .05, .25)
-    if kr > 0: rotulo(c, "SE ABRE CON…", 540, 300, 92, ORO, OL, -3, k=kr)
+    if kr > 0: rotulo(c, "DÍA 3 SE PUBLICA CON…", 540, 300, 70, ORO, OL, -3, k=kr)
     return c
 
 def sc_juntos(T):
