@@ -151,7 +151,8 @@ def _recibidor(blur=0, puerta=1.0):
     d.rectangle((640, 300, 1000, 1180), fill=(120, 80, 60), outline=OL, width=8)
     d.rectangle((660, 320, 980, 1180), fill=(255, 236, 190))
     sky = Image.new("RGBA", (300, 560), (60, 50, 120, 255)); ds = ImageDraw.Draw(sky)
-    for i in range(40): x, y = (i * 53) % 300, (i * 97) % 560; ds.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(255, 255, 255, 200))
+    rr_ = random.Random(31)
+    for i in range(40): x, y = rr_.uniform(0, 300), rr_.uniform(0, 470); ds.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(255, 255, 255, 200))
     ds.rectangle((0, 470, 300, 560), fill=(236, 238, 252))
     im.alpha_composite(sky, (670, 330))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).polygon([(660, 1180), (980, 1180), (1080, 1600), (520, 1600)], fill=(255, 230, 170, 120))
@@ -183,7 +184,7 @@ def recibidor(kind, hx, hy, s, T, lid=None, blur=0):
 TLEJ = WW("S01", "lejos") - .12
 def sc_mude(T):
     """«Me mudé… pero no muy lejos.»: Mateo tímido junto a sus cajas de mudanza; en «lejos» sonríe y señala la puerta con luz."""
-    c = recibidor("timido" if T < TLEJ else "feliz", 470, 1010, 1.0 + .04 * u_(T, 0, 3), T, "S01")
+    c = recibidor("timido" if T < TLEJ else "feliz", 560, 1040, .9 + .04 * u_(T, 0, 3), T, "S01")
     kr = pop(T, .1, .25)
     if kr > 0: rotulo(c, "«ME MUDÉ…»", 400, 330, 100, ORO, OL, -4, k=kr)
     kl = pop(T, TLEJ, .25)
@@ -216,8 +217,8 @@ def sc_vienes(T):
     c = recibidor(None, 0, 0, 1, T, blur=6); V.oscurecer(c, NOCHE, 30)
     hab = talk("S03", T); V.put(c, "nav_feliz_hab" if hab else "nav_feliz", 820, 1010 + 498 * .75, .75)
     if hab: V.mouth(c, 820, 1010 + 150 * .75, T, True, int(26 * .75))
-    paste_phone(c, 400, 760, .72, -2)
-    sx = 760 / PERF.width; k_ = .72; ox = 400 - _PH.width * k_ / 2; oy = 760 - _PH.height * k_ / 2
+    paste_phone(c, 370, 700, .72, -2)
+    sx = 760 / PERF.width; k_ = .72; ox = 370 - _PH.width * k_ / 2; oy = 700 - _PH.height * k_ / 2
     x0, y0, x1, y1 = [ox + (30 + v * sx) * k_ if i % 2 == 0 else oy + (110 + v * sx) * k_ for i, v in enumerate((36, 392, 456, 512))]
     dd = ImageDraw.Draw(c); u = ((T - T3) % .9) / .9; g = 8 + 30 * u
     dd.rounded_rectangle((x0 - g, y0 - g, x1 + g, y1 + g), int(36 + g), outline=ORO + (int(255 * (1 - u)),), width=9)
