@@ -2132,7 +2132,7 @@ T_NADA = S("L12")
 @esc(0)
 def gancho1(T, t0):
     c = atras(T, "travieso", "L01", nariz=False); c = view(c, 540, 860 + 30 * math.sin(T * 8), 1.32 + .06 * u_(T, 0, 1.8))
-    k = pop(T, .03, .2)
+    k = pop(T, -.3, .2)
     if k > 0: rotulo(c, "SU PRIMERA PALABRA A SANTA", 556, 420, 64, ROJO_N, CREMA, -3, k=k)
     return c
 @esc(WW("L01", "estoy") - .1)
