@@ -29,7 +29,7 @@ DIAS_FALTAN = 2; LETRAS_ON = "NA"
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
 BASE = {f"L{i:02d}": .22 for i in range(2, 21)}; BASE.update({"L03": .5, "L05": .5, "L08": 1.2, "L11": .6, "L12": 1.4, "L14": 1.2, "L16": .6, "L18": 1.0, "L19": .7, "L20": .6})
-FLEX = tuple(f"L{i:02d}" for i in range(2, 21))
+FLEX = tuple(f"L{i:02d}" for i in range(2, 21) if i != 3)
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L20"][1] - .1 + COLA
 OBJ = max(62.0, float(math.ceil(_fin)))                                                 # segundos enteros, sin relleno (guía, 26 nov)
@@ -1821,12 +1821,12 @@ def mano_mor(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2):
 def mano_mama(c, tip, T, k=1.0):
     """Tu mano (adulta, manga verde) encima de la de Mateo, guiándola. Sin contornos."""
     if k <= 0: return
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); x, y = tip[0] + 150 + 300 * (1 - ease(k)), tip[1] + 60 + 260 * (1 - ease(k))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); x, y = tip[0] + 330 + 300 * (1 - ease(k)), tip[1] + 300 + 260 * (1 - ease(k))
     SK, SKS = (236, 186, 150), (210, 154, 120)
     d.line((x + 120, y + 80, x + 700, y + 760), fill=(24, 84, 70), width=250); d.line((x + 120, y + 80, x + 700, y + 760), fill=(36, 112, 92), width=226)
     d.line((x + 70, y + 30, x + 150, y + 110), fill=(250, 244, 230), width=240)
     d.ellipse((x - 140, y - 120, x + 140, y + 120), fill=SKS); d.ellipse((x - 132, y - 112, x + 132, y + 110), fill=SK)
-    for i, (dx, dy, L) in enumerate(((-150, -30, 150), (-130, -90, 170), (-80, -130, 160), (-20, -150, 130))):
+    for i, (dx, dy, L) in enumerate(((-150, -30, 105), (-130, -90, 120), (-80, -130, 112), (-20, -150, 92))):
         a = math.atan2(dy, dx); ex, ey = x + dx * .6 + L * math.cos(a), y + dy * .6 + L * math.sin(a)
         d.line((x + dx * .6, y + dy * .6, ex, ey), fill=SKS, width=58); d.ellipse((ex - 29, ey - 29, ex + 29, ey + 29), fill=SKS)
         d.line((x + dx * .6, y + dy * .6, ex, ey), fill=SK, width=50); d.ellipse((ex - 25, ey - 25, ex + 25, ey + 25), fill=SK); d.ellipse((ex - 12, ey - 14, ex + 10, ey + 6), fill=(250, 214, 190))
@@ -2117,7 +2117,7 @@ T_NARIZ = WW("L04", "cómo")
 T_PAL0, T_PAL1 = S("L07") + .1, E("L07") - .1
 T_LOOP0, T_LOOP1 = E("L07"), S("L08") - .05              # empieza la panza… y el frenazo la cierra a la mitad: una P
 T_FIX0, T_FIX1 = WW("L11", "despacito"), WW("L11", "y") - .1
-T_D = WW("L11", "D") - .05
+T_D = WW("L11", "D", 1) - .05
 
 # ---------------------------------------------------------------- L01 · gancho: Mateo escribe en el carro que se mueve (fotograma 0)
 @esc(0)
@@ -2142,17 +2142,6 @@ def papa2(T, t0):
 @esc(WW("L02", "él") - .12)
 def espejo2(T, t0):
     c = espejo(T, kind="concentra", nariz=False); c = view(c, 540, 900, 1.06 + .05 * u_(T, t0, 2)); return c
-
-# ---------------------------------------------------------------- L03 · el resultado de la encuesta de ayer (75 %)
-@esc(S("L03") - .12)
-def ayer3(T, t0):
-    c = atras(T, "neutral", nariz=False).filter(ImageFilter.GaussianBlur(12)); oscuro(c, .35); encuesta(c, T, t0 + .1)
-    k = pop(T, WW("L03", "ayúdale") - .05, .22)
-    if k > 0: rotulo(c, "3 DE CADA 4: «AYÚDALE»", 556, 420, 70, VERDE_N, CREMA, -3, k=k)
-    return c
-@esc(WW("L03", "hoy") - .12)
-def hoy3(T, t0):
-    c = atras(T, "timido", nariz=False); c = view(c, 540, 820, 1.5 - .12 * ease(u_(T, t0, 2))); return c
 
 # ---------------------------------------------------------------- L04 · «Mami… ¿la D cómo es?» — el plumón le toca la nariz
 @esc(S("L04") - .12)
@@ -2229,7 +2218,7 @@ def no10b(T, t0):
 # ---------------------------------------------------------------- L11 · tu mano encima de la suya: cierran la panza → la D
 @esc(S("L11") - .12)
 def guia11(T, t0):
-    c, _ = regazo(T, 1, 1, ease(u_(T, T_FIX0, T_FIX1 - T_FIX0)), mano_=True, mama=u_(T, t0, .5)); c = view(c, 600, 690, 1.55 + .06 * u_(T, t0, 3))
+    c, _ = regazo(T, 1, 1, ease(u_(T, T_FIX0, T_FIX1 - T_FIX0)), mano_=True, mama=u_(T, t0, .5)); c = view(c, 640, 760, 1.35 + .05 * u_(T, t0, 3))
     k = pop(T, t0 + .1, .22)
     if k > 0: rotulo(c, "DESPACITO…", 556, 420, 96, VERDE_N, CREMA, 3, k=k)
     return c

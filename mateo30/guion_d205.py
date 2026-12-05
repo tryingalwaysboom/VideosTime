@@ -6,7 +6,6 @@ VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "D": "3Doyi9B
 LINEAS = [
  ("L01", "K", "", "¡Mami, no *frenes!* ¡Estoy *escribiendo!*"),
  ("L02", "N", "", "Llevan a papá a la *panadería.* Y él, atrás, con la *carta.*"),
- ("L03", "N", "", "Ayer, *tres* de cada *cuatro* dijeron: *ayúdale.* Y hoy… él te pide *ayuda.*"),
  ("L04", "K", "", "Mami… ¿la *D* cómo es?"),
  ("L05", "D", "", "Un *palito…* y una *panza.* Como *yo.*"),
  ("L06", "K", "", "¡Papá, no *mires!* ¡Mami me *ayuda!*"),
