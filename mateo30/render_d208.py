@@ -2259,7 +2259,7 @@ def patito(c, x, y, s, T, rot=0):
     d.ellipse(q(70, 190, 190, 270), fill=(240, 194, 40))
     paste_rot(c, lay, x, y + 8 * math.sin(T * 2.6), 1.0, rot + 6 * math.sin(T * 1.9))
 
-def mano_verde(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2):
+def mano_verde(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2, gira=0):
     """La mano de Mateo con el lápiz VERDE (entra desde abajo a la derecha). Sin contornos negros."""
     K = 2; n = int(1150 * s); lay = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); q = lambda *v: tuple(a * s * K for a in v)
     man2 = tuple(int(v * .78) for v in manga)
@@ -2273,6 +2273,9 @@ def mano_verde(c, tip, T, s=.8, manga=ROJO_N, tiembla=1.2):
     d.line(q(262, 240, 372, 330), fill=PIEL, width=int(90 * s * K)); d.ellipse(q(217, 195, 307, 285), fill=PIEL); d.ellipse(q(228, 204, 270, 246), fill=(252, 220, 196))
     d.ellipse(q(300, 330, 440, 452), fill=PIEL_S); d.ellipse(q(306, 336, 434, 446), fill=PIEL)
     lay = lay.resize((n, n), Image.LANCZOS)
+    if gira:                                                                    # gira la mano alrededor de la punta del lápiz
+        big = Image.new("RGBA", (2 * n, 2 * n), (0, 0, 0, 0)); big.alpha_composite(lay, (int(n - 46 * s), int(n - 46 * s)))
+        lay = big.rotate(gira, center=(n, n), resample=Image.BICUBIC); tip = (tip[0] - n + 46 * s, tip[1] - n + 46 * s)
     x, y = int(tip[0] - 46 * s + tiembla * math.sin(T * 31)), int(tip[1] - 46 * s + tiembla * math.cos(T * 27))
     cx, cy = max(0, -x), max(0, -y)
     if cx < lay.width and cy < lay.height: c.alpha_composite(lay.crop((cx, cy, lay.width, lay.height)), (x + cx, y + cy))
@@ -2356,6 +2359,7 @@ def cerca3(T, kind="feliz", lid=None, hx=540, hy=820, s=1.3, abraza=False, barba
 P3_PAL = _poli([(890, 592), (890, 740)], 9, 2801, 1.2)
 P3_LOOP = _arco(890, 630, 52, 38, -90, 90, 18, 2802, 1.3) + [(888, 668), (886, 671)]
 LETRAS_X = (270, 440, 600, 790, 900)
+GIRA_MV = -45
 @lru_cache(1)
 def _borde3():
     im = Image.new("RGBA", (W, H), ESM + (255,)); d = ImageDraw.Draw(im)
@@ -2377,7 +2381,7 @@ def hoja3(T, p=(1, 1), cubre=0.0, sopla=0.0, brillo=0.0, mano_=False, dedo=None,
     espuma(c, T, (480, 1380, 1100, 1640), 40, 403, 30, 70)
     if mano_:
         tip = parcial(P3_LOOP, p[1])[-1] if p[1] > 0 else parcial(P3_PAL, p[0])[-1] if p[0] > 0 else P3_PAL[0]
-        mano_verde(c, tip, T, .72)
+        mano_verde(c, tip, T, .72, gira=GIRA_MV)
     if dedo is not None: dedo12(c, dedo, T, .62, piel=(240, 200, 170), borde=(214, 164, 132), manga=LILA, tiembla=.8)
     if cubre > 0 or sopla > 0:
         pts = _espuma_pts(404, 170, 60, 460, 1060, 1360, 34, 92); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
@@ -2567,7 +2571,11 @@ def seguro2(T, t0):
 @esc(S("L03") - .12)
 def pregunta3(T, t0):
     c = cerca3(T, "neutral", hy=860, lapiz_=True); c = view(c, 540, 900, 1.15 + .08 * u_(T, t0, 2.6))
-    k = pop(T, WW("L03", "por", 1) - .05, .22)
+    return c
+@esc(WW("L03", "por", 1) - .12)
+def porque3(T, t0):
+    c = cerca3(T, "neutral", hy=820, s=1.5); c = view(c, 540, 760, 1.35 + .1 * u_(T, t0, 1.5))
+    k = pop(T, t0 + .05, .22)
     if k > 0: rotulo(c, "¿POR QUÉ «NADA»?", 556, 420, 100, CREMA, OL, -3, k=k)
     return c
 @esc(WW("L03", "nada") - .12)
@@ -2603,7 +2611,7 @@ def truco6(T, t0): return espejo3(T, t0)
 # ---------------------------------------------------------------- Mateo escribe la P (lápiz verde), sin voz encima
 @esc(T_P0 - .15)
 def escribe6(T, t0):
-    c = hoja3(T, p_us(T), mano_=T < T_P2 + .05); c = view(c, 620, 700, 1.3 + .08 * u_(T, t0, 2)); return c
+    c = hoja3(T, p_us(T), mano_=T < T_P2 + .05); c = view(c, 600, 820, 1.25 + .06 * u_(T, t0, 2)); return c
 
 # ---------------------------------------------------------------- L07 · «¡Las burbujas se comieron la hoja!» (momento de los niños)
 @esc(T_CUBRE)
@@ -2657,10 +2665,10 @@ def busca9(T, t0):
 # ---------------------------------------------------------------- L10 · «¡Abuela, no pases! ¡Estoy en el baño!» — y el seguro gira solo
 @esc(S("L10") - .12)
 def nopases10(T, t0):
-    c = bano(T, "susto", "L10", barba_=1, nivel=.6, hx=440, sacude=.5, manita_=False); c = view(c, 520, 880, 1.15 + .05 * u_(T, t0, 1.5)); return c
+    c = bano(T, "susto", "L10", barba_=1, nivel=.6, hx=440, sacude=.5, manita_=False, txt="NADA P"); c = view(c, 520, 880, 1.15 + .05 * u_(T, t0, 1.5)); return c
 @esc(T_ABRE - .3)
 def abre10(T, t0):
-    c = seguro3(T, 1 - ease(u_(T, T_ABRE, .5))); c = view(c, 560, 1000, 1.5 + .1 * u_(T, t0, 1.2))
+    c = seguro3(T, 1 - ease(u_(T, T_ABRE, .5)), letrero=False); c = view(c, 560, 1000, 1.5 + .1 * u_(T, t0, 1.2))
     k = pop(T, T_ABRE + .45, .22)
     if k > 0: rotulo(c, "¡LO ABRIÓ DESDE AFUERA!", 556, 420, 74, ROJO_N, CREMA, 3, k=k)
     return c
@@ -2724,8 +2732,15 @@ def _chips15(c, T):
     if k > 0: rotulo(c, "…O LA TERMINA SOLITO?", 556, 540, 72, ROJO_N, CREMA, 3, k=k)
 @esc(T_Q15)
 def dos15(T, t0):
-    c = _pared3(14).copy(); abuela(c, "sonrie", 300, 700, .5, T); nav(c, "timido", 790, 900, .95, T); barba(c, T, 790, 900, .95, 1); carta_mano(c, 790, 900, .95, T, "")
+    c = _pared3(14).copy(); abuela(c, "sonrie", 260, 700, .5, T); nav(c, "timido", 810, 900, .95, T); barba(c, T, 810, 900, .95, 1); carta_mano(c, 810, 900, .95, T, "")
     vapor(c, T, 5, 15, 60); calido(c, .5); c = view(c, 540, 1000, 1.02 + .06 * u_(T, t0, 2.5)); _chips15(c, T); return c
+@esc(WW("L15", "siguiente") - .12)
+def abue15(T, t0):
+    c = _pared3(14).copy(); abuela(c, "sonrie", 520, 640, .66, T); vapor(c, T, 5, 16, 60)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); x, y = 780, 1060 + 10 * math.sin(T * 3)      # le ofrece el lápiz verde
+    d.line((x - 120, y + 90, x + 60, y - 150), fill=VERDE_PD, width=40); d.line((x - 118, y + 84, x + 58, y - 152), fill=VERDE_P, width=26); d.polygon([(x + 48, y - 166), (x + 80, y - 140), (x + 92, y - 196)], fill=(236, 200, 150))
+    d.ellipse((x - 150, y + 20, x - 30, y + 140), fill=(214, 164, 132)); d.ellipse((x - 146, y + 22, x - 34, y + 132), fill=(240, 200, 170)); c.alpha_composite(lay)
+    calido(c, .4); c = view(c, 560, 800, 1.2 + .06 * u_(T, t0, 2)); _chips15(c, T); return c
 @esc(T_O15)
 def final15(T, t0):
     c = hoja3(T, (1, 1), brillo=.35); c = view(c, 600, 700, 1.25 + .12 * u_(T, t0, 3)); _chips15(c, T); return c
