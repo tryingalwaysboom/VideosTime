@@ -18,5 +18,5 @@ LINEAS = [
  ("L12", "K", "", "¡Es *secreta!* ¡Es para *Santa!*"),
  ("L13", "A", "", "«Nada *p…*» ¿Nada *p…* *qué,* mijito?"),
  ("L14", "K", "", "¡Todavía no la *termino!*"),
- ("L15", "N", "", "¿Dejas que la abuela la *lea…* o le dices que *no,* que es su *secreto?*"),
+ ("L15", "N", "", "¿Dejas que la abuela le *ayude* con la siguiente *letra…* o que la termine él *solito,* en *secreto?*"),
 ]
