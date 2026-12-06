@@ -2455,7 +2455,7 @@ def seguro3(T, giro=0.0, dedo_=None, letrero=True):
 def _foto_ayer():
     r_, _ = regazo(0.0, 1, 1, 0); ph = r_.crop((150, 470, 980, 960)).resize((660, 390), Image.LANCZOS)
     im = Image.new("RGBA", (740, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 740, 600), fill=(250, 248, 240)); im.paste(ph, (40, 40))
-    d.ellipse((440, 80, 640, 320), outline=ROJO_N, width=10); d.text((370, 520), "ayer, en el carro", font=font(F_HAND, 76), fill=OL, anchor="mm")
+    d.ellipse((338, 96, 476, 294), outline=ROJO_N, width=10); d.text((370, 520), "ayer, en el carro", font=font(F_HAND, 76), fill=OL, anchor="mm")
     return im
 def ayer3(T, t0):
     c = _pared3(20).copy(); oscuro(c, .25); k = ease(u_(T, t0, .35))
@@ -2523,10 +2523,24 @@ T_NADA13 = S("L13"); T_P13 = WW("L13", "p")
 # ---------------------------------------------------------------- L01 · gancho: la carta se resbala hacia el agua (fotograma 0)
 @esc(0)
 def gancho1(T, t0):
-    sl = u_(T, -.5, 1.9) ** 1.6
-    c = hoja3(T, (0, 0), mov=(110 * sl, 330 * sl, -7 * sl))
-    if T > .9: chispas(c, 760, 1500, T, .9, 6, 260, 41)
-    c = view(c, 560, 1000 + 80 * sl, 1.1 + .06 * u_(T, 0, 1.4))
+    """Fotograma 0 ya en acción: la carta resbala por el borde mojado, la espuma sube a tragársela, salpica… y la manita la atrapa."""
+    T_AG = WW("L01", "mojar") - .35                                        # la manita la atrapa justo antes de «mojar»
+    cae = ease(u_(T, -.6, T_AG + .6)); sube = ease(u_(T, T_AG, .45))
+    dx, dy, rot = -40 + 50 * cae - 30 * sube, 40 + 430 * cae - 380 * sube, -3 - 11 * cae + 9 * sube
+    c = hoja3(T, (0, 0), mov=(dx, dy, rot))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); r = random.Random(23)     # gotas que salpican
+    for i in range(22):
+        ph = r.uniform(0, .9); u = (T * 1.3 + ph) % 1; x0 = r.uniform(250, 1000); vx = r.uniform(-260, 260); vy = r.uniform(700, 1100)
+        x, y = x0 + vx * u, 1380 - vy * u + 1300 * u * u; rr = r.uniform(9, 20)
+        d.ellipse((x - rr, y - rr * 1.3, x + rr, y + rr * 1.3), fill=(200, 232, 248, 230)); d.ellipse((x - rr * .4, y - rr * .9, x, y - rr * .3), fill=(255, 255, 255, 255))
+    c.alpha_composite(lay)
+    ola = ease(u_(T, -.6, T_AG + .5)) * (1 - .5 * sube)                                       # la espuma sube por la hoja
+    espuma(c, T, (-60, 1640 - 300 * ola, W + 60, 1760), int(40 + 50 * ola), 405, 30, 74, wob=7)
+    hx, hy = 950 + dx, 430 + dy
+    if T >= T_AG - .25:
+        k = ease(u_(T, T_AG - .25, .25)); manita(c, hx + 160 * (1 - k), hy - 380 * (1 - k), 1.45, False, 200)
+    sh = 10 * (1 - u_(T, 0, .6)) + (14 if T_AG <= T < T_AG + .15 else 0)
+    c = view(c, 540 + sh * math.sin(T * 60), 880 + .75 * dy + sh * math.cos(T * 53), 1.1 + .06 * cae)
     k = pop(T, -.3, .2)
     if k > 0: rotulo(c, "SU CARTA A SANTA… ¡EN LA TINA!", 556, 420, 64, ROJO_N, CREMA, -3, k=k)
     return c
