@@ -208,6 +208,17 @@ def buscador(c, T, t0, x=540, y=330, k=1.0):
     d.text((130, 66), txt[:n] + ("|" if int(T * 3) % 2 else ""), font=V.font(V.F_BAL, 58), fill=OL, anchor="lm")
     paste_rot(c, lay, x, y, k, 0)
 
+PERF2 = Image.open(os.path.join(HERE, "story", "perfil_mateo_4504.jpg")).convert("RGBA").crop((0, 0, 1080, 530))
+def perfil(c, T, t0, x, y, k):
+    """Tarjeta con la captura real del perfil @mateo.escribe; el botón Seguir late con un aro."""
+    if k <= .02: return
+    p = PERF2.copy(); m = Image.new("L", p.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, p.width - 1, p.height - 1), 50, fill=255)
+    card = Image.new("RGBA", (p.width + 24, p.height + 24), (0, 0, 0, 0)); dc = ImageDraw.Draw(card)
+    dc.rounded_rectangle((0, 0, card.width - 1, card.height - 1), 60, fill=OL); card.paste(p, (12, 12), m)
+    pul = .5 + .5 * math.sin((T - t0) * 8)
+    dc.rounded_rectangle((12 + 30 - 10 * pul, 12 + 386 - 10 * pul, 12 + 462 + 10 * pul, 12 + 518 + 10 * pul), 75, outline=ORO, width=10)
+    paste_rot(c, card, x, y, k * .86, 0)
+
 def nav(c, kind, hx, hy, s, T, lid):
     hab = talk(lid, T); V.put(c, f"nav_{kind}_hab" if hab else f"nav_{kind}", hx, hy + 498 * s, s)
     if hab: V.mouth(c, hx, hy + 150 * s, T, True, int(26 * s))
@@ -241,12 +252,8 @@ def sc_tren(T):
     vagon(c, T, x_off=int(-30 * ease(u_(T, T3, 4.5))), mateo_lid="S03")
     nieve(c, T, 30, 2)
     buscador(c, T, TBUS + .1, 540, 300, pop(T, TBUS, .3))
-    kb = pop(T, TSIG, .3)
-    if kb > 0:
-        b = Image.new("RGBA", (560, 150), (0, 0, 0, 0)); db = ImageDraw.Draw(b)
-        db.rounded_rectangle((0, 0, 559, 149), 75, fill=(254, 44, 85), outline=OL, width=7)
-        db.text((280, 76), "+ Seguir", font=V.font(V.F_BAL, 76), fill=(255, 255, 255), anchor="mm")
-        paste_rot(c, b, 540, 1180, kb * (1 + .05 * max(0, math.sin(T * 7))), 0)
+    kb = pop(T, TSIG, .35)
+    if kb > 0: perfil(c, T, TSIG, 540, 1050, kb)
     if T < TBUS: rotulo(c, "¡VEN CONMIGO!", 540, 300, 96, ROJO_N, CREMA, -4, k=pop(T, T3 + .05, .25))
     return c
 
