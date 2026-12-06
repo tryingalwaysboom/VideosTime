@@ -2719,9 +2719,9 @@ def quita14(T, t0):
 T_Q15 = S("L15") - .12; T_O15 = WW("L15", "o") - .12
 def _chips15(c, T):
     k = pop(T, T_Q15 + .05, .25)
-    if k > 0: rotulo(c, "¿LA ABUELA LE AYUDA…", 556, 420, 80, LILA, OL, -3, k=k)
+    if k > 0: rotulo(c, "¿LA ABUELA LE AYUDA…", 556, 410, 72, LILA, OL, -3, k=k)
     k = pop(T, T_O15, .25)
-    if k > 0: rotulo(c, "…O LA TERMINA SOLITO?", 556, 522, 76, ROJO_N, CREMA, 3, k=k)
+    if k > 0: rotulo(c, "…O LA TERMINA SOLITO?", 556, 540, 72, ROJO_N, CREMA, 3, k=k)
 @esc(T_Q15)
 def dos15(T, t0):
     c = _pared3(14).copy(); abuela(c, "sonrie", 300, 700, .5, T); nav(c, "timido", 790, 900, .95, T); barba(c, T, 790, 900, .95, 1); carta_mano(c, 790, 900, .95, T, "")
