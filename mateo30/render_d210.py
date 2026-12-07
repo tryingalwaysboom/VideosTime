@@ -2600,20 +2600,22 @@ def bolsa18(T, t0):
 T_Q19 = S("L19") - .12; T_O19 = WW("L19", "o") - .12
 def _chips19(c, T):
     k = pop(T, T_Q19 + .05, .25)
-    if k > 0: rotulo(c, "¿SE LA COMPRAS A ESCONDIDAS…", 556, 410, 64, ORO, OL, -3, k=k)
+    if k > 0: rotulo(c, "¿SE LO CUENTAS A PAPÁ…", 556, 410, 72, ORO, OL, -3, k=k)
     k = pop(T, T_O19, .25)
-    if k > 0: rotulo(c, "…O ESPERAS A VER QUÉ PIDE?", 556, 540, 66, ROJO_N, CREMA, 3, k=k)
+    if k > 0: rotulo(c, "…O GUARDAS SU SECRETO?", 556, 540, 70, ROJO_N, CREMA, 3, k=k)
 @esc(T_Q19)
 def dilema19(T, t0):
-    c = mercado(T, 4, pin=False, estrella_k=1); c = view(c, 540, 760, 1.15 + .06 * u_(T, t0, 2.5)); _chips19(c, T); return c
-@esc(WW("L19", "escondidas") - .12)
-def mira19(T, t0):
-    c = mercado(T, 6, pin=False, estrella_k=1); nav(c, "neutral", 540, 1100, 1.2, T); g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((240, 700, 840, 1400), fill=ORO + (70,)); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
-    c = view(c, 540, 900, 1.08 + .05 * u_(T, t0, 2)); _chips19(c, T); return c
+    """Papá se lo lleva en brazos; Mateo se asoma por su hombro y te pide silencio con la mirada."""
+    b = 10 * abs(math.sin(T * 4)); c = mercado(T, 4)
+    nav(c, "travieso", 690, 720 + b, .78, T); papa_cara(c, 430, 900 + b, .95, T, None, "feliz"); mano_adulto(c, 680, 960 + b, .95, -.9); calido(c, .6)
+    c = view(c, 560, 900, 1.06 + .06 * u_(T, t0, 2)); _chips19(c, T); return c
+@esc(WW("L19", "carta") - .12)
+def carta19(T, t0):
+    c = carta5(T, mal=1, borra=1, ok=1, m=1, brillo=.55 + .25 * math.sin(T * 3)); c = view(c, 640, 820, 1.25 + .08 * u_(T, t0, 2)); _chips19(c, T); return c
 @esc(T_O19)
 def final19(T, t0):
-    c = mercado(T, 4); nav(c, "feliz", 680, 720, .74, T); papa_cara(c, 420, 900, .95, T, None, "feliz"); mano_adulto(c, 670, 960, .95, -.9); calido(c, .7)
-    c = view(c, 540, 960, 1.04 + .05 * u_(T, t0, 3)); _chips19(c, T); return c
+    c = mercado(T, 6); nav(c, "timido", 700, 700, .9, T); papa_cara(c, 400, 900, 1.05, T, None, "feliz"); mano_adulto(c, 690, 980, 1.0, -.9); calido(c, .8)
+    c = view(c, 560, 860, 1.12 + .05 * u_(T, t0, 3)); _chips19(c, T); return c
 
 DIA_T[:] = [(T_OK + .6, DIAS_FALTAN, "NADAPARA"), (T_M1, DIAS_FALTAN, "NADAPARAM")]
 _BARRAS.clear()
