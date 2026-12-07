@@ -159,13 +159,16 @@ def trazo(d, pts, prog=1.0, w=16, col=GR, ox=0, oy=0):
     for a, b in zip(q, q[1:]): d.line((a, b), fill=col, width=w)
     for p in q: d.ellipse((p[0] - w / 2, p[1] - w / 2, p[0] + w / 2, p[1] + w / 2), fill=col)
     return q[-1]
-def letra_p(d, x, y, h, flip=False, palo=1.0, bandera=1.0, w=16, col=GR, tem=0.0, ox=0, oy=0):
-    """P con palo + bandera triangular (flip = bandera hacia la izquierda). Devuelve la punta del lápiz."""
-    s = -1 if flip else 1; ww = h * .62; rnd = random.Random(int(x + y)); j = lambda: rnd.uniform(-tem, tem) * h * .04
-    stick = [(x + j(), y + j()), (x + j(), y + h + j())]; flag = [(x, y), (x + s * ww + j(), y + h * .22 + j()), (x + j(), y + h * .46 + j())]
+def letra_p(d, x, y, h, flip=False, palo=1.0, bandera=1.0, w=20, col=GR, tem=0.0, ox=0, oy=0):
+    """P de verdad: palo + panza redonda arriba (bandera). flip = panza hacia la izquierda. Devuelve la punta del lápiz."""
+    s = -1 if flip else 1; rnd = random.Random(int(x + y)); j = lambda: rnd.uniform(-tem, tem) * h * .03
+    ry = h * .27; rx = h * .30; cy = y + ry
+    stick = [(x + j(), y + j()), (x + j(), y + h * .5), (x + j(), y + h + j())]
+    bowl = [(x, y)] + [(x + s * (rx * math.cos(math.radians(a)) + 0), cy + ry * math.sin(math.radians(a)) + j()) for a in range(-90, 91, 10)] + [(x, y + 2 * ry)]
+    bowl = [(x + s * abs(px - x) if False else px, py) for px, py in bowl]
     tip = None
     if palo > 0: tip = trazo(d, stick, palo, w, col, ox, oy)
-    if bandera > 0: tip = trazo(d, flag, bandera, w, col, ox, oy)
+    if bandera > 0: tip = trazo(d, bowl, bandera, w, col, ox, oy)
     return tip
 def bola_papel(seed, r=90):
     rnd = random.Random(seed); im = Image.new("RGBA", (r * 3, r * 3), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = r * 1.5

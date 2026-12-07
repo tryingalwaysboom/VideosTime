@@ -6,7 +6,7 @@ LINEAS = importlib.import_module("guion_d" + EP).LINEAS
 SRC = os.path.join(HERE, "..", "descargas", "cartas30", f"d{EP}")
 DST = os.path.join(HERE, "voz_d" + EP); os.makedirs(DST, exist_ok=True)
 TEMPO = {"N": 1.0, "L": 1.0}
-PITCH = {"L": 1.3}
+PITCH = {"L": 1.1}
 
 def lead(f):
     o = subprocess.run(["ffmpeg", "-i", f, "-af", "silencedetect=n=-40dB:d=0.02", "-t", "1.5", "-f", "null", "-"], capture_output=True, text=True).stderr

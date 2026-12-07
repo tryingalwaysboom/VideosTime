@@ -15,9 +15,9 @@ ease, clamp, back = R.ease, R.clamp, R.back
 
 # ---------------------------------------------------------------- tiempos (entero de segundos ≥ 63, corte justo tras la última palabra)
 R.GAP.clear()
-BASE = {"N1_hook": .12, "L1_alreves": .1, "N2_p": .3, "N3_marta": .3, "L2_nueve": .3, "N4_pasos": .3, "L3_atras": .3, "N5_mano": .35, "L4_sale": .4, "N6_tembloroso": .35,
-        "L5_acuerda": .6, "N7_concl": .3, "N8_dilema": .35}
-FLEXW = {"L2_nueve": .4, "N4_pasos": .5, "L3_atras": .8, "N5_mano": .6, "L4_sale": 1.4, "N6_tembloroso": .6, "L5_acuerda": 2.4, "N7_concl": 1.0, "N8_dilema": .8}
+BASE = {"N1_hook": .12, "L1_alreves": .1, "N2_p": .2, "N3_marta": .2, "N3b_hojas": .15, "L2_nueve": .15, "N4_pasos": .2, "L3_atras": .15, "N4b_normal": .15, "N5_mano": .2, "L4_sale": .2, "L4b_papa": .15,
+        "N6_tembloroso": .2, "L5_acuerda": .45, "N5b_nada": .25, "N7_concl": .2, "N8_dilema": .25}
+FLEXW = {"L5_acuerda": 1.0, "N5b_nada": 1.0, "N7_concl": 1.0}
 COLA = .15; LAST = "N8_dilema"
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl[LAST][1] - .1 + COLA
 OBJ = float(max(63, math.ceil(_fin))); _extra = (OBJ - COLA) - (_tl[LAST][1] - .1)
@@ -123,7 +123,7 @@ def cur_line(T):
         if a <= T < b: return l
     return IDS[-1]
 EXPR = {"N1_hook": "sad", "L1_alreves": "angry", "N2_p": "focus", "N3_marta": "sad", "L2_nueve": "angry", "N4_pasos": "focus", "L3_atras": "sad", "N5_mano": "hope", "L4_sale": "wow", "N6_tembloroso": "focus",
-        "L5_acuerda": "sad", "N7_concl": "smile", "N8_dilema": "smile"}
+        "L5_acuerda": "sad", "N7_concl": "smile", "N8_dilema": "smile", "N3b_hojas": "sad", "N4b_normal": "focus", "L4b_papa": "smile", "N5b_nada": "sad"}
 def lucia(c, T, cx, cy, s, expr=None, rot=0.0, bob=1.0):
     lid = cur_line(T); ex = expr or EXPR.get(lid, "neutral"); mo = 0
     if WHO[lid] == "L" and talk(lid, T):
@@ -164,6 +164,9 @@ def sh_hoja(mode):
             if pb > .05: extra.append(("2", 760, 650, (70, 128, 190), back(pb * 3)))
             ar = pr(T, WI("N4_pasos", 7), WE("N4_pasos", 10))
             if ar > 0: items.append(lambda d: (C.trazo(d, [(560, 1260), (560 + 300 * ar, 1260)], 1.0, 14, (70, 150, 90, 255)), ar > .9 and d.polygon([(880, 1236), (930, 1260), (880, 1284)], fill=(70, 150, 90, 255))))
+        elif mode == "normal":  # N4b: es normal, la bandera se escapa al otro lado
+            items.append(lambda d: C.letra_p(d, 330, 700, 380, flip=True, w=16, col=(214, 60, 66, 255))); items.append(lambda d: C.letra_p(d, 690, 700, 380, w=16, col=(60, 140, 90, 255)))
+            u = back(pr(T, WI("N4b_normal", 1) - .1, WI("N4b_normal", 1) + .3)); extra.append(("ES NORMAL", 540, 1210, (70, 128, 190), u))
         elif mode == "atras":  # L3: la bandera sale hacia atrás
             items.append(lambda d: C.letra_p(d, 640, PY, PH, flip=True)); u = back(pr(T, S("L3_atras") + .6, S("L3_atras") + .95)); extra.append(("X", 330, 1240, (214, 60, 66), u))
         elif mode == "mano":   # N5: Marta guía: el palo baja y la bandera gira
@@ -202,7 +205,7 @@ def sh_hoja(mode):
             sz = (70 if len(txt) < 3 else 46) * (u if u < 1.3 else 1); w2 = d.textlength(txt, font=font(F_ANTON, max(8, sz)))
             if len(txt) > 3: d.rounded_rectangle((x - w2 / 2 - 22, y - 44, x + w2 / 2 + 22, y + 44), 16, fill=(255, 250, 236, 255), outline=col + (255,), width=6)
             d.text((x, y), txt, font=font(F_ANTON, max(8, sz)) if len(txt) > 3 else font(F_ANTON, max(8, sz * 2.6)), fill=col + (255,), anchor="mm")
-        if mode in ("demo", "pasos", "mano", "papa") and tip is not None and not (mode == "papa" and T > WE("N6_tembloroso", 4) + .3):
+        if mode in ("demo", "pasos", "mano", "papa") and tip is not None and not (mode == "papa" and T > WE("N6_tembloroso", 4) + .3 and lid != "N5b_nada"):
             if mode == "mano":
                 mano_m(c, tip[0] - 40, tip[1] + 10, .74)
             mano_m(c, tip[0] + 4 + (46 if mode == "mano" else 0), tip[1] + 6 + (30 if mode == "mano" else 0), 1.05 if mode != "mano" else 1.15)
@@ -267,6 +270,7 @@ SPEC = {"N1_hook": [sh_hoja("hook"), cocina_wide, sh_telefono("9dias", (1.0, 1.1
         "N2_p": [sh_hoja("demo")], "N3_marta": [cocina_wide, sh_calendario, sh_foto], "L2_nueve": [sh_lucia(z=(1.35, 1.55), s=1.25), sh_hoja("nueve")],
         "N4_pasos": [sh_hoja("pasos")], "L3_atras": [sh_lucia(z=(1.3, 1.5), s=1.25), sh_hoja("atras")],
         "N5_mano": [sh_hoja("mano")], "L4_sale": [sh_lucia(z=(1.25, 1.45), s=1.25), sh_hoja("sale")],
+        "N3b_hojas": [cocina_wide, sh_hoja("hook")], "N4b_normal": [sh_hoja("normal")], "L4b_papa": [sh_lucia(z=(1.25, 1.45), s=1.25)], "N5b_nada": [sh_hoja("papa"), cocina_wide],
         "N6_tembloroso": [sh_hoja("papa"), sh_telefono("0", (1.05, 1.2)), sh_foto], "L5_acuerda": [sh_lucia(z=(1.35, 1.6), dark=70, s=1.3), sh_hoja("papa"), sh_lucia(z=(1.5, 1.7), dark=70, s=1.3)],
         "N7_concl": [sh_hoja("concl")], "N8_dilema": [cocina_wide, sh_dilema]}
 SELLO_T[(612, "P")] = WI("L4_sale", 3)
