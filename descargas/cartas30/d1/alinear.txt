@@ -1,1 +1,15 @@
-es
+N1_msg es
+L0_ven es
+N2_guardas es
+L1_alreves es
+N2_p es
+N4_pasos es
+L3_atras es
+N5_mano es
+L4_sale es
+L5_acuerda es
+N7_concl es
+N3_timbre es
+N4_sobre es
+L6_sobre es
+N8_dilema2 es
