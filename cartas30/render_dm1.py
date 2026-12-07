@@ -105,9 +105,10 @@ def punch_z(T):
         if T >= t: z += amp * math.exp(-5.5 * (T - t))
     return z
 def apply_cam_fx(c, T):
-    dx, dy = shake_off(T); z = punch_z(T)
-    if abs(dx) < .3 and abs(dy) < .3 and z < 1.002: return c
-    return c.transform((W, H), Image.AFFINE, (1 / z, 0, W / 2 - W / (2 * z) - dx, 0, 1 / z, H / 2 - H / (2 * z) - dy), resample=Image.BILINEAR)
+    dx, dy = shake_off(T); z = punch_z(T) + .014
+    dx += 2.4 * math.sin(T * 1.9) + 1.3 * math.sin(T * 4.1 + 1); dy += 1.9 * math.sin(T * 1.5 + 2) + 1.0 * math.sin(T * 3.7); r = .0032 * math.sin(T * 1.3) + .0012 * math.sin(T * 3.1)
+    cs, sn = math.cos(r), math.sin(r); a_, b_, d_, e_ = cs / z, sn / z, -sn / z, cs / z
+    return c.transform((W, H), Image.AFFINE, (a_, b_, W / 2 - dx - (a_ * W / 2 + b_ * H / 2), d_, e_, H / 2 - dy - (d_ * W / 2 + e_ * H / 2)), resample=Image.BILINEAR)
 _vg = Image.new("L", (W, H), 0); ImageDraw.Draw(_vg).ellipse((-240, 60, W + 240, H - 60), fill=255); _vg = _vg.filter(ImageFilter.GaussianBlur(190))
 VIGN = Image.new("RGBA", (W, H), (24, 10, 30, 0)); VIGN.putalpha(Image.eval(_vg, lambda v: 135 - v * 135 // 255))
 def tears(c, T, cx, cy, s, t_on, strength=1.0):
@@ -152,12 +153,18 @@ def banner(c, T):
 # ---------------------------------------------------------------- personajes
 EXPR = {"E1_cielo": "hope", "N1_hook": "sad", "N2_lapiz": "focus", "E7_querida": "hope", "N8_torcidas": "sad", "E8_extrano": "hope", "E9_mal": "sad", "N9_dejas": "hope",
         "E3_despacito": "hope", "N10_concl": "smile", "E11_firma": "smile", "N5_caramelo": "smile", "E6_mando": "hope", "N7_globo": "hope"}
+_ES = {}
+def emi_sombra(ex, mo):
+    k = (ex, mo)
+    if k not in _ES:
+        b = M.emi(ex, mo); a = b.getchannel("A").filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .42)); im = Image.new("RGBA", b.size, (14, 6, 6, 0)); im.putalpha(a); _ES[k] = im
+    return _ES[k]
 def emi(c, T, cx, cy, s, expr=None, rot=0.0, lid=None):
     lid = lid or cur_line(T); ex = expr or EXPR.get(lid, "neutral"); mo = 0
     if WHO[lid] == "L" and talk(lid, T):
         v = math.sin(T * 13) * (.6 + .4 * math.sin(T * 3.1)); mo = 2 if v > .45 else (1 if v > -.1 else 0)
     if ex not in ("smile", "laugh", "cry") and (T * 1.0) % 3.3 < .12: ex = "blink"
-    s *= 1 + .012 * math.sin(T * 2.2); spr(c, M.emi(ex, mo), cx, cy + 6 * math.sin(T * 3.4), s, rot + 1.2 * math.sin(T * 1.3))
+    s *= 1 + .012 * math.sin(T * 2.2); spr(c, emi_sombra(ex, mo), cx + 16 * s, cy + 44 * s + 6 * math.sin(T * 3.4), s, rot + 1.2 * math.sin(T * 1.3)); spr(c, M.emi(ex, mo), cx, cy + 6 * math.sin(T * 3.4), s, rot + 1.2 * math.sin(T * 1.3))
     return ex
 def mano_m(c, tip_x, tip_y, s=1.0):
     h, T0 = C.mano_marta(); h2 = h.resize((max(1, int(h.width * s)), max(1, int(h.height * s))), Image.BILINEAR); c.alpha_composite(h2, (int(tip_x - T0[0] * s), int(tip_y - T0[1] * s)))
@@ -217,7 +224,30 @@ def _setup_carta():
 _setup_carta()
 HANDW = [(S("N2_lapiz") + .3, E("E7_querida") + .95), (S("E8_extrano") - .15, E("E8_extrano") + .55), (WI("E11_firma", 0) - .1, E("E11_firma") + .75)]
 SXC, SYC = 540, 900            # centro de la hoja en pantalla
+import numpy as np
+def _homog(T):
+    ins = 26 + 9 * math.sin(T * 1.1); src = [(0, 0), (K.SW, 0), (K.SW, K.SH), (0, K.SH)]; dst = [(ins, 0), (K.SW - ins * .6, 0), (K.SW, K.SH), (0, K.SH)]
+    A_ = []; b_ = []
+    for (x, y), (u, v) in zip(src, dst): A_ += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]; b_ += [u, v]
+    h = np.linalg.solve(np.array(A_, float), np.array(b_, float)); return np.append(h, 1.0).reshape(3, 3)
+def persp(im, T):
+    Hm = _homog(T); Hi = np.linalg.inv(Hm); Hi /= Hi[2, 2]
+    return im.transform(im.size, Image.PERSPECTIVE, (Hi[0, 0], Hi[0, 1], Hi[0, 2], Hi[1, 0], Hi[1, 1], Hi[1, 2], Hi[2, 0], Hi[2, 1]), resample=Image.BILINEAR)
+_LIGHT = None
+def luz_hoja(sheet):
+    global _LIGHT
+    if _LIGHT is None:
+        yy, xx = np.mgrid[0:K.SH, 0:K.SW].astype(np.float32); f = 1 - .52 * (.55 * xx / K.SW + .45 * yy / K.SH) + .035 * np.sin(yy / K.SH * 9.4) + .02 * np.sin(xx / K.SW * 6.0 + 1)
+        v = np.clip(228 + 40 * f, 0, 255).astype(np.uint8); _LIGHT = Image.merge("RGB", [Image.fromarray(v, "L")] * 3)
+    rgb = ImageChops.multiply(sheet.convert("RGB"), _LIGHT); rgb = rgb.point(lambda v: min(255, int(v * 1.12))); out = rgb.convert("RGBA"); out.putalpha(sheet.getchannel("A")); return out
+_HSH = {}
+def mano_sombra(c, x, y, s, h_T0=None):
+    h, T0 = h_T0 or C.mano_marta(); k = (round(s, 2), id(h))
+    if k not in _HSH:
+        h2 = h.resize((max(1, int(h.width * s)), max(1, int(h.height * s))), Image.BILINEAR); a = h2.getchannel("A").filter(ImageFilter.GaussianBlur(13)).point(lambda v: int(v * .42)); sh = Image.new("RGBA", h2.size, (22, 10, 8, 0)); sh.putalpha(a); _HSH[k] = sh
+    c.alpha_composite(_HSH[k], (int(x - T0[0] * s + 30), int(y - T0[1] * s + 40)))
 def S2B(px, py, T):
+    Hm = _homog(T); q = Hm @ np.array([px, py, 1.0]); px, py = q[0] / q[2], q[1] / q[2]
     ang = math.radians(-1.8 + .5 * math.sin(T * 1.3)); dx, dy = px - K.SW / 2, py - K.SH / 2
     return SXC + dx * math.cos(ang) + dy * math.sin(ang), SYC - dx * math.sin(ang) + dy * math.cos(ang)
 def tipbg(T):
@@ -231,8 +261,12 @@ _BG = None
 def mesa(T):
     global _BG
     if _BG is None:
-        b = M.madera().copy(); _BG = b
-    c = _BG.copy(); vela(c, T, 120, 150, .55); sp = M.abuela_foto().resize((300, 370)); c.alpha_composite(sp, (730, -150 + 0))
+        b = M.madera().filter(ImageFilter.GaussianBlur(5)).copy(); sp = M.abuela_foto().resize((300, 370)).filter(ImageFilter.GaussianBlur(4)); b.alpha_composite(sp, (730, -150))
+        bk = Image.new("RGBA", (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(bk); rn = random.Random(3)
+        for i in range(9): x, y, r = rn.uniform(0, W), rn.uniform(0, 300), rn.uniform(26, 60); bd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 214, 140, rn.randint(16, 34)))
+        b.alpha_composite(bk); _BG = b
+    c = _BG.copy(); reg = c.crop((0, 0, 400, 520)); vv = Image.new("RGBA", reg.size, (0, 0, 0, 0)); vela(vv, T, 120, 150, .55) if False else None
+    t_ = c.crop((0, 0, 400, 520)); vela(t_, T, 120, 150, .55); c.paste(t_.filter(ImageFilter.GaussianBlur(3)), (0, 0))
     return c
 def corazon(d, x, y, s, col, prog=1.0, w=10):
     pts = []
@@ -295,11 +329,11 @@ def sh_carta(mode="tip", z=(1.5, 1.7), fpt=None, fidx=None, emi_bot=None, sy=840
     def f(T, t0, t1, k, lid):
         u = (T - t0) / max(.1, t1 - t0); z0, z1 = (z if (k % 2 == 0 or not k_alt) else z[::-1]); zz = z0 + (z1 - z0) * u
         c = mesa(T); sheet, tip, last = K.render_hoja(T); sheet_fx(sheet, T)
-        ang = -1.8 + .5 * math.sin(T * 1.3); rs = sheet.rotate(ang, resample=Image.BILINEAR, expand=True); c.alpha_composite(rs, (int(SXC - rs.width / 2), int(SYC - rs.height / 2)))
+        sheet = luz_hoja(persp(sheet, T)); ang = -1.8 + .5 * math.sin(T * 1.3); rs = sheet.rotate(ang, resample=Image.BILINEAR, expand=True); c.alpha_composite(rs, (int(SXC - rs.width / 2), int(SYC - rs.height / 2)))
         ha, hb = _hand_state(T)
         if ha > 0 and hb > 0:
             tp = tipbg(T); off = (1 - ease(min(ha, hb))) * 420; wob = (7 * math.sin(T * 9), 5 * math.cos(T * 7)) if last is not None else (3 * math.sin(T * 3), 3 * math.cos(T * 2.6))
-            mano_m(c, tp[0] + 4 + wob[0] + off, tp[1] + 6 + wob[1] + off * .6, .8)
+            mano_sombra(c, tp[0] + 4 + wob[0] + off, tp[1] + 6 + wob[1] + off * .6, .8); mano_m(c, tp[0] + 4 + wob[0] + off, tp[1] + 6 + wob[1] + off * .6, .8)
             if last is not None: polvo(c, T, (tp[0] + 4, tp[1] + 8))
         if extra: extra(c, T, t0, t1)
         if mode == "tip": fx, fy = smooth_tip(T)
@@ -351,7 +385,7 @@ def _dorso(w, h, shade=0):
     if shade: im.alpha_composite(Image.new("RGBA", (w, h), (60, 40, 30, shade)))
     return im
 def sh_doblar(T, t0, t1, k, lid):
-    c = M.madera().copy(); c.alpha_composite(Image.new("RGBA", (W, H), (30, 14, 20, 40))); sheet, _, _ = K.render_hoja(T); sheet_fx(sheet, T)
+    c = M.madera().copy(); c.alpha_composite(Image.new("RGBA", (W, H), (30, 14, 20, 40))); sheet, _, _ = K.render_hoja(T); sheet_fx(sheet, T); sheet = luz_hoja(sheet)
     pg = sheet.crop((30, 30, K.SW - 30, K.SH - 30)); pw, ph = pg.size; half = ph // 2; top = pg.crop((0, 0, pw, half)); bot = pg.crop((0, half, pw, ph))
     u = clamp((T - t0 - .1) / max(.3, (t1 - t0) - .35)); th = ease(clamp(u * 1.25)) * math.pi; s_ = math.cos(th)
     comp = Image.new("RGBA", (pw, ph), (0, 0, 0, 0)); comp.alpha_composite(top, (0, 0))
@@ -448,17 +482,36 @@ def build_shots():
 SHOTS = build_shots(); SHOTS[-1] = (SHOTS[-1][0], TOTAL, *SHOTS[-1][2:])
 SHAKES += [(WI("N8_torcidas", 8) + .3, 14, .4), (WI("N8_torcidas", 14) + .35, 7, .25), (WI("E9_mal", 3), 9, .35), (WI("N7_globo", 16), 5, .3)]
 PUNCH += [(S("E1_cielo") + .0, .05), (WI("N8_torcidas", 8) + .3, .05), (WI("N9_dejas", 6), .05), (WI("N10_concl", 10), .045), (WI("E11_firma", 1) + .1, .05), (WI("N7_globo", 16), .05)]
+def _lut():
+    out = []
+    for ch, g in enumerate((1.035, 1.0, .93)):
+        for i in range(256):
+            x = i / 255; y = x + .16 * (x - .5) * (1 - abs(2 * x - 1)); y = .018 + .975 * y; out.append(int(max(0, min(255, 255 * min(1, y * g)))))
+    return out
+GRADE = _lut()
+_gr = np.random.RandomState(5); GRAIN = [Image.fromarray(np.clip(_gr.normal(6, 3.2, (H, W)), 0, 255).astype(np.uint8), "L").convert("RGB") for _ in range(6)]
+def post(c, T, t0, t1):
+    c = c.convert("RGB"); sm = c.resize((270, 480), Image.BILINEAR); br = sm.point(lambda v: max(0, v - 172) * 4).filter(ImageFilter.GaussianBlur(7)).resize((W, H), Image.BILINEAR)
+    c = ImageChops.screen(c, br.point(lambda v: int(v * .5))).point(GRADE)
+    u = None
+    if t0 > 0 and T - t0 < .11: u = 1 - (T - t0) / .11
+    elif t1 < TOTAL and t1 - T < .06: u = (1 - (t1 - T) / .06) * .7
+    if u:
+        d = 1 if int(t0 * 10) % 2 == 0 else -1; amt = int(86 * u * u); acc = c
+        for i in range(1, 6): acc = Image.blend(acc, ImageChops.offset(c, d * amt * i // 5, 0), 1 / (i + 1))
+        c = acc
+    return ImageChops.add(c, GRAIN[int(T * 30) % 6], 1, -6).convert("RGBA")
 def frame(T):
     for t0, t1, fn, k, lid in SHOTS:
         if t0 <= T < t1 or (t1 == TOTAL and T >= t0): break
     c = fn(T, t0, t1, k, lid)
-    if T - t0 < .12 and t0 > 0: c.alpha_composite(Image.new("RGBA", (W, H), (255, 244, 220, int(110 * (1 - (T - t0) / .12)))))
+    if T - t0 < .12 and t0 > 0: c.alpha_composite(Image.new("RGBA", (W, H), (255, 244, 220, int(50 * (1 - (T - t0) / .12)))))
     c = apply_cam_fx(c, T); c.alpha_composite(VIGN)
     fl = int(14 + 10 * math.sin(T * 3.7) + 6 * math.sin(T * 9.1)); c.alpha_composite(Image.new("RGBA", (W, H), (255, 190, 110, max(0, fl))))
-    draw_motes(c, T); banner(c, T); draw_caption(c, T); return c.convert("RGB")
+    draw_motes(c, T); c = post(c, T, t0, t1); banner(c, T); draw_caption(c, T); return c.convert("RGB")
 
 def pipe(path):
-    return subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS), path], stdin=subprocess.PIPE)
+    return subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-r", str(FPS), path], stdin=subprocess.PIPE)
 def render_scene(i):
     t0, t1 = SHOTS[i][0], SHOTS[i][1]; f0 = int(round(t0 * FPS)); f1 = int(round(t1 * FPS)) if i < len(SHOTS) - 1 else int(TOTAL * FPS)
     tmp = os.path.join(TMP, f"s{i:02d}.tmp.mp4"); p = pipe(tmp)
