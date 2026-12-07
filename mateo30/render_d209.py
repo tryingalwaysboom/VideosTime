@@ -2405,17 +2405,22 @@ T_PEEK = WW("L08", "ver") - .1; T_STAR = WW("L15", "estrella") - .15
 # ---------------------------------------------------------------- L01 · gancho: la cara de Mateo en el fotograma 0
 @esc(0)
 def gancho1(T, t0):
-    c = cuarto4(T, "travieso", None, "L01", None, mx=540, my=820, ms=1.5, ax=1200, ven=0, desk=False)
-    c = view(c, 540, 860, 1.05 + .04 * u_(T, 0, 2))
+    sh = 9 * (1 - u_(T, 0, .8))
+    c = cuarto4(T, "susto", None, "L01", None, mx=540, my=820 - 14 * abs(math.sin(T * 9)), ms=1.5, ax=1200, ven=0, desk=False)
+    c = view(c, 540 + sh * math.sin(T * 50), 860 + sh * math.cos(T * 43), 1.0 + .12 * ease(u_(T, 0, 1.0)))
     k = pop(T, -.3, .2)
     if k > 0: rotulo(c, "SU CARTA SECRETA A SANTA", 556, 420, 72, ROJO_N, CREMA, -3, k=k)
     return c
-@esc(WW("L01", "abuela") - .12)
+@esc(T_VENDA - .1)
 def venda1(T, t0):
-    e = ease(u_(T, t0, .5)); c = cuarto4(T, "feliz", "habla", "L01", None, mx=260, ax=700, ay=760, as_=.55, ven=0, desk=False)
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); venda(lay, 700, 760 - 260 * (1 - e), .55 * AK * .625, T); c.alpha_composite(lay)
-    mano_mama(c, (700 + 230, 760 - 40 - 260 * (1 - e)), T, e)
-    c = view(c, 620, 820, 1.15 + .04 * u_(T, t0, 1.5)); return c
+    """Tus manos bajan la bufanda roja y le tapan los ojos a la abuela."""
+    e = ease(u_(T, t0 + .05, .55)); yy = 760 - 760 * (1 - e)
+    c = cuarto4(T, "travieso", "sorpresa" if e < 1 else "sonrie", "L01", None, mx=230, ax=680, ay=760, as_=.55, ven=0, desk=False)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); venda(lay, 680, yy, .55, T); c.alpha_composite(lay)
+    c = view(c, 600, 820, 1.12 + .05 * u_(T, t0, 1.5)); return c
+@esc(WW("L01", "si") - .12)
+def advierte1(T, t0):
+    c = cuarto4(T, "travieso", None, "L01", None, mx=540, my=840 - 30 * abs(math.sin(T * 6)), ms=1.35, ax=1300, ven=0, desk=False); c = view(c, 540, 880, 1.1 + .06 * u_(T, t0, 1.5)); return c
 
 # ---------------------------------------------------------------- L02 · «Su carta secreta para Santa… y hoy vas a ver qué palabra sigue después de NADA.»
 @esc(S("L02") - .12)
@@ -2455,6 +2460,9 @@ def nosale4(T, t0):
     return c
 
 # ---------------------------------------------------------------- L05 · la abuela da el truco (tarjeta)
+@esc(WW("L04", "pero") - .12)
+def pero4(T, t0):
+    c = cuarto4(T, "concentra", "sonrie", "L04", None, mx=330, desk=True, hoja=False); c = view(c, 420, 980, 1.15 + .05 * u_(T, t0, 1.5)); return c
 @esc(S("L05") - .12)
 def truco5(T, t0): return truco4(T, t0)
 
