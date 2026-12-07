@@ -215,3 +215,54 @@ def sello(ch, s=1.0, w=96):
     d.rectangle((14 * K, 14 * K, (w - 14) * K, (w - 6) * K), fill=A.COLS.get(ch, (206, 62, 58)) + (255,)) if False else d.rectangle((14 * K, 14 * K, (w - 14) * K, (w - 6) * K), fill=(214, 74, 66, 255))
     d.text(((w / 2) * K, (w / 2 + 4) * K), ch, font=font(F_BAL, 64 * K), fill=(255, 250, 238, 255), anchor="mm")
     return down(im)
+
+# ------------------------------------------------------------------ mensaje en el móvil, Don Tito, sobre, porche
+def msg_movil(w=560, h=1040):
+    K = 2; im = ss(w, h, K); d = ImageDraw.Draw(im); k = lambda *v: tuple(int(x * K) for x in v)
+    sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).rounded_rectangle(k(14, 20, w - 4, h - 4), 64 * K, fill=130); im.paste((10, 6, 6, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(14)))
+    d.rounded_rectangle(k(4, 4, w - 20, h - 20), 64 * K, fill=(30, 30, 36, 255)); d.rounded_rectangle(k(20, 20, w - 36, h - 36), 50 * K, fill=(30, 36, 62, 255))
+    cx = (w - 16) / 2; d.text(k(cx, 110), "23:12", font=font(F_AND, 80 * K), fill=(255, 255, 255, 255), anchor="mm")
+    d.rounded_rectangle(k(40, 230, w - 56, 760), 36 * K, fill=(255, 255, 255, 245))
+    d.ellipse(k(66, 258, 146, 338), fill=(236, 150, 60, 255)); d.text(k(106, 298), "E", font=font(F_ANTON, 52 * K), fill=(255, 255, 255, 255), anchor="mm")
+    d.text(k(166, 280), "Esposo", font=font(F_AND, 40 * K), fill=(30, 30, 40, 255), anchor="lm"); d.text(k(166, 326), "ahora", font=font(F_AND, 26 * K), fill=(120, 120, 130, 255), anchor="lm")
+    for i, t in enumerate(("No le digas nada", "a Lucía.", "Todavía no.")): d.text(k(66, 430 + i * 92), t, font=font(F_ANTON, 70 * K), fill=(30, 30, 40, 255) if i < 2 else (214, 54, 66, 255), anchor="lm")
+    d.ellipse(k(w - 120, 250, w - 76, 294), fill=(236, 70, 70, 255)); d.text(k(w - 98, 272), "1", font=font(F_AND, 30 * K), fill=(255, 255, 255, 255), anchor="mm")
+    d.rounded_rectangle(k(160, h - 110, w - 176, h - 98), 6 * K, fill=(220, 224, 240, 255))
+    return down(im)
+@lru_cache(2)
+def tito(mo=0):
+    K = 2; Wd, Hd = 800, 940; im = ss(Wd, Hd, K); d = ImageDraw.Draw(im); k = lambda *v: tuple(int(x * K) for x in v)
+    cx, cy, R = 400, 410, 220; UNI = (66, 112, 176); AM = (250, 206, 60)
+    d.rounded_rectangle(k(70, 740, 730, 1100), 150 * K, fill=UNI + (255,)); d.polygon([k(300, 740)[:2], k(500, 740)[:2], k(400, 860)[:2]], fill=(240, 240, 246, 255)); d.rectangle(k(342, 600, 458, 745), fill=SKIN_S + (255,))
+    d.rectangle(k(560, 820, 700, 880), fill=AM + (255,)); d.ellipse(k(cx - R, cy - R + 24, cx + R, cy + R + 36), fill=(214, 160, 120, 255))
+    for sx in (-1, 1): d.ellipse(k(cx + sx * R - 34, cy - 4, cx + sx * R + 34, cy + 74), fill=(214, 160, 120, 255))
+    d.pieslice(k(cx - R - 10, cy - R - 40, cx + R + 10, cy + 40), 180, 360, fill=UNI + (255,)); d.rounded_rectangle(k(cx - R - 40, cy - 40, cx + R + 40, cy - 6), 14 * K, fill=(46, 84, 140, 255)); d.ellipse(k(cx - 34, cy - R + 20, cx + 34, cy - R + 88), fill=AM + (255,))
+    ey = cy + 60
+    for sx in (-1, 1):
+        bx = cx + sx * 96; d.ellipse(k(bx - 36, ey - 40, bx + 36, ey + 40), fill=(255, 255, 255, 255)); d.ellipse(k(bx - 20, ey - 22, bx + 20, ey + 22), fill=(60, 40, 30, 255)); d.ellipse(k(bx - 8, ey - 10, bx + 8, ey + 10), fill=(15, 10, 8, 255))
+        d.line(k(bx - sx * 30, ey - 64, bx + sx * 44, ey - 70), fill=(70, 50, 40, 255), width=14 * K)
+    d.ellipse(k(cx - 20, cy + 90, cx + 20, cy + 130), fill=(196, 140, 104, 255))
+    d.polygon([k(cx - 110, cy + 150)[:2], k(cx, cy + 128)[:2], k(cx + 110, cy + 150)[:2], k(cx + 80, cy + 188)[:2], k(cx - 80, cy + 188)[:2]], fill=(70, 50, 40, 255))
+    my = cy + 214
+    if mo == 0: d.arc(k(cx - 50, my - 30, cx + 50, my + 24), 20, 160, fill=(150, 56, 60, 255), width=8 * K)
+    else: d.ellipse(k(cx - 40, my - 12, cx + 40, my + 44), fill=(112, 26, 40, 255))
+    return down(im)
+def sobre(w=860, h=560, abierto=0.0):
+    K = 2; im = ss(w, h, K); d = ImageDraw.Draw(im); k = lambda *v: tuple(int(x * K) for x in v)
+    sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).rounded_rectangle(k(14, 20, w - 4, h - 4), 14 * K, fill=120); im.paste((20, 10, 10, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(12)))
+    d.rounded_rectangle(k(4, 4, w - 16, h - 16), 14 * K, fill=(250, 238, 206, 255), outline=(214, 190, 140, 255), width=5 * K)
+    d.polygon([k(8, 8)[:2], k((w - 12) / 2, 280)[:2], k(w - 20, 8)[:2]], fill=(240, 222, 182, 255)); d.line([k(8, 8)[:2], k((w - 12) / 2, 280)[:2], k(w - 20, 8)[:2]], fill=(214, 190, 140, 255), width=5 * K)
+    d.ellipse(k((w - 12) / 2 - 36, 250, (w - 12) / 2 + 36, 322), fill=(206, 62, 58, 255)); d.text(k((w - 12) / 2, 286), "♥", font=font(F_AND, 44 * K), fill=(255, 220, 220, 255), anchor="mm") if False else None
+    d.text(k((w - 12) / 2, 400), "PARA LUCÍA", font=font(F_ANTON, 88 * K), fill=(60, 50, 80, 255), anchor="mm"); d.text(k((w - 12) / 2, 484), "de papá", font=font(F_AND, 52 * K), fill=(140, 90, 70, 255), anchor="mm")
+    for x in range(w - 250, w - 70, 12): pass
+    d.rectangle(k(w - 210, 40, w - 70, 150), fill=(255, 250, 238, 255), outline=(206, 62, 58, 255), width=4 * K); d.text(k(w - 140, 96), "SELLO", font=font(F_AND, 30 * K), fill=(206, 62, 58, 255), anchor="mm")
+    return down(im)
+@lru_cache(2)
+def porche():
+    im = _grad(W, H, (36, 40, 72), (150, 96, 80)).convert("RGBA"); d = ImageDraw.Draw(im)
+    d.rectangle((0, 360, W, 1560), fill=(110, 78, 62, 255))
+    for x in range(0, W, 120): d.line((x, 360, x, 1560), fill=(98, 68, 54, 255), width=4)
+    d.rounded_rectangle((140, 300, 940, 1500), 20, fill=(150, 100, 64, 255)); d.rounded_rectangle((180, 340, 900, 1460), 14, fill=(236, 190, 110, 255))   # puerta abierta con luz
+    d.rectangle((0, 1500, W, H), fill=(88, 62, 56, 255)); d.rounded_rectangle((60, 1500, 1020, 1530), 6, fill=(60, 44, 40, 255))
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse((100, 360, 980, 1500), fill=(255, 200, 110, 90)); im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(80)))
+    return im

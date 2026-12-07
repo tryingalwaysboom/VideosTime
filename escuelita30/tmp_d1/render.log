@@ -1,0 +1,37 @@
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+  File "/home/claude/videostime/escuelita30/render_d1.py", line 307, in render_scene
+    for f in range(f0, f1): p.stdin.write(frame(f / FPS).tobytes())
+                                          ~~~~~^^^^^^^^^
+  File "/home/claude/videostime/escuelita30/render_d1.py", line 301, in frame
+    draw_rotulo(c, T, S("N2_raya") + .1, E("B3_ropa") + .2); draw_hud(c, T); draw_caption(c, T); return c.convert("RGB")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/videostime/escuelita30/render_d1.py", line 107, in draw_rotulo
+    sc = u * (1 + .0); im = im.resize((int(im.width * sc), int(im.height * sc)), Image.BILINEAR)
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/PIL/Image.py", line 2424, in resize
+    im = im.resize(size, resample, box, reducing_gap)
+  File "/usr/local/lib/python3.13/site-packages/PIL/Image.py", line 2447, in resize
+    return self._new(self.im.resize(size, resample, box))
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+ValueError: height and width must be > 0
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/claude/videostime/escuelita30/render_d1.py", line 319, in <module>
+    with Pool(2) as pl: pl.map(render_scene, ids)
+                        ~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 774, in get
+    raise self._value
+ValueError: height and width must be > 0
