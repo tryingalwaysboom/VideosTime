@@ -60,8 +60,36 @@ if mp4 and os.path.exists(mp4):
         chk(f"Sin negro en el {nom} fotograma", o and o[0] > 25, f"brillo {o[0] if o else '?'}")
 else:
     res.append(("…", "Vídeo y audio", "pasa el .mp4 como 2.º argumento"))
+# ---------------- hojas de revisión visual (las miro todas antes de entregar)
+if mp4 and os.path.exists(mp4):
+    from PIL import Image
+    out = os.path.join(HERE, f"tmp_d{EP}", "revision"); os.makedirs(out, exist_ok=True)
+    def hoja(ts, nombre, cols=6, w=270):
+        fr = []
+        for t in ts:
+            f = os.path.join(out, "_f.jpg"); subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.2f}", "-i", mp4, "-frames:v", "1", "-vf", f"scale={w}:-1", f], check=True)
+            fr.append(Image.open(f).copy())
+        h = fr[0].height; im = Image.new("RGB", (cols * w, h * ((len(fr) + cols - 1) // cols)), (0, 0, 0))
+        for i, f in enumerate(fr): im.paste(f, ((i % cols) * w, (i // cols) * h))
+        im.save(os.path.join(out, nombre), quality=85)
+    hoja([i * .25 for i in range(13)], "1_gancho_0a3s.jpg", 7)                                      # gancho, cada 0,25 s
+    hoja([t + .15 for t, f in V.SCENES], "2_cada_plano_inicio.jpg", 8, 200)                       # cada plano al empezar (cortes, rótulos que asoman)
+    hoja([(sc[i] + sc[i + 1]) / 2 for i in range(len(V.SCENES))], "3_cada_plano_mitad.jpg", 8, 200)
+    hoja([TL[l][0] + .05 for l in TL] + [TL[l][1] - .05 for l in TL], "4_cada_frase_inicio_fin.jpg", 8, 200)   # subtítulos y bocas
+    hoja([i * 1.0 for i in range(int(TOT))], "5_cada_segundo.jpg", 9, 180)
+    res.append(("🖼", "Hojas de revisión visual generadas", out))
 # ---------------- a mano (se revisan mirando los fotogramas)
 for n in ["Fotograma 0: la cara de Mateo grande, a media acción + rótulo que promete un misterio (sin enseñar la respuesta)",
+          "Gancho 0–3 s: hay movimiento en cada fotograma (nada quieto), la cara se ve entera y expresiva (no dormida)",
+          "Caras: ningún personaje cortado a la mitad por el borde ni tapado por otro, manos, carta, ventana o rótulo",
+          "Papá con cara de frente (nunca silueta ni de espaldas); bocas se mueven solo cuando habla ese personaje",
+          "Rótulos: no tapan la barra ni los subtítulos ni las caras; se leen completos y entran a tiempo con la palabra",
+          "Subtítulos: legibles, no tapan la carta ni la letra que se está escribiendo",
+          "Carta: las letras de días anteriores están igual (mismo color y sitio) y la letra nueva se lee bien (que no parezca otra letra)",
+          "Mano/lápiz al escribir: no tapan la letra ni forman otra letra con el trazo; la punta sigue el trazo",
+          "Letreros y objetos del fondo: nada cortado a medias ni con caracteres raros (□); nada cruza la cara",
+          "Escenario nuevo y distinto de días anteriores; ningún plano reciclado",
+          "Transiciones: sin saltos raros, sin fotogramas en negro ni de otra escena",
           "L02: la pregunta se entiende sin haber visto ningún día anterior",
           "Papá aparece con cara; L04 da el truco con algo suyo; L08 hace la broma con doble sentido",
           "Tarjeta del truco sincronizada con las palabras",
