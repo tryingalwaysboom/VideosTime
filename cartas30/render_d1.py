@@ -15,10 +15,10 @@ ease, clamp, back = R.ease, R.clamp, R.back
 
 # ---------------------------------------------------------------- tiempos (entero de segundos ≥ 63, corte justo tras la última palabra)
 R.GAP.clear()
-BASE = {"N1_hook": .12, "L1_alreves": .1, "N2_p": .2, "N3_marta": .2, "N3b_hojas": .15, "L2_nueve": .15, "N4_pasos": .2, "L3_atras": .15, "N4b_normal": .15, "N5_mano": .2, "L4_sale": .2, "L4b_papa": .15,
-        "N6_tembloroso": .2, "L5_acuerda": .45, "N5b_nada": .25, "N7_concl": .2, "N8_dilema": .25}
-FLEXW = {"L5_acuerda": 1.0, "N5b_nada": 1.0, "N7_concl": 1.0}
-COLA = .15; LAST = "N8_dilema"
+BASE = {"N1_msg": .12, "L0_ven": .1, "N2_guardas": .2, "L1_alreves": .1, "N2_p": .2, "N4_pasos": .2, "L3_atras": .15, "N5_mano": .2, "L4_sale": .2, "L5_acuerda": .4, "N7_concl": .25,
+        "N3_timbre": .15, "N4_sobre": .2, "L6_sobre": .12, "N8_dilema2": .22}
+FLEXW = {"L5_acuerda": 1.0, "N7_concl": 1.0, "N4_sobre": .5}
+COLA = .15; LAST = "N8_dilema2"
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl[LAST][1] - .1 + COLA
 OBJ = float(max(63, math.ceil(_fin))); _extra = (OBJ - COLA) - (_tl[LAST][1] - .1)
 for _k, _w in FLEXW.items(): R.GAP[_k] = BASE[_k] + _extra * _w / sum(FLEXW.values())
@@ -82,8 +82,8 @@ def _hud_base():
     return im
 HUD0 = _hud_base()
 def draw_hud(c, T):
-    u = ease(T / .35); off = int(-300 * (1 - u))
-    if off > -420: c.alpha_composite(HUD0, (0, off))
+    u = ease((T - 2.3) / .35); off = int(-300 * (1 - u))
+    if u > 0: c.alpha_composite(HUD0, (0, off))
     for x, ch in SLOTS:
         te = SELLO_T.get((x, ch))
         if te is None or T < te: continue
@@ -122,8 +122,8 @@ def cur_line(T):
         a, b = span(l)
         if a <= T < b: return l
     return IDS[-1]
-EXPR = {"N1_hook": "sad", "L1_alreves": "angry", "N2_p": "focus", "N3_marta": "sad", "L2_nueve": "angry", "N4_pasos": "focus", "L3_atras": "sad", "N5_mano": "hope", "L4_sale": "wow", "N6_tembloroso": "focus",
-        "L5_acuerda": "sad", "N7_concl": "smile", "N8_dilema": "smile", "N3b_hojas": "sad", "N4b_normal": "focus", "L4b_papa": "smile", "N5b_nada": "sad"}
+EXPR = {"N1_msg": "sad", "L0_ven": "smile", "N2_guardas": "sad", "L1_alreves": "angry", "N2_p": "focus", "N4_pasos": "focus", "L3_atras": "sad", "N5_mano": "hope", "L4_sale": "wow",
+        "L5_acuerda": "sad", "N7_concl": "smile", "N3_timbre": "focus", "N4_sobre": "wow", "L6_sobre": "wow", "N8_dilema2": "hope"}
 def lucia(c, T, cx, cy, s, expr=None, rot=0.0, bob=1.0):
     lid = cur_line(T); ex = expr or EXPR.get(lid, "neutral"); mo = 0
     if WHO[lid] == "L" and talk(lid, T):
@@ -224,7 +224,7 @@ def sh_lucia(z=(1.2, 1.38), dark=0, s=1.25, pos=(540, 1010)):
     return f
 def cocina_wide(T, t0, t1, k, lid, foto=False):
     bg = C.cocina().copy(); sm = EXPR.get(lid, "sad")
-    ex = "smile" if lid == "N8_dilema" else ("sad" if lid in ("N1_hook", "N3_marta", "N6_tembloroso") else "focus")
+    ex = "sad" if lid in ("N1_msg", "N2_guardas") else ("hope" if lid == "L0_ven" else "focus")
     spr(bg, C.lucia(ex, 0), 330, 1215 + 4 * math.sin(T * 3), .62, 0)
     bg.alpha_composite(C.cocina().crop((0, 1330, W, H)), (0, 1330))
     ld = C.lapiz_suelto(300); bg.alpha_composite(ld.rotate(-8, expand=True), (560, 1520))
@@ -247,42 +247,52 @@ def sh_telefono(estado, z=(1.0, 1.12), lit=True):
         spr(bg, ph, 540, 980, sc * pulse, -4)
         return cam(bg, T, t0, t1, k, .5, .5, z)
     return f
+
+def sh_mensaje(T, t0, t1, k, lid):
+    bg = C.mesa().copy(); bg.alpha_composite(Image.new("RGBA", (W, H), (14, 10, 30, 150)))
+    ph = C.msg_movil(); u = back(clamp((T - t0) / .25)) if t0 == 0 else 1.0
+    pul = 1 + .018 * math.sin((T - t0) * 7); spr(bg, ph, 540, 790, (1.12 if t0 == 0 else .96) * pul * (u if u < 1.2 else 1), -2 if k % 2 else 2)
+    return cam(bg, T, t0, t1, k, .5, .5, (1.0, 1.1))
+def sh_porche(T, t0, t1, k, lid):
+    bg = C.porche().copy(); spr(bg, C.tito(0), 440, 880 + 5 * math.sin(T * 3.2), .86, 0)
+    if lid == "N4_sobre" or T > S("N3_timbre") + 3.0: spr(bg, C.sobre(), 760, 1120 + 8 * math.sin(T * 2.4), .5, 9)
+    return cam(bg, T, t0, t1, k, .5, .55, (1.0, 1.16))
+def sh_sobre(T, t0, t1, k, lid):
+    bg = C.mesa().copy(); bg.alpha_composite(Image.new("RGBA", (W, H), (14, 10, 30, 80)))
+    spr(bg, C.sobre(), 540, 800, 1.1 + .03 * math.sin(T * 3), -4 + 3 * math.sin(T * 2))
+    return cam(bg, T, t0, t1, k, .5, .45, (1.0, 1.12))
 def sh_dilema(T, t0, t1, k, lid):
     c = C.cocina_blur().copy(); c.alpha_composite(Image.new("RGBA", (W, H), (20, 12, 36, 175)))
-    tw = [(WI(lid, 10), "LE DICES|LA VERDAD", (214, 70, 76), "h", 300), (WI(lid, 15), "DICES QUE|TRABAJA", (240, 176, 56), "c", 780)]
+    tw = [(WI(lid, 6), "SE LO DAS|AHORA", (214, 70, 76), "h", 300), (WI(lid, 10), "ESPERAS|COMO PIDIÓ", (240, 176, 56), "c", 780)]
     for ti, (te, txt, col, ico, cx) in enumerate(tw):
         lit = T >= te - .05; sw = 2.5 * math.sin(T * 2.2 + ti * 2); w_, h_ = 390, 740
         im = Image.new("RGBA", (w_ + 40, h_ + 40), (0, 0, 0, 0)); dd = ImageDraw.Draw(im); body = (255, 248, 228, 255) if lit else (112, 104, 120, 255); edge = col if lit else (150, 142, 158)
         dd.rounded_rectangle((26, 36, w_ + 20, h_ + 36), 22, fill=(0, 0, 0, 90)); dd.rounded_rectangle((16, 16, w_ + 10, h_ + 16), 22, fill=body, outline=edge, width=10)
         dd.polygon([(20, 20), (w_ / 2 + 13, 190), (w_ + 6, 20)], fill=(238, 222, 190, 255) if lit else (92, 86, 102, 255)); dd.line([(20, 20), (w_ / 2 + 13, 190), (w_ + 6, 20)], fill=edge, width=6)
         ic = col if lit else (140, 132, 148); mx = w_ / 2 + 13
-        if ico == "h":   # corazón roto
-            dd.ellipse((mx - 112, 250, mx, 362), fill=ic); dd.ellipse((mx, 250, mx + 112, 362), fill=ic); dd.polygon([(mx - 108, 322), (mx + 108, 322), (mx, 450)], fill=ic)
-            dd.line([(mx + 4, 262), (mx - 24, 320), (mx + 18, 358), (mx - 6, 426)], fill=body, width=9)
-        else:            # casco de obra
-            dd.pieslice((mx - 118, 268, mx + 118, 504), 180, 360, fill=ic); dd.rounded_rectangle((mx - 142, 380, mx + 142, 412), 14, fill=ic); dd.rounded_rectangle((mx - 22, 262, mx + 22, 380), 10, fill=(255, 255, 255, 120))
+        if ico == "h":   # sobre con corazón
+            dd.rounded_rectangle((mx - 130, 280, mx + 130, 430), 14, fill=ic); dd.polygon([(mx - 130, 280), (mx, 370), (mx + 130, 280)], fill=body); dd.line([(mx - 130, 280), (mx, 370), (mx + 130, 280)], fill=ic, width=8)
+            dd.ellipse((mx - 34, 346, mx, 380), fill=body); dd.ellipse((mx, 346, mx + 34, 380), fill=body); dd.polygon([(mx - 33, 368), (mx + 33, 368), (mx, 406)], fill=body)
+        else:            # reloj
+            dd.ellipse((mx - 120, 270, mx + 120, 510), fill=ic); dd.ellipse((mx - 98, 292, mx + 98, 488), fill=body); dd.line([(mx, 390), (mx, 320)], fill=ic, width=14); dd.line([(mx, 390), (mx + 62, 420)], fill=ic, width=14); dd.ellipse((mx - 12, 378, mx + 12, 402), fill=ic)
         for li, ln in enumerate(txt.split("|")): dd.text((mx, 580 + li * 92), ln, font=font(F_ANTON, 74 if len(ln) < 8 else 64), fill=(86, 44, 30, 255) if lit else (176, 168, 186, 255), anchor="mm")
         u = max(.01, back((T - te + .05) / .3)) if lit else 1.0
         spr(c, im, cx, 930 + (0 if not lit else -10 * math.sin(min(1, (T - te) * 4) * 3.14)), .93 * (u if lit and u < 1.2 else 1), sw)
     return c
 
-SPEC = {"N1_hook": [sh_hoja("hook"), cocina_wide, sh_telefono("9dias", (1.0, 1.14))], "L1_alreves": [sh_lucia(z=(1.3, 1.5), s=1.25), sh_hoja("hook")],
-        "N2_p": [sh_hoja("demo")], "N3_marta": [cocina_wide, sh_calendario, sh_foto], "L2_nueve": [sh_lucia(z=(1.35, 1.55), s=1.25), sh_hoja("nueve")],
-        "N4_pasos": [sh_hoja("pasos")], "L3_atras": [sh_lucia(z=(1.3, 1.5), s=1.25), sh_hoja("atras")],
-        "N5_mano": [sh_hoja("mano")], "L4_sale": [sh_lucia(z=(1.25, 1.45), s=1.25), sh_hoja("sale")],
-        "N3b_hojas": [cocina_wide, sh_hoja("hook")], "N4b_normal": [sh_hoja("normal")], "L4b_papa": [sh_lucia(z=(1.25, 1.45), s=1.25)], "N5b_nada": [sh_hoja("papa"), cocina_wide],
-        "N6_tembloroso": [sh_hoja("papa"), sh_telefono("0", (1.05, 1.2)), sh_foto], "L5_acuerda": [sh_lucia(z=(1.35, 1.6), dark=70, s=1.3), sh_hoja("papa"), sh_lucia(z=(1.5, 1.7), dark=70, s=1.3)],
-        "N7_concl": [sh_hoja("concl")], "N8_dilema": [cocina_wide, sh_dilema]}
+SPEC = {"N1_msg": [sh_mensaje, cocina_wide], "L0_ven": [sh_lucia(z=(1.3, 1.5), s=1.25)], "N2_guardas": [sh_telefono("0", (1.05, 1.2)), cocina_wide, sh_hoja("hook")],
+        "L1_alreves": [sh_lucia(z=(1.3, 1.5), s=1.25), sh_hoja("hook")], "N2_p": [sh_hoja("demo")], "N4_pasos": [sh_hoja("pasos")], "L3_atras": [sh_lucia(z=(1.3, 1.5), s=1.25), sh_hoja("atras")],
+        "N5_mano": [sh_hoja("mano")], "L4_sale": [sh_lucia(z=(1.25, 1.45), s=1.25), sh_hoja("sale")], "L5_acuerda": [sh_lucia(z=(1.35, 1.6), dark=70, s=1.3), sh_hoja("sale"), sh_lucia(z=(1.5, 1.7), dark=70, s=1.3)],
+        "N7_concl": [sh_hoja("concl")], "N3_timbre": [cocina_wide, sh_porche], "N4_sobre": [sh_porche, sh_sobre, sh_mensaje], "L6_sobre": [sh_lucia(z=(1.25, 1.5), s=1.25), sh_sobre],
+        "N8_dilema2": [sh_sobre, sh_dilema]}
 SELLO_T[(612, "P")] = WI("L4_sale", 3)
 def build_shots():
     out = []
     for lid in IDS:
         a, b = span(lid); fs = SPEC[lid]
-        if lid == "N8_dilema":
-            cut = WI(lid, 7) - .1; out += [(a, cut, fs[0], 0, lid), (cut, b, fs[1], 0, lid)]; continue
-        if lid == "N1_hook": cuts = [0, 2.2, 4.1, b]; out += [(cuts[i], cuts[i + 1], fs[i], i, lid) for i in range(3)]; continue
-        if lid == "N3_marta": cuts = [a, WI(lid, 4) - .2, WI(lid, 8) - .1, b]; out += [(cuts[i], cuts[i + 1], fs[i], i, lid) for i in range(3)]; continue
-        if lid == "N6_tembloroso": cuts = [a, WE(lid, 4) + .15, WE(lid, 8) + .25, b]; out += [(cuts[i], cuts[i + 1], fs[i], i, lid) for i in range(3)]; continue
+        if lid == "N8_dilema2":
+            cut = WI(lid, 6) - .1; out += [(a, cut, fs[0], 0, lid), (cut, b, fs[1], 0, lid)]; continue
+        if lid == "N1_msg": cuts = [0, 2.3, b]; out += [(cuts[i], cuts[i + 1], fs[i], i, lid) for i in range(2)]; continue
         n = max(1, math.ceil((b - a) / 2.45)) if len(fs) == 1 else min(len(fs), max(1, round((b - a) / 1.2)))
         for i in range(n): out.append((a + (b - a) * i / n, a + (b - a) * (i + 1) / n, fs[i % len(fs)], i, lid))
     res = []
@@ -296,8 +306,8 @@ def frame(T):
         if t0 <= T < t1 or (t1 == TOTAL and T >= t0): break
     c = fn(T, t0, t1, k, lid)
     if T - t0 < .12 and t0 > 0: c.alpha_composite(Image.new("RGBA", (W, H), (255, 244, 220, int(110 * (1 - (T - t0) / .12)))))
-    if lid != "N8_dilema": draw_motes(c, T)
-    draw_rotulo(c, T, S("N2_p") + .05, E("L4_sale") + .1); draw_hud(c, T); draw_caption(c, T); return c.convert("RGB")
+    if lid != "N8_dilema2": draw_motes(c, T)
+    draw_rotulo(c, T, S("N2_p") + .05, E("N2_p") + .2); draw_hud(c, T); draw_caption(c, T); return c.convert("RGB")
 def pipe(path):
     return subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS), path], stdin=subprocess.PIPE)
 def render_scene(i):

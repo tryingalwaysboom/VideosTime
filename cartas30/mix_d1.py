@@ -6,13 +6,11 @@ SFX = os.path.join(HERE, "..", "descargas", "mateo_sfx"); VOZ = os.path.join(HER
 ev = []
 def pen(prefix, a, b): ev.append(("lapiz", a, max(.4, b - a), .5, True))
 pen("", WI("N2_p", 3) - .1, WE("N2_p", 7)); pen("", WI("N4_pasos", 0), WE("N4_pasos", 6)); pen("", WI("N5_mano", 4), WE("N5_mano", 10))
-a6 = S("N6_tembloroso") + .35; pen("", a6, WE("N6_tembloroso", 4))
-ev.append(("rasgar", 1.05, .6, .3))                                                                  # bola de papel que entra
-ev.append(("movil", WI("N1_hook", 10) - .1, .8, .35)); ev.append(("movil", [s for s in D.SHOTS if s[2].__name__ == "f" and s[4] == "N6_tembloroso"][1][0] if False else WI("N6_tembloroso", 6), .8, .3))
-ev.append(("brillo", WI("L4_sale", 3) - .05, .9, .4))                                               # sello de la P
-ev.append(("teclea", WI("L4_sale", 3) + .1, .2, .5))
-ev.append(("whoosh", S("N8_dilema") + .02, .6, .25))
-ev += [("brillo", WI("N8_dilema", 10) - .05, .8, .4), ("brillo", WI("N8_dilema", 15) - .05, .8, .4)]
+ev.append(("movil", .05, .8, .35)); ev.append(("movil", WI("N2_guardas", 0), .7, .3)); ev.append(("movil", [s for s in D.SHOTS if s[4] == "N4_sobre"][-1][0], .7, .3))
+ev.append(("brillo", WI("L4_sale", 3) - .05, .9, .4)); ev.append(("teclea", WI("L4_sale", 3) + .1, .2, .5))
+ev.append(("brillo", WI("N3_timbre", 5) - .05, .8, .35)); ev.append(("rasgar", WI("N4_sobre", 9), .6, .3))
+ev.append(("whoosh", S("N8_dilema2") + .02, .6, .25))
+ev += [("brillo", WI("N8_dilema2", 6) - .05, .8, .4), ("brillo", WI("N8_dilema2", 10) - .05, .8, .4)]
 for e in ev: print(f"{e[0]:8s} {e[1]:6.2f} dur {e[2]:.2f}")
 ins = []; fl = []; n = 0
 for lid, *_ in D.LINEAS:

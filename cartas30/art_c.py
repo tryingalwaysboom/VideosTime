@@ -225,7 +225,7 @@ def msg_movil(w=560, h=1040):
     d.rounded_rectangle(k(40, 230, w - 56, 760), 36 * K, fill=(255, 255, 255, 245))
     d.ellipse(k(66, 258, 146, 338), fill=(236, 150, 60, 255)); d.text(k(106, 298), "E", font=font(F_ANTON, 52 * K), fill=(255, 255, 255, 255), anchor="mm")
     d.text(k(166, 280), "Esposo", font=font(F_AND, 40 * K), fill=(30, 30, 40, 255), anchor="lm"); d.text(k(166, 326), "ahora", font=font(F_AND, 26 * K), fill=(120, 120, 130, 255), anchor="lm")
-    for i, t in enumerate(("No le digas nada", "a Lucía.", "Todavía no.")): d.text(k(66, 430 + i * 92), t, font=font(F_ANTON, 70 * K), fill=(30, 30, 40, 255) if i < 2 else (214, 54, 66, 255), anchor="lm")
+    for i, t in enumerate(("No le digas nada", "a Lucía.", "Todavía no.")): d.text(k(66, 440 + i * 84), t, font=font(F_ANTON, 54 * K), fill=(30, 30, 40, 255) if i < 2 else (214, 54, 66, 255), anchor="lm")
     d.ellipse(k(w - 120, 250, w - 76, 294), fill=(236, 70, 70, 255)); d.text(k(w - 98, 272), "1", font=font(F_AND, 30 * K), fill=(255, 255, 255, 255), anchor="mm")
     d.rounded_rectangle(k(160, h - 110, w - 176, h - 98), 6 * K, fill=(220, 224, 240, 255))
     return down(im)
