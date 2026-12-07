@@ -1,0 +1,79 @@
+"""Checklist «molde del Día 2» para «La carta de Mateo». Uso: python3 checklist.py 209 [video.mp4]
+Revisa lo que se puede medir (guion, tiempos, planos, vídeo, audio). Lo que necesita ojo humano se marca como «A MANO»."""
+import sys, os, re, glob, json, subprocess, importlib
+EP = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+G = importlib.import_module(f"guion_d{EP}"); V = importlib.import_module(f"render_d{EP}")
+OK, KO = "✅", "❌"; res = []
+def chk(nombre, cond, detalle=""): res.append((OK if cond else KO, nombre, detalle))
+txt = lambda l: l[3].replace("*", "")
+L = G.LINEAS; TL = V.TL; TOT = V.TOTAL
+# ---------------- guion
+chk("19 líneas (esqueleto del Día 2)", len(L) == 19, f"{len(L)} líneas")
+voces = [l[1] for l in L]
+chk("L01 la dice Mateo", voces[0] == "K")
+chk("L02 la dice la narradora", voces[1] == "N")
+chk("Papá habla (voz D) en L04, L08, L14 y L16", all(voces[i] == "D" for i in (3, 7, 13, 15)) if len(L) == 19 else False, "".join(voces))
+chk("L12 la grita Mateo (revelación)", len(L) >= 12 and voces[11] == "K")
+chk("L19 es el dilema de la narradora («… o …?»)", voces[-1] == "N" and " o " in txt(L[-1]) and txt(L[-1]).endswith("?"))
+prohib = re.compile(r"\b(mañana|repetir|repite|sígueme|siguéme|libro|encuesta|votaron|votación)\b", re.I)
+mal = [l[0] for l in L if prohib.search(txt(l))]
+chk("Sin «mañana», «repetir», «sígueme», libro ni encuesta", not mal, ", ".join(mal))
+previas = {}
+for f in glob.glob(os.path.join(HERE, "guion_d2*.py")):
+    n = re.search(r"guion_d(\d+)", f).group(1)
+    if n == EP or n in ("205",): continue   # 205 = Día 2 viejo, descartado
+    try:
+        for l in importlib.import_module(f"guion_d{n}").LINEAS: previas[txt(l).lower()] = n
+    except Exception: pass
+rep = [f"{l[0]}≈Día{previas[txt(l).lower()]}" for l in L if txt(l).lower() in previas]
+chk("Ninguna frase repetida de otros días", not rep, ", ".join(rep))
+# ---------------- tiempos
+d01 = TL["L01"][1] - TL["L01"][0]
+chk("L01 corta (≤ 3,2 s, como el Día 2)", d01 <= 3.25, f"{d01:.1f} s")
+chk("Narradora entra antes del s 3,5", TL["L02"][0] <= 3.5, f"{TL['L02'][0]:.1f} s")
+rev = TL[L[11][0]][0] / TOT if len(L) >= 12 else 0
+chk("Revelación (L12) entre el 55 % y el 62 %", .55 <= rev <= .62, f"{rev*100:.0f} %")
+cola = TL[L[-1][0]][0] - TL[L[13][0]][0] if len(L) == 19 else 0
+chk("Cola tierna (L14→L18) de 12 a 20 s", 12 <= cola <= 20, f"{cola:.1f} s")
+chk("Duración 63–70 s", 63 <= TOT <= 70.5, f"{TOT:.1f} s")
+sc = [t for t, f in V.SCENES] + [TOT]; durs = [(V.SCENES[i][1].__name__, sc[i + 1] - sc[i]) for i in range(len(V.SCENES))]
+largos = [f"{n} {d:.1f}s" for n, d in durs if d > 3.05 and not re.search(r"truco|practica|escribe|r11|a12|tarjeta", n)]
+chk("Un plano cada ~1,8 s (media ≤ 2,2 s)", TOT / len(V.SCENES) <= 2.2, f"{len(V.SCENES)} planos, media {TOT/len(V.SCENES):.1f} s")
+chk("Ningún plano de más de 3 s (salvo truco/escritura)", not largos, ", ".join(largos))
+# ---------------- vídeo y audio
+mp4 = sys.argv[2] if len(sys.argv) > 2 else None
+if mp4 and os.path.exists(mp4):
+    pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height:format=duration,size", "-of", "json", mp4], capture_output=True, text=True).stdout)
+    w = pr["streams"][0]["width"]; h = pr["streams"][0]["height"]; mb = int(pr["format"]["size"]) / 1e6
+    chk("1080×1920", (w, h) == (1080, 1920), f"{w}×{h}"); chk("Menos de 30 MB", mb < 30, f"{mb:.1f} MB")
+    out = subprocess.run(["ffmpeg", "-nostats", "-i", mp4, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", out)[-1]); chk("Volumen −15 LUFS (±1)", abs(I + 15) <= 1, f"{I} LUFS")
+    tmp = os.path.join(HERE, f"tmp_d{EP}")
+    def pico(f):
+        o = subprocess.run(["ffmpeg", "-i", f, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+        return float(re.findall(r"max_volume: (-?[\d.]+)", o)[0])
+    if os.path.exists(os.path.join(tmp, "efectos.wav")):
+        pv, pe = pico(os.path.join(tmp, "voces.wav")), pico(os.path.join(tmp, "efectos.wav"))
+        chk("Efectos ≥ 6 dB por debajo de la voz", pv - pe >= 6, f"voz {pv} dB, efectos {pe} dB")
+    for t, nom in ((0, "primer"), (TOT - .1, "último")):
+        o = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", mp4, "-frames:v", "1", "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+        chk(f"Sin negro en el {nom} fotograma", o and o[0] > 25, f"brillo {o[0] if o else '?'}")
+else:
+    res.append(("…", "Vídeo y audio", "pasa el .mp4 como 2.º argumento"))
+# ---------------- a mano (se revisan mirando los fotogramas)
+for n in ["Fotograma 0: la cara de Mateo grande, a media acción + rótulo que promete un misterio (sin enseñar la respuesta)",
+          "L02: la pregunta se entiende sin haber visto ningún día anterior",
+          "Papá aparece con cara; L04 da el truco con algo suyo; L08 hace la broma con doble sentido",
+          "Tarjeta del truco sincronizada con las palabras",
+          "Momento para niños + chispa que divide opiniones",
+          "Última imagen antes del dilema: cálida, nunca tensa",
+          "Barra: letra nueva al escribirla y noches correctas",
+          "Zona segura, nada se tapa, subtítulos legibles; manos sin contorno negro",
+          "Dilema: dos opciones buenas y difíciles, sin destripar la serie",
+          "Título (Mi hijo… 😳 (Día N) / ¿Cómo enseñarle…? / 5 #), encuesta ≤ 100 y opciones ≤ 25, comentario fijo",
+          "Portada estilo cartel, centrada, «DÍA N»; publicar ~20:00"]:
+    res.append(("👁", "A MANO: " + n, ""))
+print(f"\nCHECKLIST Día 2 → episodio {EP}\n")
+for e, n, d in res: print(f"{e} {n}" + (f"  ({d})" if d else ""))
+fallos = sum(1 for e, *_ in res if e == KO); print(f"\n{'PASA' if not fallos else f'NO PASA: {fallos} fallo(s)'}\n")
+sys.exit(1 if fallos else 0)
