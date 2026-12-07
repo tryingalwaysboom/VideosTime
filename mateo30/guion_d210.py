@@ -22,5 +22,5 @@ LINEAS = [
  ("L16", "D", "", "*Tantito…* que la masa no *espera.*"),
  ("L17", "N", "", "Lo carga entre las *piñatas…* y Mateo se queda mirando una piñata de *estrella.*"),
  ("L18", "K", "", "Tú no la puedes *leer…* *todavía.*"),
- ("L19", "N", "", "¿Le compras la piñata de *estrella* a *escondidas…* o esperas a ver qué *pide?*"),
+ ("L19", "N", "", "¿Le *cuentas* a papá lo que viste en la *carta…* o guardas el *secreto* de *Mateo?*"),
 ]
