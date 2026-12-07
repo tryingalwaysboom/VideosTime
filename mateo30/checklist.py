@@ -97,7 +97,8 @@ for n in ["Fotograma 0: la cara de Mateo grande, a media acción + rótulo que p
           "Última imagen antes del dilema: cálida, nunca tensa",
           "Barra: letra nueva al escribirla y noches correctas",
           "Zona segura, nada se tapa, subtítulos legibles; manos sin contorno negro",
-          "Dilema: dos opciones buenas y difíciles, sin destripar la serie",
+          "Dilema FUERTE: las dos opciones cuestan algo (sin respuesta «correcta»), toca algo que las mamás discuten (pareja, secretos, crianza), se espera ~50/50; si una gana claro, está flojo",
+          "Dilema encaja con el día siguiente: escrito qué pasa en el Día N+1 con cada opción, sin romper la historia ni destapar nada",
           "Título (Mi hijo… 😳 (Día N) / ¿Cómo enseñarle…? / 5 #), encuesta ≤ 100 y opciones ≤ 25, comentario fijo",
           "Portada estilo cartel, centrada, «DÍA N»; publicar ~20:00"]:
     res.append(("👁", "A MANO: " + n, ""))
