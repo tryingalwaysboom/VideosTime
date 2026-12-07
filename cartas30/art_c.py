@@ -95,7 +95,7 @@ def calendario(w=380, h=470, circ=1.0):
             if 1 <= n <= 31:
                 x = 26 + c * 48; y = 140 + r * 64; d.text(k(x + 16, y), str(n), font=font(F_AND, 26 * K), fill=(120, 100, 96, 255), anchor="mm")
     if circ > 0:
-        x, y = 26 + 4 * 48 + 16, 140 + 2 * 64; r = 30 * circ
+        x, y = 26 + 1 * 48 + 16, 140 + 2 * 64; r = 30 * circ
         d.ellipse(k(x - r, y - r * .9, x + r, y + r * .9), outline=(214, 54, 66, 255), width=6 * K)
     d.text(k((w - 8) / 2, h - 46), "¡CUMPLE DE PAPÁ!", font=font(F_AND, 30 * K), fill=(214, 54, 66, 255), anchor="mm")
     return down(im)
@@ -105,15 +105,15 @@ def cocina():
     d.rectangle((0, 300, W, 1180), fill=(70, 88, 112, 255))      # pared azul grisácea
     for x in range(0, W, 90): d.line((x, 300, x, 1180), fill=(64, 82, 106, 255), width=3)
     # ventana nocturna
-    d.rounded_rectangle((90, 420, 450, 880), 18, fill=(214, 196, 168, 255)); d.rectangle((112, 442, 428, 858), fill=(18, 26, 58, 255)); d.line((270, 442, 270, 858), fill=(214, 196, 168, 255), width=12); d.line((112, 650, 428, 650), fill=(214, 196, 168, 255), width=12)
-    for i in range(14): x, y = r.randint(124, 416), r.randint(456, 840); d.ellipse((x, y, x + 5, y + 5), fill=(255, 250, 220, 255))
-    d.ellipse((330, 480, 400, 550), fill=(255, 244, 196, 255)); d.ellipse((346, 476, 410, 540), fill=(18, 26, 58, 255))
+    d.rounded_rectangle((50, 430, 330, 830), 18, fill=(214, 196, 168, 255)); d.rectangle((70, 450, 310, 810), fill=(18, 26, 58, 255)); d.line((190, 450, 190, 810), fill=(214, 196, 168, 255), width=12); d.line((70, 630, 310, 630), fill=(214, 196, 168, 255), width=12)
+    for i in range(14): x, y = r.randint(80, 300), r.randint(460, 800); d.ellipse((x, y, x + 5, y + 5), fill=(255, 250, 220, 255))
+    d.ellipse((230, 480, 290, 540), fill=(255, 244, 196, 255)); d.ellipse((244, 476, 298, 530), fill=(18, 26, 58, 255))
     # nevera
     d.rounded_rectangle((640, 340, 1040, 1180), 26, fill=(232, 232, 226, 255)); d.rounded_rectangle((640, 340, 1040, 360), 12, fill=(250, 250, 246, 255)); d.line((640, 700, 1040, 700), fill=(190, 190, 184, 255), width=8)
     d.rounded_rectangle((666, 520, 684, 660), 8, fill=(170, 170, 176, 255)); d.rounded_rectangle((666, 740, 684, 900), 8, fill=(170, 170, 176, 255))
     im.alpha_composite(papa_foto(), (690, 430)); 
     for (x, y, c) in ((700, 440, ROJO), (1000, 452, (70, 130, 200)), (1000, 800, AMAR)): d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=c + (255,))
-    im.alpha_composite(calendario(), (680, 770)) if False else None
+    cal = calendario().resize((260, 322), Image.LANCZOS); im.alpha_composite(cal, (356, 470))
     # suelo y mesa
     d.rectangle((0, 1180, W, H), fill=(96, 72, 64, 255))
     for y in range(1180, H, 120): d.line((0, y, W, y), fill=(80, 58, 50, 255), width=4)
@@ -190,7 +190,7 @@ def telefono(estado="9dias", lit=1.0, w=520, h=1000):
     d.rounded_rectangle(k(4, 4, w - 20, h - 20), 60 * K, fill=(30, 30, 36, 255)); on = lit > 0
     scr = (34, 40, 66, 255) if on else (14, 14, 18, 255); d.rounded_rectangle(k(20, 20, w - 36, h - 36), 46 * K, fill=scr)
     if on:
-        cx = (w - 16) / 2; d.text(k(cx, 120), "21:47", font=font(F_AND, 84 * K), fill=(255, 255, 255, 255), anchor="mm"); d.text(k(cx, 190), "domingo, 6 de diciembre", font=font(F_AND, 26 * K), fill=(190, 200, 230, 255), anchor="mm")
+        cx = (w - 16) / 2; d.text(k(cx, 120), "21:47", font=font(F_AND, 84 * K), fill=(255, 255, 255, 255), anchor="mm"); d.text(k(cx, 190), "lunes, 7 de diciembre", font=font(F_AND, 26 * K), fill=(190, 200, 230, 255), anchor="mm")
         d.rounded_rectangle(k(46, 270, w - 62, 700), 34 * K, fill=(56, 64, 98, 255))
         d.ellipse(k(76, 300, 156, 380), fill=(236, 150, 60, 255)); d.text(k(116, 342), "P", font=font(F_ANTON, 50 * K), fill=(255, 255, 255, 255), anchor="mm")
         d.text(k(176, 322), "Papá", font=font(F_AND, 40 * K), fill=(255, 255, 255, 255), anchor="lm"); d.text(k(176, 366), "Última llamada", font=font(F_AND, 26 * K), fill=(170, 182, 220, 255), anchor="lm")

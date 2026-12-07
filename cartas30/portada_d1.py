@@ -1,32 +1,27 @@
 import os, sys, math, random; sys.argv = [sys.argv[0]]
-import render_d1 as D, art as A
+import render_d1 as D, art as A, art_c as C
 from PIL import Image, ImageDraw, ImageFilter
-W, H = 1080, 1920   # zona segura 3:4 = y 240..1680; todo el contenido va dentro y centrado
-bg = A.patio_blur(False).copy().convert("RGBA"); bg.alpha_composite(Image.new("RGBA", (W, H), (255, 196, 120, 90)))
+W, H = 1080, 1920   # zona segura 3:4 = y 240..1680; contenido centrado y reducido
+bg = C.cocina_blur().copy().convert("RGBA"); bg.alpha_composite(Image.new("RGBA", (W, H), (255, 190, 110, 60)))
+glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse((90, 420, 990, 1320), fill=(255, 226, 160, 150)); bg.alpha_composite(glow.filter(ImageFilter.GaussianBlur(90)))
 rays = Image.new("RGBA", (W, H), (0, 0, 0, 0)); rd = ImageDraw.Draw(rays)
 for i in range(18):
-    a0 = i * math.pi / 9; a1 = a0 + math.pi / 18; rd.polygon([(540, 880), (540 + 1900 * math.cos(a0), 880 + 1900 * math.sin(a0)), (540 + 1900 * math.cos(a1), 880 + 1900 * math.sin(a1))], fill=(255, 238, 190, 46))
+    a0 = i * math.pi / 9; a1 = a0 + math.pi / 18; rd.polygon([(540, 860), (540 + 1900 * math.cos(a0), 860 + 1900 * math.sin(a0)), (540 + 1900 * math.cos(a1), 860 + 1900 * math.sin(a1))], fill=(255, 238, 190, 36))
 bg.alpha_composite(rays.filter(ImageFilter.GaussianBlur(6)))
-glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse((90, 440, 990, 1340), fill=(255, 236, 176, 150)); bg.alpha_composite(glow.filter(ImageFilter.GaussianBlur(90)))
-r = random.Random(4); bo = Image.new("RGBA", (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(bo)
-for i in range(22): x, y, rr = r.uniform(0, W), r.uniform(260, 1660), r.uniform(18, 54); bd.ellipse((x - rr, y - rr, x + rr, y + rr), fill=(255, 250, 220, 50))
-bg.alpha_composite(bo.filter(ImageFilter.GaussianBlur(5)))
-vg = Image.new("L", (W, H), 0); ImageDraw.Draw(vg).ellipse((-150, 60, W + 150, H - 60), fill=255); vg = vg.filter(ImageFilter.GaussianBlur(150))
-dk = Image.new("RGBA", (W, H), (70, 28, 18, 0)); dk.putalpha(vg.point(lambda v: 140 - int(v * 140 / 255))); bg.alpha_composite(dk)
 c = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(c)
-# cuerda del tendedero con etiqueta DÍA 1 colgada en el centro
-ry = lambda x: 296 + 22 * math.sin(math.pi * (x - 70) / 940)
-d.line([(x, ry(x) + 5) for x in range(70, 1011, 20)], fill=(0, 0, 0, 60), width=9); d.line([(x, ry(x)) for x in range(70, 1011, 20)], fill=(250, 242, 220, 255), width=9)
-for x in (70, 1010): d.ellipse((x - 12, ry(x) - 12, x + 12, ry(x) + 12), fill=(150, 100, 60, 255))
-tag = Image.new("RGBA", (460, 220), (0, 0, 0, 0)); td = ImageDraw.Draw(tag)
-td.rounded_rectangle((18, 26, 446, 206), 40, fill=(0, 0, 0, 80)); td.rounded_rectangle((10, 12, 438, 192), 40, fill=(255, 248, 228, 255), outline=(214, 164, 98, 255), width=9)
-td.text((224, 106), "DÍA 1", font=A.font(A.F_ANTON, 128), fill=(176, 62, 40, 255), anchor="mm", stroke_width=2, stroke_fill=(120, 40, 24))
-c.alpha_composite(tag, (540 - 230, int(ry(540)) + 20))
-for px in (410, 630): c.alpha_composite(A.pinza(), (px - 22, int(ry(px)) - 30))
-board = D.pizarra(2.0, 0.0, slide=3.5).crop((40, 326, 1040, 1236)); D.spr(c, board, 540, 905, .74, -3)
-_s = .8; _b = A.bust("sad", 0).crop((0, 0, 800, 790)); D.spr(c, _b, 540, 1262 - 470 * _s + 395 * _s, _s)
-d.rounded_rectangle((110, 1470, 970, 1650), 46, fill=(0, 0, 0, 90)); d.rounded_rectangle((100, 1458, 960, 1638), 46, fill=(176, 62, 40, 255), outline=(255, 255, 255, 255), width=8)
-d.text((530, 1516), "¡SE ME CAYÓ", font=A.font(A.F_ANTON, 82), fill=(255, 255, 255, 255), anchor="mm", stroke_width=3, stroke_fill=(110, 34, 20))
-d.text((530, 1598), "MI NOMBRE!", font=A.font(A.F_ANTON, 82), fill=(255, 224, 120, 255), anchor="mm", stroke_width=3, stroke_fill=(110, 34, 20))
-D.spr(c, A.chispa(1), 200, 1440, .55, 4)
+# etiqueta DÍA 1 (sobre)
+tag = Image.new("RGBA", (500, 230), (0, 0, 0, 0)); td = ImageDraw.Draw(tag)
+td.rounded_rectangle((18, 26, 478, 214), 30, fill=(0, 0, 0, 80)); td.rounded_rectangle((10, 12, 470, 200), 30, fill=(255, 248, 228, 255), outline=(214, 176, 130, 255), width=8)
+td.polygon([(18, 20), (240, 118), (462, 20)], fill=(240, 226, 196, 255)); td.line([(18, 20), (240, 118), (462, 20)], fill=(214, 176, 130, 255), width=5)
+td.text((240, 142), "DÍA 1", font=A.font(A.F_ANTON, 118), fill=(176, 62, 52, 255), anchor="mm")
+c.alpha_composite(tag, (540 - 250, 290))
+# hoja con la P al revés tachada
+hj = C.hoja().copy(); hl = Image.new("RGBA", hj.size, (0, 0, 0, 0)); hd = ImageDraw.Draw(hl)
+C.letra_p(hd, 560, 190, 640, flip=True, w=26); C.trazo(hd, [(180, 170), (520, 860)], 1.0, 26, (214, 60, 66, 255)); C.trazo(hd, [(520, 170), (180, 860)], 1.0, 26, (214, 60, 66, 255)); hj.alpha_composite(hl)
+D.spr(c, hj, 540, 830, .5, -4)
+for sd, x, y, rot in ((1, 230, 700, 10), (2, 860, 760, -20), (3, 850, 1000, 25)): D.spr(c, C.bola_papel(sd), x, y, .7, rot)
+_s = .5; _b = C.lucia("sad", 0).crop((0, 0, 800, 720)); D.spr(c, _b, 540, 1284, _s)
+d.rounded_rectangle((110, 1496, 970, 1666), 46, fill=(0, 0, 0, 90)); d.rounded_rectangle((100, 1486, 960, 1656), 46, fill=(176, 62, 40, 255), outline=(255, 255, 255, 255), width=8)
+d.text((530, 1536), "SU PAPÁ LLEVA", font=A.font(A.F_ANTON, 70), fill=(255, 255, 255, 255), anchor="mm", stroke_width=3, stroke_fill=(110, 34, 20))
+d.text((530, 1614), "9 DÍAS SIN LLAMAR", font=A.font(A.F_ANTON, 70), fill=(255, 224, 120, 255), anchor="mm", stroke_width=3, stroke_fill=(110, 34, 20))
 SC = .82; c2 = c.resize((int(W * SC), int(H * SC)), Image.LANCZOS); bg.alpha_composite(c2, ((W - c2.width) // 2, (H - c2.height) // 2)); bg.convert("RGB").save(os.path.join(D.HERE, "portada_dia1.jpg"), quality=93); print("portada ok")
