@@ -28,7 +28,7 @@ DIAS_FALTAN = 5; LETRAS_ON = "NADAPARA"
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {f"L{i:02d}": .15 for i in range(2, 20)}; BASE.update({"L04": .25, "L07": .6, "L10": .3, "L11": .25, "L12": .8, "L13": .2, "L14": .5, "L16": .3, "L18": .45, "L19": .3})
+BASE = {f"L{i:02d}": .15 for i in range(2, 20)}; BASE.update({"L04": .15, "L07": .35, "L10": .3, "L11": .15, "L12": .65, "L13": .2, "L14": .3, "L16": .2, "L18": .3, "L19": .3})
 FLEX = tuple(f"L{i:02d}" for i in range(2, 20))
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L19"][1] - .1 + COLA
@@ -2425,25 +2425,35 @@ def ok_u(T): return ease(u_(T, T_OK, 1.25))
 def gancho1(T, t0):
     """Fotograma 0 a media acción: Mateo esconde la carta contra el pecho de un tirón y mira de reojo a papá."""
     sh = 9 * (1 - u_(T, 0, .8)); e = ease(clamp(.35 + T / .45))                                      # la carta ya va subiendo en el fotograma 0
-    kind = "travieso"
+    kind = "susto"
     hx = 540 - 36 * math.sin(T * 6.5); hy = 900 - 18 * abs(math.sin(T * 9))
-    c = mercado(T); nav(c, kind, hx, hy, 1.45, T, "L01"); carta_sost(c, hx, hy, .8, T, False, False, reves=True, yc=1960 - 300 * e - 18 * abs(math.sin(T * 9)))
+    c = mercado(T); nav(c, kind, hx, hy, 1.45, T, "L01"); carta_sost(c, hx, hy, .8, T, False, False, yc=1960 - 300 * e - 18 * abs(math.sin(T * 9)))
     calido(c, .4); c = view(c, 540 + sh * math.sin(T * 50), 900 + sh * math.cos(T * 43), 1.04 + .14 * ease(u_(T, 0, 1.2)))
     k = pop(T, -.3, .2)
     if k > 0: rotulo(c, "SU CARTA A SANTA… ¿PARA QUIÉN?", 556, 420, 64, ROJO_N, CREMA, -3, k=k)
     return c
-@esc(WW("L01", "papá") - .12)
-def papa1(T, t0):
-    c = puesto(T, None, None, px=560, py=780, ps=1.0, pexpr="feliz", caja=False); pinata(c, 860, 1120, .5, T, PIN_COLS[0], 10 * math.sin(T * 2))
-    c = view(c, 560, 900, 1.1 + .05 * u_(T, t0, 1.5)); return c
+@esc(WW("L01", "entender") - .12)
+def pegada1(T, t0):
+    """La carta de frente, de cerca: NADAP / ARA, todo pegado — el problema se ve en el s 2."""
+    c = mercado(T, 10); hy = 300 + 10 * math.sin(T * 5); carta_sost(c, 540, hy, 1.55, T, False, False, yc=1000 + 10 * math.sin(T * 5))
+    calido(c, .4); c = view(c, 540, 980, 1.0 + .06 * u_(T, t0, 1.5))
+    k = pop(T, WW("L01", "carta") - .05, .22)
+    if k > 0: rotulo(c, "¡NO SE ENTIENDE!", 556, 420, 100, ROJO_N, CREMA, 3, k=k)
+    return c
 
 # ---------------------------------------------------------------- L02 · «Su carta para Santa… y hoy escribe para quién es.»
 @esc(S("L02") - .12)
 def mercado2(T, t0):
     c = puesto(T, "concentra", None); c = view(c, 540 + 30 * u_(T, t0, 2), 960, 1.0 + .06 * u_(T, t0, 2.5)); return c
-@esc(WW("L02", "hoy") - .12)
+@esc(WW("L02", "todo") - .12)
 def carta2(T, t0):
-    c = carta5(T); c = view(c, 540, 800, 1.1 + .08 * u_(T, t0, 2.5))
+    c = carta5(T, junto=WW("L02", "pegado") - .1); c = view(c, 540, 800, 1.1 + .08 * u_(T, t0, 2.5))
+    return c
+@esc(WW("L02", "y") - .12)
+def nadie2(T, t0):
+    """«Y nadie sabe para quién es»: Mateo la esconde contra el pecho, pícaro."""
+    c = mercado(T, 8); hy = 880 - 20 * abs(math.sin(T * 7)); nav(c, "travieso", 540, hy, 1.3, T); carta_sost(c, 540, hy, .8, T, False, False, reves=True, yc=hy + 760)
+    calido(c, .5); c = view(c, 540, 900, 1.08 + .06 * u_(T, t0, 1.8))
     k = pop(T, WW("L02", "quién") - .05, .22)
     if k > 0: rotulo(c, "¿PARA QUIÉN ES?", 556, 420, 104, ORO, OL, 3, k=k)
     return c
@@ -2454,7 +2464,7 @@ def pregunta3(T, t0):
     c = mercado(T, 10); nav(c, "neutral", 540, 860, 1.35, T, "L03"); calido(c, .4); c = view(c, 540, 900, 1.1 + .06 * u_(T, t0, 2)); return c
 @esc(WW("L03", "pegado") - .25)
 def pegado3(T, t0):
-    c = carta5(T, junto=t0 + .1); c = view(c, 540, 820, 1.12 + .06 * u_(T, t0, 2)); return c
+    e = ease(u_(T, t0, .4)); c = carta5(T, dedo=(845 + 120 * (1 - e), 790 + 300 * (1 - e))); c = view(c, 540, 780, 1.16 + .05 * u_(T, t0, 2)); return c
 
 # ---------------------------------------------------------------- L04 · papá da el truco
 @esc(S("L04") - .12)

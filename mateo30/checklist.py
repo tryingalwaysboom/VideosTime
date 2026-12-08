@@ -22,7 +22,8 @@ ctx = re.compile(r"\b(hoy|ayer|otra vez|de nuevo|como siempre|d[ií]a \d|d[ií]a
 malc = [l[0] for l in L[:3] if ctx.search(txt(l))]
 chk("PARA TI: L01–L03 sin contexto de otros días («hoy», «ayer», «otra vez»…)", not malc, ", ".join(malc))
 pal = re.compile(r"pegad|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema", re.I)
-chk("PARA TI: el problema se dice en L01–L03 (antes del s 10)", any(pal.search(txt(l)) for l in L[:3]) and TL[L[2][0]][1] <= 10.5 if len(L) >= 3 else False)
+_pl = [l for l in L[:3] if pal.search(txt(l))]
+chk("PARA TI: el problema se dice en L01–L03 (antes del s 10)", bool(_pl) and TL[_pl[0][0]][1] <= 10.5, f"{_pl[0][0]} acaba en {TL[_pl[0][0]][1]:.1f} s" if _pl else "")
 previas = {}
 for f in glob.glob(os.path.join(HERE, "guion_d2*.py")):
     n = re.search(r"guion_d(\d+)", f).group(1)
