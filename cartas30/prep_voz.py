@@ -5,8 +5,9 @@ EP = sys.argv[1] if len(sys.argv) > 1 else "1"
 LINEAS = importlib.import_module("guion_d" + EP).LINEAS
 SRC = os.path.join(HERE, "..", "descargas", "cartas30", f"d{EP}")
 DST = os.path.join(HERE, "voz_d" + EP); os.makedirs(DST, exist_ok=True)
-TEMPO = {"N": 1.0, "L": 1.0}
-PITCH = {"L": 1.1}
+TEMPO = {"N": 1.0, "L": 1.0, "K": 1.0}
+if EP == "n6": TEMPO["N"] = 1.16; TEMPO["K"] = 1.05
+PITCH = {"L": 1.1, "K": 1.13}
 
 def lead(f):
     o = subprocess.run(["ffmpeg", "-i", f, "-af", "silencedetect=n=-40dB:d=0.02", "-t", "1.5", "-f", "null", "-"], capture_output=True, text=True).stderr
