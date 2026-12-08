@@ -41,7 +41,7 @@ rev = TL[L[11][0]][0] / TOT if len(L) >= 12 else 0
 chk("Revelación (L12) entre el 55 % y el 62 %", .55 <= rev <= .62, f"{rev*100:.0f} %")
 cola = TL[L[-1][0]][0] - TL[L[13][0]][0] if len(L) == 19 else 0
 chk("Cola tierna (L14→L18) de 12 a 20 s", 12 <= cola <= 20, f"{cola:.1f} s")
-chk("Duración 63–70 s", 63 <= TOT <= 70.5, f"{TOT:.1f} s")
+chk("Duración 61–70 s (mínimo 61 s para monetizar)", 61 <= TOT <= 70.5, f"{TOT:.1f} s")
 sc = [t for t, f in V.SCENES] + [TOT]; durs = [(V.SCENES[i][1].__name__, sc[i + 1] - sc[i]) for i in range(len(V.SCENES))]
 largos = [f"{n} {d:.1f}s" for n, d in durs if d > 3.05 and not re.search(r"truco|practica|escribe|r11|a12|tarjeta", n)]
 chk("Un plano cada ~1,8 s (media ≤ 2,2 s)", TOT / len(V.SCENES) <= 2.2, f"{len(V.SCENES)} planos, media {TOT/len(V.SCENES):.1f} s")
@@ -91,6 +91,9 @@ for n in ["PARA TI 1 · Se entiende solo: un desconocido lo entiende sin haber v
           "PARA TI 4 · Mini arco completo dentro del vídeo: problema → error → truco → éxito («¡tac!»), aunque la carta siga abierta",
           "PARA TI 5 · Acción natural de recompensa: probarlo con su hijo / guardar el truco / comentar (sin «sígueme»)",
           "PARA TI 6 · Segundos 1–5 sin contexto ni relleno: ya se ve el problema o el misterio",
+          "PARA TI 7 · El misterio del episodio se entiende y EMOCIONA sin conocer la serie (como «un niño le pide NADA a Santa»); el final lo resuelve dentro del vídeo",
+          "PARA TI 8 · Mitad (s 10–35): cada 5–8 s un paso más hacia la palabra o la revelación; nada de bromas o diálogos que no acerquen al final (Día 5 perdió ahí 10 puntos frente al Día 2)",
+          "PARA TI 9 · Motivo para compartir: un truco o un momento que una mamá quiera mandarle a otra",
           "Fotograma 0: la cara de Mateo grande, a media acción + rótulo que promete un misterio (sin enseñar la respuesta)",
           "Gancho 0–3 s: hay movimiento en cada fotograma (nada quieto), la cara se ve entera y expresiva (no dormida)",
           "Caras: ningún personaje cortado a la mitad por el borde ni tapado por otro, manos, carta, ventana o rótulo",
