@@ -16,7 +16,7 @@ ease, clamp, back = R.ease, R.clamp, R.back
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-IDL = ["L1_hook","N2_panaderia","N3_aire","N4_oreja","L5_montanitas","N6_intento","L7_casa","N8_ven","N9_truco","L10_pan","N11_share"]
+IDL = ["L1_hook","N2_panaderia","N3_aire","N4_oreja","L5_montanitas","N6_intento","N8_ven","N9_truco","L10_pan","N11_share"]
 BASE = {k: .12 for k in IDL}; BASE["L1_hook"] = .1
 FLEXW = {k: 1.0 for k in IDL[1:]}
 COLA = 1.1; LAST = "N11_share"
@@ -173,9 +173,22 @@ def mimg(kind, hab=False):
     if k not in _MC:
         im = Image.open(os.path.join(HERE, "..", "mateo30", "layers", f"mateo_{kind}{'_hab' if hab else ''}.png")).convert("RGBA"); im.info["q"] = 2; _MC[k] = im
     return _MC[k]
+_ENV = {}
+def _env(lid):
+    if lid not in _ENV:
+        import numpy as np
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(HERE, "voz_dn6", lid + ".wav"), "-f", "f32le", "-ac", "1", "-ar", "8000", "-"], capture_output=True).stdout
+        x = np.frombuffer(raw, dtype=np.float32); n = int(8000 * .025); m = len(x) // n
+        e = np.sqrt((x[:m * n].reshape(m, n) ** 2).mean(1)); thr = .30 * np.percentile(e, 90); _ENV[lid] = (e > thr, .025)
+    return _ENV[lid]
+def mouth_open(lid, T):
+    on, dt = _env(lid); u = T - S(lid)
+    if u < 0: return False
+    i = int(u / dt); lo, hi = max(0, i - 1), min(len(on), i + 2)
+    return bool(on[lo:hi].any()) if hi > lo else False
 def mateo(c, T, cx, cy, s, kind="feliz", lid=None, rot=0.0, bob=True, talk_=None):
     lid = lid or cur_line(T); tk = (WHO[lid] == "K" and talk(lid, T)) if talk_ is None else talk_
-    hab = tk and math.sin(T * 14) > -.15
+    hab = tk and mouth_open(lid, T)
     if kind in ("feliz", "travieso", "neutral", "timido") and not tk and (T % 3.1) < .1: kind = "neutral"
     spr(c, mimg(kind, hab), cx, cy + (7 * math.sin(T * 3.4) if bob else 0), s * (1 + .012 * math.sin(T * 2.2)), rot + 1.0 * math.sin(T * 1.3))
 def ramon(c, T, cx, cy, s, expr="neutral", rot=0.0, talking=False):
@@ -314,12 +327,12 @@ def sh_pregunta(T, t0, t1, k, lid):
 def sh_loop(T, t0, t1, k, lid):
     c = CAL.copy(); mateo(c, T, 540, 1300, 1.0, "travieso", lid, talk_=False); tag(c, "SECRETO", 780, 1090, (232, 72, 59), -6, 100); return c
 SPEC = {"L1_hook": [sh_hook, sh_hook2], "N2_panaderia": [sh_tarde, sh_espera, sh_ventana], "N3_aire": [sh_P, sh_AN, sh_pan], "N4_oreja": [sh_entras, sh_oreja, sh_nooye],
-        "L5_montanitas": [sh_escribo, sh_M], "N6_intento": [sh_intento1, sh_intento2, sh_aplaude], "L7_casa": [sh_arroba, sh_perfil], "N8_ven": [sh_ramon_harina, sh_ven],
+        "L5_montanitas": [sh_escribo, sh_M], "N6_intento": [sh_intento1, sh_intento2, sh_aplaude], "N8_ven": [sh_ramon_harina, sh_ven],
         "N9_truco": [sh_lapiz, sh_aire, sh_arena, sh_espalda, sh_cuerpo], "L10_pan": [sh_pan_mateo], "N11_share": [sh_duo, sh_pregunta, sh_loop]}
 CUTS = {"L1_hook": lambda: [WI("L1_hook", 5) - .05], "N2_panaderia": lambda: [WI("N2_panaderia", 11) - .05, WI("N2_panaderia", 16) - .05],
         "N3_aire": lambda: [WI("N3_aire", 11) - .05, WI("N3_aire", 15) - .05], "N4_oreja": lambda: [WI("N4_oreja", 4) - .05, WI("N4_oreja", 13) - .05],
         "L5_montanitas": lambda: [WI("L5_montanitas", 8) - .05], "N6_intento": lambda: [WI("N6_intento", 9) - .05, WI("N6_intento", 13) - .05],
-        "L7_casa": lambda: [WI("L7_casa", 9) - .05], "N8_ven": lambda: [WI("N8_ven", 9) - .05],
+        "N8_ven": lambda: [WI("N8_ven", 9) - .05],
         "N9_truco": lambda: [WI("N9_truco", 7) - .05, WI("N9_truco", 10) - .05, WI("N9_truco", 13) - .05, WI("N9_truco", 17) - .05], "N11_share": lambda: [WI("N11_share", 10) - .05, TOTAL - 1.4]}
 def build_shots():
     out = []

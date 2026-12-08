@@ -6,7 +6,6 @@ LINEAS = [
  ("N4_oreja", "N", "Entras. El señor Ramón se señala la oreja y niega con la cabeza. No oye. Desde hace años.", "Entras. El señor Ramón se señala la *oreja* y niega con la cabeza. No *oye.* Desde hace *años.*"),
  ("L5_montanitas", "K", "Como no oye, le escribo en el aire. ¡La M son dos montañitas!", "Como no *oye,* le escribo en el *aire.* ¡La *M* son dos *montañitas!*"),
  ("N6_intento", "N", "Primer intento: le salen tres montañas y un gusano. Segundo: dos montañitas perfectas. El señor Ramón aplaude sin hacer ruido.", "Primer *intento:* le salen tres *montañas* y un *gusano.* Segundo: dos montañitas *perfectas.* El señor Ramón aplaude sin hacer *ruido.*"),
- ("L7_casa", "K", "Y ahora le escribo mi casa nueva: arroba, mateo, punto, escribe.", "Y ahora le escribo mi casa *nueva:* *arroba,* mateo, *punto,* escribe."),
  ("N8_ven", "N", "Y el señor Ramón, con harina en el dedo, dibuja en el aire una palabra para ti: VEN.", "Y el señor Ramón, con *harina* en el dedo, dibuja en el aire una palabra para *ti:* *VEN.*"),
  ("N9_truco", "N", "Antes del lápiz, que dibuje la letra en el aire, en la arena o en tu espalda. Si el cuerpo la aprende, la mano la copia.", "Antes del *lápiz,* que dibuje la letra en el *aire,* en la *arena* o en tu *espalda.* Si el cuerpo la aprende, la mano la *copia.*"),
  ("L10_pan", "K", "¡Ven a verme! Te guardo un pan calentito.", "¡Ven a *verme!* Te guardo un pan *calentito.*"),

@@ -11,7 +11,6 @@ ev += [dib(WI(N3, 7), WE(N3, 8)), dib(WI(N3, 11), WE(N3, 12)), dib(WI(N3, 13), W
 ev += [("brillo", WI(N4, 13) - .03, .7, .22), ("whoosh", WI(N4, 4) - .05, .3, .1)]
 ev += [dib(WI(L5, 9), WE(L5, 12)), ("brillo", WE(L5, 12), .8, .2)]
 ev += [dib(WI(N6, 3), WE(N6, 8)), ("borrar", WE(N6, 8) + .2, .7, .22), dib(WI(N6, 10), WE(N6, 11)), ("brillo", WE(N6, 11), .8, .22), ("risa", WI(N6, 16) - .05, 1.4, .15)]
-ev += [dib(WI(L7, 5), WE(L7, 7)), ("brillo", WI(L7, 8) - .02, .6, .2), ("brillo", WI(L7, 10) - .05, .8, .2)]
 ev += [dib(WI(N8, 11), WE(N8, 17)), ("piano", WE(N8, 17) - .05, 1.2, .22)]
 ev += [dib(WI(N9, 9), WE(N9, 9)), dib(WI(N9, 10), WE(N9, 12)), dib(WI(N9, 13), WE(N9, 16)), ("brillo", WI(N9, 22) - .05, .6, .18)]
 ev += [("brillo", S(L10) + .05, .8, .22), ("brillo", S(N11) + .1, .8, .2)]
