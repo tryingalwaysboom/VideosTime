@@ -4,8 +4,8 @@
 # Revelación L12: NADA PARA M… → L13 «¿M de mamá?». Cola tierna: papá lo carga antes de irse a la panadería. Dilema de la guía.
 VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "D": "3Doyi9BAifykEvz4bIEC"}
 LINEAS = [
- ("L01", "K", "", "¡Mami, no dejes que *papá* *vea!*"),
- ("L02", "N", "", "Su carta para *Santa…* y hoy escribe para *quién* es."),
+ ("L01", "K", "", "¡Mami, *Santa* no va a entender mi *carta!*"),
+ ("L02", "N", "", "Le escribe a *Santa…* pero todo le sale *pegado.* Y nadie sabe para *quién* es."),
  ("L03", "K", "", "Mami… ¿por qué dices que está todo *pegado?*"),
  ("L04", "D", "", "Un *dedito* de espacio… como el *pan* en la *charola,* para que no se *peguen.*"),
  ("L05", "K", "", "¡Papá, *voltéate!* ¡No puedes *ver!*"),

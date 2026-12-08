@@ -37,7 +37,7 @@ if EP in ("11", "12", "13", "14", "15", "16", "17", "19", "101", "21", "102", "1
         if _c: CUTS[os.path.basename(_f)[:-5]] = _c
 if EP == "101": CUTS.setdefault("L04", []).append((2.68, 3.13))      # La carta, día 1: fuera la pausa de 0,78 s entre «Navidad.» y «Y la hoja…»
 #      # pausas dentro del gancho: fuera, para que dure menos
-TEMPO_L = {"L01": 1.10} if EP == "4" else {}
+TEMPO_L = {"L01": 1.10} if EP == "4" else ({"L01": 1.06} if EP == "210" else {})
 FIN = {"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {}))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
 for lid, v, *_ in LINEAS:
     src = os.path.join(SRC, lid + ".mp3")

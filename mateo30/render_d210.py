@@ -2301,7 +2301,7 @@ def hojita5(c, x, y, s=1.0, rot=0, sep=False, m=False):
     lay = Image.new("RGBA", (int(420 * s), int(240 * s)), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.polygon([(30 * s, 20 * s), (390 * s, 10 * s), (410 * s, 220 * s), (10 * s, 230 * s)], fill=PAPEL)
     for xx in range(int(20 * s), int(400 * s), int(18 * s)): d.line((xx, 220 * s, xx + 12 * s, 208 * s), fill=ROJO_N, width=max(2, int(6 * s)))
-    d.text((200 * s, 80 * s), "NADA" + (" | " if sep else "") + "P", font=font(F_HAND, 76 * s), fill=MOR_D, anchor="mm"); d.text((110 * s, 160 * s), "ARA" + ("  M" if m else ""), font=font(F_HAND, 72 * s), fill=NAR_D, anchor="lm")
+    d.text((200 * s, 80 * s), "NADA" + ("" if sep else "P"), font=font(F_HAND, 76 * s), fill=MOR_D, anchor="mm"); d.text((110 * s, 160 * s), ("PARA" if sep else "ARA") + ("  M" if m else ""), font=font(F_HAND, 72 * s), fill=NAR_D, anchor="lm")
     paste_rot(c, lay, x, y, 1.0, rot)
 def puesto(T, mk="feliz", mlid=None, mx=330, my=900, ms=.95, px=780, py=760, ps=.75, plid=None, pexpr="feliz", caja=True, pin=True, estrella_k=0.0, sep=False, m=False, lapiz=True, blur=0):
     c = mercado(T, blur, pin, estrella_k)
@@ -2323,6 +2323,15 @@ A_L3 = LN("A", 610, 910, 150, 120, 2921)
 SEP_MAL = _poli([(520, 590), (520, 760)], 8, 3001, 1.0)
 SEP_OK = _poli([(870, 590), (870, 760)], 8, 3002, 1.0)
 M_L2 = LN("M", 840, 910, 150, 140, 3011)
+P4_PAL = _poli([(160, 762), (160, 910)], 9, 3021, 1.2)                        # la P reescrita un dedito más allá
+P4_LOOP = _arco(160, 800, 36, 38, -90, 90, 18, 3022, 1.3) + [(158, 838), (156, 841)]
+def _pn(ok): return clamp((ok - .4) / .6)
+def p_tip(ok, T):
+    """Punta del lápiz: primero borra la P pegada, luego la escribe un dedito más allá."""
+    if ok <= 0 or ok >= 1: return None
+    pn = _pn(ok)
+    if pn <= 0: return (895 + 26 * math.sin(T * 32), 650 + 30 * math.cos(T * 23))
+    return parcial(P4_PAL, pn * 2)[-1] if pn < .5 else parcial(P4_LOOP, (pn - .5) * 2)[-1]
 @lru_cache(1)
 def _caja_top():
     im = Image.new("RGBA", (W, H), CAJA + (255,)); d = ImageDraw.Draw(im)
@@ -2334,21 +2343,29 @@ def carta5(T, mal=0.0, borra=0.0, ok=0.0, m=0.0, brillo=0.0, junto=None, dedo=No
     c = _caja_top().copy(); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     L1 = NA_N + NA_A + [D_PAL, P_LOOP, D_FIX] + A2
     if brillo > 0:
-        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, [(st, 1) for st in L1 + [P3_PAL, P3_LOOP] + A_L2 + [R_PAL, R_LOOP, R_LEG] + A_L3] + [(st, m) for st in M_L2], 44, ORO)
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, [(st, 1) for st in L1 + ([P4_PAL, P4_LOOP] if ok >= 1 else [P3_PAL, P3_LOOP]) + A_L2 + [R_PAL, R_LOOP, R_LEG] + A_L3] + [(st, m) for st in M_L2], 44, ORO)
         g = g.filter(ImageFilter.GaussianBlur(14)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
     for k, (x0, x1) in zip(glow_words, ((200, 860), (860, 960), (200, 700))):
         pass
     grafito(lay, [(st, 1) for st in NA_N + NA_A], 13, AZ_LD); grafito(lay, [(st, 1) for st in [D_PAL, P_LOOP, D_FIX] + A2], 17, MOR_D)
-    grafito(lay, [(P3_PAL, 1), (P3_LOOP, 1)], 15, VERDE_PD); grafito(lay, [(st, 1) for st in A_L2 + [R_PAL, R_LOOP, R_LEG] + A_L3], 21, NAR)
+    if ok < .4:
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, [(P3_PAL, 1), (P3_LOOP, 1)], 15, VERDE_PD)
+        g.putalpha(g.getchannel("A").point(lambda v: int(v * (1 - ok / .4)))); lay.alpha_composite(g)
+    pn = _pn(ok)
+    if pn > 0: grafito(lay, [(P4_PAL, clamp(pn * 2)), (P4_LOOP, clamp(pn * 2 - 1))], 15, VERDE_PD)
+    grafito(lay, [(st, 1) for st in A_L2 + [R_PAL, R_LOOP, R_LEG] + A_L3], 21, NAR)
     if mal > 0 and borra < 1:
         g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, [(SEP_MAL, mal)], 12, GRAF); g.putalpha(g.getchannel("A").point(lambda v: int(v * (1 - borra)))); lay.alpha_composite(g)
-    grafito(lay, [(SEP_OK, ok)] + [(st, m) for st in M_L2], 12, GRAF)
+    grafito(lay, [(st, m) for st in M_L2], 12, GRAF)
     c.alpha_composite(lay); d = ImageDraw.Draw(c)
     if junto is not None:                                                                             # «todo pegado»
         k = pop(T, junto, .3)
         if k > 0: d.rounded_rectangle((180, 560, 960, 770), 40, outline=NAR, width=10); rotulo(c, "TODO PEGADO", 700, 980, 60 * k + 1, NAR, CREMA, 4, k=1)
-    for k, box in zip(glow_words, ((190, 570, 860, 770), (860, 570, 960, 770), (190, 740, 700, 930))):  # NADA · P / ARA se iluminan al decirlas
+    for k, box in zip(glow_words, ((190, 570, 880, 770), (126, 740, 700, 930), (126, 740, 700, 930))):  # NADA · P / ARA se iluminan al decirlas
         if k > 0: d.rounded_rectangle(box, 30, outline=ORO + (int(255 * min(1, k)),), width=10)
+    if 0 < ok < .4:
+        r = random.Random(int(T * 20) + 7)
+        for i in range(10): x, y = 900 + r.uniform(-30, 40), 660 + r.uniform(-60, 80); d.ellipse((x - 6, y - 5, x + 6, y + 5), fill=(240, 160, 180))
     if borra > 0 and borra < 1:
         r = random.Random(int(T * 20))
         for i in range(10): x, y = 520 + r.uniform(-40, 40), 680 + r.uniform(-60, 80); d.ellipse((x - 6, y - 5, x + 6, y + 5), fill=(240, 160, 180))
@@ -2365,8 +2382,8 @@ def carta_sost(c, hx, hy, s, T, m=True, sep=True, reves=False, yc=None):
         dt.text((260 * s, 120 * s), "NADAP", font=font(F_HAND, 110 * s), fill=MOR_D + (60,), anchor="mm"); dt.text((90 * s, 260 * s), "ARA", font=font(F_HAND, 104 * s), fill=NAR_D + (60,), anchor="lm")
         lay.alpha_composite(ImageOps.mirror(tx), (int(x - 260 * s), int(y - 190 * s)))
     else:
-        d.text((x, y - 70 * s), "NADA" + (" | " if sep else "") + "P", font=font(F_HAND, 110 * s), fill=MOR_D, anchor="mm")
-        d.text((x - 170 * s, y + 70 * s), "ARA" + (" M" if m else ""), font=font(F_HAND, 104 * s), fill=NAR_D, anchor="lm")
+        d.text((x, y - 70 * s), "NADA" + ("" if sep else "P"), font=font(F_HAND, 110 * s), fill=MOR_D, anchor="mm")
+        d.text((x - 200 * s, y + 70 * s), ("PARA" if sep else "ARA") + (" M" if m else ""), font=font(F_HAND, 104 * s), fill=NAR_D, anchor="lm")
     for sg in (-1, 1):
         ex, ey = x + sg * 250 * s, y + 20 * s; d.ellipse((ex - 70 * s, ey - 62 * s, ex + 70 * s, ey + 62 * s), fill=PIEL_S); d.ellipse((ex - 64 * s, ey - 56 * s, ex + 64 * s, ey + 56 * s), fill=PIEL)
     c.alpha_composite(lay)
@@ -2401,14 +2418,17 @@ T_DEDO = WW("L06", "dedito") - .1; T_MAL = WW("L07", "partí") - .1; T_PUM = WW(
 T_BORRA = S("L10"); T_OK = WW("L10", "palabra") - .1; T_AHI = WW("L10", "ahí") - .1
 T_M0 = WW("L11", "esa") - .1; T_M1 = S("L12") + .2
 def m_u(T): return ease(u_(T, T_M0, T_M1 - T_M0))
-def ok_u(T): return ease(u_(T, T_OK, .6))
+def ok_u(T): return ease(u_(T, T_OK, 1.25))
 
 # ---------------------------------------------------------------- L01 · gancho (fotograma 0: la cara de Mateo escondiendo la carta)
 @esc(0)
 def gancho1(T, t0):
-    sh = 9 * (1 - u_(T, 0, .8))
-    c = mercado(T); nav(c, "susto", 540, 830 - 14 * abs(math.sin(T * 9)), 1.45, T, "L01"); carta_sost(c, 540, 830, .8, T, False, False, reves=True, yc=1600 - 14 * abs(math.sin(T * 9)))
-    calido(c, .4); c = view(c, 540 + sh * math.sin(T * 50), 900 + sh * math.cos(T * 43), 1.0 + .12 * ease(u_(T, 0, 1.0)))
+    """Fotograma 0 a media acción: Mateo esconde la carta contra el pecho de un tirón y mira de reojo a papá."""
+    sh = 9 * (1 - u_(T, 0, .8)); e = ease(clamp(.35 + T / .45))                                      # la carta ya va subiendo en el fotograma 0
+    kind = "travieso"
+    hx = 540 - 36 * math.sin(T * 6.5); hy = 900 - 18 * abs(math.sin(T * 9))
+    c = mercado(T); nav(c, kind, hx, hy, 1.45, T, "L01"); carta_sost(c, hx, hy, .8, T, False, False, reves=True, yc=1960 - 300 * e - 18 * abs(math.sin(T * 9)))
+    calido(c, .4); c = view(c, 540 + sh * math.sin(T * 50), 900 + sh * math.cos(T * 43), 1.04 + .14 * ease(u_(T, 0, 1.2)))
     k = pop(T, -.3, .2)
     if k > 0: rotulo(c, "SU CARTA A SANTA… ¿PARA QUIÉN?", 556, 420, 64, ROJO_N, CREMA, -3, k=k)
     return c
@@ -2423,7 +2443,7 @@ def mercado2(T, t0):
     c = puesto(T, "concentra", None); c = view(c, 540 + 30 * u_(T, t0, 2), 960, 1.0 + .06 * u_(T, t0, 2.5)); return c
 @esc(WW("L02", "hoy") - .12)
 def carta2(T, t0):
-    c = carta5(T); c = view(c, 560, 800, 1.15 + .08 * u_(T, t0, 2.5))
+    c = carta5(T); c = view(c, 540, 800, 1.1 + .08 * u_(T, t0, 2.5))
     k = pop(T, WW("L02", "quién") - .05, .22)
     if k > 0: rotulo(c, "¿PARA QUIÉN ES?", 556, 420, 104, ORO, OL, 3, k=k)
     return c
@@ -2434,7 +2454,7 @@ def pregunta3(T, t0):
     c = mercado(T, 10); nav(c, "neutral", 540, 860, 1.35, T, "L03"); calido(c, .4); c = view(c, 540, 900, 1.1 + .06 * u_(T, t0, 2)); return c
 @esc(WW("L03", "pegado") - .25)
 def pegado3(T, t0):
-    c = carta5(T, junto=t0 + .1); c = view(c, 560, 800, 1.15 + .06 * u_(T, t0, 2)); return c
+    c = carta5(T, junto=t0 + .1); c = view(c, 540, 820, 1.12 + .06 * u_(T, t0, 2)); return c
 
 # ---------------------------------------------------------------- L04 · papá da el truco
 @esc(S("L04") - .12)
@@ -2459,14 +2479,14 @@ def tapa5(T, t0):
 # ---------------------------------------------------------------- L06 · «Pones tu dedito después de NADA…»
 @esc(S("L06") - .12)
 def dedo6(T, t0):
-    e = ease(u_(T, T_DEDO, .45)); c = carta5(T, dedo=(866 + 200 * (1 - e), 770 + 500 * (1 - e)))
-    c = view(c, 700, 760, 1.35 + .06 * u_(T, t0, 2)); return c
+    e = ease(u_(T, T_DEDO, .45)); c = carta5(T, dedo=(878 + 200 * (1 - e), 790 + 500 * (1 - e)))
+    c = view(c, 540, 780, 1.12 + .07 * u_(T, t0, 2)); return c
 
 # ---------------------------------------------------------------- L07 · «¡Ay! ¡Partí la NADA en dos!» + la piñata se le cae encima
 @esc(S("L07") - .12)
 def parte7(T, t0):
     u = ease(u_(T, T_MAL, .4)); tip = parcial(SEP_MAL, u)[-1] if u > 0 else SEP_MAL[0]
-    c = carta5(T, mal=u, mano_=tip if u < 1 else None); c = view(c, 520, 720, 1.4 + .05 * u_(T, t0, 1.5))
+    c = carta5(T, mal=u, mano_=tip if u < 1 else None); c = view(c, 540, 760, 1.15 + .05 * u_(T, t0, 1.5))
     k = pop(T, WW("L07", "NADA") - .05, .22)
     if k > 0: rotulo(c, "¡NA | DA!", 556, 420, 120, ROJO_N, CREMA, 3, k=k)
     return c
@@ -2506,18 +2526,23 @@ def nodigo9(T, t0):
 @esc(S("L10") - .12)
 def borra10(T, t0):
     b = ease(u_(T, T_BORRA + .1, 1.0)); ok = ok_u(T); e = ease(u_(T, T_OK - .3, .3))
-    mano = (520 + 30 * math.sin(T * 30), 690) if b < 1 else (parcial(SEP_OK, ok)[-1] if 0 < ok < 1 else None)
-    c = carta5(T, mal=1, borra=b, ok=ok, mano_=mano, dedo=(866, 770) if T >= T_OK - .3 and ok < 1 else None)
-    c = view(c, 620, 720, 1.3 + .04 * u_(T, t0, 3)); return c
+    mano = (520 + 30 * math.sin(T * 30), 690) if b < 1 else p_tip(ok, T)
+    c = carta5(T, mal=1, borra=b, ok=ok, mano_=mano, dedo=(878, 790) if T >= T_OK - .3 and ok < .4 else None)
+    c = view(c, 540, 760, 1.13 + .05 * u_(T, t0, 3)); return c
 @esc(T_OK - .35)
 def separa10(T, t0):
-    ok = ok_u(T); c = carta5(T, mal=1, borra=1, ok=ok, mano_=parcial(SEP_OK, ok)[-1] if 0 < ok < 1 else None, dedo=(866, 770) if ok < 1 else None)
-    c = view(c, 760, 700, 1.45 + .05 * u_(T, t0, 1.5)); return c
+    ok = ok_u(T); c = carta5(T, mal=1, borra=1, ok=ok, mano_=p_tip(ok, T), dedo=(878, 790) if ok < .4 else None)
+    c = view(c, 540, 740, 1.16 + .04 * u_(T, t0, 1.5))
+    k = pop(T, t0 + .2, .22)
+    if k > 0: rotulo(c, "UN DEDITO ENTRE PALABRAS", 556, 420, 70, ORO, OL, 3, k=k)                     # el truco que se guarda
+    return c
 @esc(T_AHI)
 def ahi10(T, t0):
     gw = (pop(T, WW("L10", "NADA") - .05, .3), pop(T, WW("L10", "PARA") - .05, .3), pop(T, WW("L10", "PARA") - .05, .3))
-    c = carta5(T, mal=1, borra=1, ok=1, brillo=.5 * gw[0], glow_words=gw); c = view(c, 560, 780, 1.15 + .06 * u_(T, t0, 2))
+    c = carta5(T, mal=1, borra=1, ok=1, brillo=.5 * gw[0], glow_words=gw); c = view(c, 540, 800, 1.12 + .06 * u_(T, t0, 2))
     if T >= WW("L10", "PARA"): chispas(c, 560, 760, T, WW("L10", "PARA"), 8, 330, 81)
+    k = pop(T, t0 + .1, .22)
+    if k > 0: rotulo(c, "¡AHORA SÍ SE LEE!", 556, 420, 96, VERDE_N, CREMA, -3, k=k)                       # éxito del mini arco
     return c
 
 # ---------------------------------------------------------------- L11 · «¡Y ahora la M! ¡Esa es de mi nombre!»
@@ -2528,7 +2553,7 @@ def eme11(T, t0):
 @esc(T_M0 - .15)
 def escribe11(T, t0):
     u = m_u(T); st = M_L2[0]; tip = parcial(st, u)[-1] if 0 < u < 1 else None
-    c = carta5(T, mal=1, borra=1, ok=1, m=u, mano_=tip, dedo=(700, 900) if u < .15 else None); c = view(c, 640, 820, 1.25 + .05 * u_(T, t0, 2)); return c
+    c = carta5(T, mal=1, borra=1, ok=1, m=u, mano_=tip, dedo=(700, 900) if u < .15 else None); c = view(c, 540, 840, 1.13 + .05 * u_(T, t0, 2)); return c
 
 # ---------------------------------------------------------------- L12 · «¡NADA PARA M…!» (la revelación, a gritos)
 @esc(S("L12") - .1)
@@ -2542,7 +2567,7 @@ def grito12(T, t0):
 # ---------------------------------------------------------------- L13 · «NADA PARA… M. Y tú te preguntas: ¿M de mamá?»
 @esc(S("L13") - .12)
 def eme13(T, t0):
-    c = carta5(T, mal=1, borra=1, ok=1, m=1, brillo=.8 * ease(u_(T, t0, .4))); c = view(c, 700, 860, 1.35 + .1 * u_(T, t0, 2.5)); return c
+    c = carta5(T, mal=1, borra=1, ok=1, m=1, brillo=.8 * ease(u_(T, t0, .4))); c = view(c, 540, 860, 1.1 + .08 * u_(T, t0, 2.5)); return c
 @esc(WW("L13", "y") - .12)
 def mama13(T, t0):
     c = mercado(T, 10); nav(c, "feliz", 540, 880, 1.35, T); calido(c, .7); corazones(c, 540, 560, T, t0 + .2, 6, 7)
@@ -2571,12 +2596,12 @@ def tantito16(T, t0):
 @esc(WW("L16", "masa") - .12)
 def alza16(T, t0):
     e = ease(u_(T, t0, .6)); c = mercado(T, 6)
-    nav(c, "feliz", 700, 1000 - 260 * e, .78, T); papa_cara(c, 430, 880, 1.0, T, "L16", "risa"); mano_adulto(c, 690, 1180 - 230 * e, 1.0, -.9); calido(c, .6)
+    nav(c, "feliz", 690, 1060 - 260 * e, .56, T); papa_cara(c, 430, 880, 1.0, T, "L16", "risa"); mano_adulto(c, 730, 1330 - 230 * e, 1.0, -.9); calido(c, .6)
     c = view(c, 560, 980, 1.05 + .04 * u_(T, t0, 2)); return c
 @esc(S("L17") - .12)
 def camina17(T, t0):
     px = 380 + 120 * u_(T, t0, 3); c = mercado(T, 4)
-    b = 14 * abs(math.sin(T * 4)); nav(c, "feliz", px + 260, 720 + b, .74, T); papa_cara(c, px, 900 + b, .95, T, None, "feliz"); mano_adulto(c, px + 250, 960 + b, .95, -.9)
+    b = 14 * abs(math.sin(T * 4)); nav(c, "feliz", px + 250, 770 + b, .55, T); papa_cara(c, px, 900 + b, .95, T, None, "feliz"); mano_adulto(c, px + 290, 1110 + b, .95, -.9)
     calido(c, .6); c = view(c, 540, 960, 1.04 + .06 * u_(T, t0, 3)); return c
 @esc(WW("L17", "mateo") - .12)
 def estrella17(T, t0):
@@ -2586,7 +2611,7 @@ def estrella17(T, t0):
     return c
 @esc(S("L18") - .2)
 def susurro18(T, t0):
-    c = mercado(T, 12); nav(c, "timido", 700, 720, 1.0, T, "L18"); papa_cara(c, 360, 900, 1.15, T, None, "feliz"); mano_adulto(c, 700, 1060, 1.1, -.9)
+    c = mercado(T, 12); nav(c, "timido", 680, 760, .7, T, "L18"); papa_cara(c, 360, 900, 1.15, T, None, "feliz"); mano_adulto(c, 770, 1090, 1.1, -.9)
     calido(c, .9); c = view(c, 560, 860, 1.15 + .08 * u_(T, t0, 2.5)); return c
 @esc(WW("L18", "todavía") - .12)
 def bolsa18(T, t0):
@@ -2607,17 +2632,17 @@ def _chips19(c, T):
 def dilema19(T, t0):
     """Papá se lo lleva en brazos; Mateo se asoma por su hombro y te pide silencio con la mirada."""
     b = 10 * abs(math.sin(T * 4)); c = mercado(T, 4)
-    nav(c, "travieso", 690, 720 + b, .78, T); papa_cara(c, 430, 900 + b, .95, T, None, "feliz"); mano_adulto(c, 680, 960 + b, .95, -.9); calido(c, .6)
+    nav(c, "travieso", 680, 770 + b, .56, T); papa_cara(c, 430, 900 + b, .95, T, None, "feliz"); mano_adulto(c, 720, 1110 + b, .95, -.9); calido(c, .6)
     c = view(c, 560, 900, 1.06 + .06 * u_(T, t0, 2)); _chips19(c, T); return c
 @esc(WW("L19", "carta") - .12)
 def carta19(T, t0):
-    c = carta5(T, mal=1, borra=1, ok=1, m=1, brillo=.55 + .25 * math.sin(T * 3)); c = view(c, 640, 820, 1.25 + .08 * u_(T, t0, 2)); _chips19(c, T); return c
+    c = carta5(T, mal=1, borra=1, ok=1, m=1, brillo=.55 + .25 * math.sin(T * 3)); c = view(c, 540, 860, 1.1 + .07 * u_(T, t0, 2)); _chips19(c, T); return c
 @esc(T_O19)
 def final19(T, t0):
-    c = mercado(T, 6); nav(c, "timido", 700, 700, .9, T); papa_cara(c, 400, 900, 1.05, T, None, "feliz"); mano_adulto(c, 690, 980, 1.0, -.9); calido(c, .8)
+    c = mercado(T, 6); nav(c, "timido", 680, 760, .62, T); papa_cara(c, 400, 900, 1.05, T, None, "feliz"); mano_adulto(c, 730, 1130, 1.0, -.9); calido(c, .8)
     c = view(c, 560, 860, 1.12 + .05 * u_(T, t0, 3)); _chips19(c, T); return c
 
-DIA_T[:] = [(T_OK + .6, DIAS_FALTAN, "NADAPARA"), (T_M1, DIAS_FALTAN, "NADAPARAM")]
+DIA_T[:] = [(T_OK + 1.25, DIAS_FALTAN, "NADAPARA"), (T_M1, DIAS_FALTAN, "NADAPARAM")]
 _BARRAS.clear()
 
 SC.sort(key=lambda x: x[0])

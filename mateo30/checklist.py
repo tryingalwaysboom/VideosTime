@@ -18,6 +18,11 @@ chk("L19 es el dilema de la narradora («… o …?»)", voces[-1] == "N" and " 
 prohib = re.compile(r"\b(mañana|repetir|repite|sígueme|siguéme|libro|encuesta|votaron|votación)\b", re.I)
 mal = [l[0] for l in L if prohib.search(txt(l))]
 chk("Sin «mañana», «repetir», «sígueme», libro ni encuesta", not mal, ", ".join(mal))
+ctx = re.compile(r"\b(hoy|ayer|otra vez|de nuevo|como siempre|d[ií]a \d|d[ií]as? anteriores?|la semana)\b", re.I)
+malc = [l[0] for l in L[:3] if ctx.search(txt(l))]
+chk("PARA TI: L01–L03 sin contexto de otros días («hoy», «ayer», «otra vez»…)", not malc, ", ".join(malc))
+pal = re.compile(r"pegad|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema", re.I)
+chk("PARA TI: el problema se dice en L01–L03 (antes del s 10)", any(pal.search(txt(l)) for l in L[:3]) and TL[L[2][0]][1] <= 10.5 if len(L) >= 3 else False)
 previas = {}
 for f in glob.glob(os.path.join(HERE, "guion_d2*.py")):
     n = re.search(r"guion_d(\d+)", f).group(1)
@@ -79,7 +84,13 @@ if mp4 and os.path.exists(mp4):
     hoja([i * 1.0 for i in range(int(TOT))], "5_cada_segundo.jpg", 9, 180)
     res.append(("🖼", "Hojas de revisión visual generadas", out))
 # ---------------- a mano (se revisan mirando los fotogramas)
-for n in ["Fotograma 0: la cara de Mateo grande, a media acción + rótulo que promete un misterio (sin enseñar la respuesta)",
+for n in ["PARA TI 1 · Se entiende solo: un desconocido lo entiende sin haber visto ningún día (la carta y la serie solo de fondo)",
+          "PARA TI 2 · Problema en 1ª persona en < 2 s (algo que le pasa a un niño de verdad), con imagen que lo muestra",
+          "PARA TI 3 · Truco que se prueba HOY con su hijo y da un resultado visible (tarjeta clara que se puede guardar)",
+          "PARA TI 4 · Mini arco completo dentro del vídeo: problema → error → truco → éxito («¡tac!»), aunque la carta siga abierta",
+          "PARA TI 5 · Acción natural de recompensa: probarlo con su hijo / guardar el truco / comentar (sin «sígueme»)",
+          "PARA TI 6 · Segundos 1–5 sin contexto ni relleno: ya se ve el problema o el misterio",
+          "Fotograma 0: la cara de Mateo grande, a media acción + rótulo que promete un misterio (sin enseñar la respuesta)",
           "Gancho 0–3 s: hay movimiento en cada fotograma (nada quieto), la cara se ve entera y expresiva (no dormida)",
           "Caras: ningún personaje cortado a la mitad por el borde ni tapado por otro, manos, carta, ventana o rótulo",
           "Papá con cara de frente (nunca silueta ni de espaldas); bocas se mueven solo cuando habla ese personaje",
