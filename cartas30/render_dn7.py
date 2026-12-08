@@ -223,21 +223,21 @@ def sh_falta(T, t0, t1, k, lid):
 def sh_letra_mist(T, t0, t1, k, lid):
     c = bg_plain((40, 46, 90), (22, 24, 56)); spr(c, AN.enie("n"), 540, 900, 1.1, -2); qmark(c, 540, 560, 300, T); tag(c, "UNA LETRA NUEVA", 540, 1580, (242, 183, 62), -3, 80); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
 def sh_postal(T, t0, t1, k, lid):
-    c = MESA.copy(); spr(c, AN.tarjeta_abuela(), 540, 800, 1.15, -3); mateo(c, T, 540, 1700, .8, "susto", lid); tag(c, "¿UNA N CON UNA OLA?", 540, 1130, (232, 72, 59), -3, 70); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
+    c = MESA.copy(); spr(c, AN.tarjeta_abuela(), 540, 740, .95, -3); mateo(c, T, 540, 1640, .8, "susto", lid); tag(c, "¿UNA N CON UNA OLA?", 540, 500, (232, 72, 59), -3, 70); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
 def sh_eñe_tarj(T, t0, t1, k, lid):
     c = MESA.copy(); spr(c, AN.tarjeta_abuela(), 540, 900, 1.3, -2); chispas(c, T, 340, 780, S("N4_enie") + .3, 8, 60, 220, .9); tag(c, "LA EÑE", 540, 560, (63, 127, 208), -3, 110); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
 def sh_copia(T, t0, t1, k, lid):
-    c = MESA.copy(); spr(c, AN.enie("n"), 540, 1000, 1.0, -2); mateo(c, T, 540, 1750, .8, "concentra", lid); return cam(c, T, t0, t1, k, .5, .55, (1.0, 1.1))
+    c = MESA.copy(); spr(c, AN.enie("n"), 540, 700, .85, -2); mateo(c, T, 540, 1600, .8, "concentra", lid); return cam(c, T, t0, t1, k, .5, .55, (1.0, 1.1))
 def _intento(kind, tg, lbl, col):
     def f(T, t0, t1, k, lid):
-        c = MESA.copy(); u = ease(pr(T, t0, t0 + .3)); spr(c, AN.enie(kind, wave=3 * math.sin(T * 4)), 540, 940, .9 + .2 * u, -2 + 3 * (1 - u))
-        tag(c, lbl, 540, 520, col, -3, 100); mateo(c, T, 540, 1780, .75, "concentra", lid); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
+        c = MESA.copy(); u = ease(pr(T, t0, t0 + .3)); spr(c, AN.enie(kind, wave=3 * math.sin(T * 4)), 540, 850, .6 + .1 * u, -2 + 3 * (1 - u))
+        tag(c, lbl, 540, 490, col, -3, 90); mateo(c, T, 540, 1640, .75, "concentra", lid); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
     return f
-sh_olas = _intento("olas", 0, "¡3 OLAS!", (63, 127, 208)); sh_mosq = _intento("mosquito", 0, "¡UN MOSQUITO!", (232, 72, 59)); sh_chueco = _intento("chueco", 0, "¡SOMBRERO CHUECO!", (242, 183, 62))
+sh_olas = _intento("olas", 0, "¡3 OLAS!", (63, 127, 208)); sh_mosq = _intento("mosquito", 0, "¡UN MOSQUITO!", (232, 72, 59)); sh_chueco = _intento("chueco", 0, "¡CHUECO!", (242, 183, 62))
 def sh_mosq_grande(T, t0, t1, k, lid):
-    c = MESA.copy(); spr(c, AN.enie("mosquito"), 540, 900, 1.15, -2); d = ImageDraw.Draw(c); a = T * 6
+    c = MESA.copy(); spr(c, AN.enie("mosquito"), 540, 700, .9, -2); d = ImageDraw.Draw(c); a = T * 6
     mx, my = 540 + 300 * math.cos(a), 620 + 120 * math.sin(a * 1.3); d.ellipse((mx - 20, my - 12, mx + 20, my + 12), fill=(60, 60, 70), outline=OLN, width=4)
-    mateo(c, T, 540, 1790, .75, "susto", lid); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
+    mateo(c, T, 540, 1600, .75, "susto", lid); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
 def sh_ojos(T, t0, t1, k, lid):
     c = bg_plain((255, 233, 191), (248, 201, 134)); mateo(c, T, 540, 1470, .9, "timido", lid, ojos=True); tag(c, "CIERRA LOS OJOS", 540, 520, (63, 127, 208), -3, 90); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
 def sh_saluda(T, t0, t1, k, lid):
@@ -261,7 +261,7 @@ def sh_gorro_corner(T, t0, t1, k, lid):
 def sh_porque(T, t0, t1, k, lid):
     c = MESA.copy().filter(ImageFilter.GaussianBlur(4)); spr(c, AN.sobre("ÑUÑOA", True), 540, 950, 1.1, -2); qmark(c, 540, 560, 260, T); tag(c, "¿POR QUÉ?", 540, 1560, (242, 183, 62), -3, 90); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
 def sh_firma(T, t0, t1, k, lid):
-    c = MESA.copy(); spr(c, AN.sobre("ÑUÑOA", True), 540, 640, .8, -3 + 2 * math.sin(T * 2)); mateo(c, T, 540, 1480, .9, "feliz", lid); tag(c, "SU FIRMA", 540, 1000, (226, 72, 74), -3, 90); hearts(c, T, t0 + .5, t1 + .5, 540, 1700, 4, 500, 300); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
+    c = MESA.copy(); spr(c, AN.sobre("ÑUÑOA", True), 540, 520, .8, -3 + 2 * math.sin(T * 2)); mateo(c, T, 540, 1580, .9, "feliz", lid); tag(c, "SU FIRMA", 540, 830, (226, 72, 74), -3, 90); hearts(c, T, t0 + .5, t1 + .5, 540, 1700, 4, 500, 300); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
 def sh_pila(T, t0, t1, k, lid):
     c = MESA.copy(); a = WI("N10_esquina", 8)
     for i in range(6):
@@ -280,11 +280,11 @@ def sh_pregunta(T, t0, t1, k, lid):
 def sh_loop(T, t0, t1, k, lid):
     return sh_hook(T, t0, t1, 0, lid)
 SPEC = {"L1_hook": [sh_hook, sh_hook2], "N2_carta": [sh_lejos, sh_falta, sh_letra_mist], "L3_ola": [sh_postal], "N4_enie": [sh_eñe_tarj, sh_copia, sh_olas, sh_mosq, sh_chueco],
-        "L5_mosquito": [sh_mosq_grande], "N6_gorrito": [sh_ojos, sh_saluda, sh_saluda2], "L7_ya": [sh_ya], "N8_nunoa": [sh_escribe, sh_gorro_corner, sh_porque],
+        "L5_mosquito": [sh_mosq_grande], "N6_gorrito": [sh_ojos, sh_saluda, sh_saluda2], "L7_ya": [sh_ya], "N8_nunoa": [sh_escribe, sh_saluda, sh_escribe, sh_gorro_corner, sh_porque],
         "L9_firma": [sh_firma], "N10_esquina": [sh_pila, sh_abuela], "N11_share": [sh_final, sh_pregunta, sh_loop]}
 CUTS = {"L1_hook": lambda: [WI("L1_hook", 10) - .05], "N2_carta": lambda: [WI("N2_carta", 10) - .05, WI("N2_carta", 19) - .05],
         "N4_enie": lambda: [WI("N4_enie", 3) - .05, WI("N4_enie", 6) - .05, WI("N4_enie", 10) - .05, WI("N4_enie", 13) - .05],
-        "N6_gorrito": lambda: [WI("N6_gorrito", 7) - .05, WI("N6_gorrito", 11) - .05], "N8_nunoa": lambda: [WI("N8_nunoa", 14) - .05, WI("N8_nunoa", 18) - .05],
+        "N6_gorrito": lambda: [WI("N6_gorrito", 7) - .05, WI("N6_gorrito", 11) - .05], "N8_nunoa": lambda: [WI("N8_nunoa", 4) - .05, WI("N8_nunoa", 8) - .05, WI("N8_nunoa", 14) - .05, WI("N8_nunoa", 18) - .05],
         "N10_esquina": lambda: [WI("N10_esquina", 15) - .05], "N11_share": lambda: [WI("N11_share", 8) - .05, TOTAL - 1.4]}
 def build_shots():
     out = []
