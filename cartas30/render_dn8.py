@@ -209,13 +209,13 @@ def papel_con(c, im, x, y, s=1.0, rot=0): spr(c, im, x, y, s, rot)
 def sh_hook(T, t0, t1, k, lid):
     c = FOND("amarillo", 0); pb, bb = AN.papel_bado(); im = pb.copy(); d = ImageDraw.Draw(im); u = ease(pr(T, WI("L1_hook", 4), WI("L1_hook", 6)))
     if u > 0: x0, y0, x1, y1 = bb[0] - 14, bb[1] - 6, bb[0] + (bb[2] - bb[0]) * .26, bb[3] + 10; d.ellipse((x0, y0, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u), outline=(226, 72, 74, 255), width=12)
-    spr(c, im, 540, 520, .92, -3 + 1.5 * math.sin(T * 2.4)); MAT(c, T, lid, "timido", 540, 1250, .78); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
+    spr(c, im, 540, 410, .85, -3 + 1.5 * math.sin(T * 2.4)); MAT(c, T, lid, "timido", 540, 1280, .78); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
 def sh_bado(T, t0, t1, k, lid):
     c = FOND("rosa", 1); pb, bb = AN.papel_bado(); im = pb.copy(); d = ImageDraw.Draw(im); d.ellipse((bb[0] - 14, bb[1] - 6, bb[0] + (bb[2] - bb[0]) * .26, bb[3] + 10), outline=(226, 72, 74, 255), width=12)
     spr(c, im, 540, 700, 1.1, 2 * math.sin(T * 5)); qmark(c, 540, 1130, 230, T, (255, 255, 255)); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
 def sh_problema(T, t0, t1, k, lid):
     c = FOND("rosa", 2); MAT(c, T, lid, "triste", 540, 1230, .82)
-    for i, (x, y) in enumerate(((220, 560), (880, 600), (300, 330), (800, 380))): qmark(c, x, y + 20 * math.sin(T * 3 + i), 150, T + i, (255, 255, 255))
+    for i, (x, y) in enumerate(((200, 640), (880, 700), (260, 440), (830, 470))): qmark(c, x, y + 20 * math.sin(T * 3 + i), 150, T + i, (255, 255, 255))
     tag(c, "MATEO TIENE UN PROBLEMA", 540, 300, (226, 72, 74), -3, 64); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
 def sh_pareja(T, t0, t1, k, lid):
     c = FOND("cielo", 0); u = back(pr(T, t0, t0 + .35)); LET(c, "b", "ok", 300, 840, .78 * u + .01, T, 0); LET(c, "d", "ok", 780, 840, .78 * u + .01, T, 1.5)
@@ -244,7 +244,9 @@ def sh_moneda(T, t0, t1, k, lid):
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse((300, 1120, 780, 1180), fill=(0, 0, 0, 70)); c.alpha_composite(sh)
     for te, ca in ev:
         if T >= te + .4: pass
-    if T >= WI("N4_moneda", 13): spr(c, AN.equis(300), 540, 400, 1.0 * back(pr(T, WI("N4_moneda", 13), WI("N4_moneda", 13) + .25)))
+    for i, (te, ca) in enumerate(ev):
+        if T >= te + .45: spr(c, AN.moneda(0, ca, 380), 230 + i * 310, 330, .5 * back(pr(T, te + .45, te + .7)) + .01, 0)
+    if T >= WI("N4_moneda", 13): spr(c, AN.equis(300), 540, 1130, 1.0 * back(pr(T, WI("N4_moneda", 13), WI("N4_moneda", 13) + .25)))
     return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
 def sh_volado(T, t0, t1, k, lid):
     c = FOND("naranja", 0); MAT(c, T, lid, "enojado", 540, 1170, .85); tag(c, "¡VOLADO!", 540, 360, (226, 72, 74), -4, 130); spr(c, AN.moneda(T * 9, "b"), 190, 660, .5, 0); spr(c, AN.moneda(T * 9 + 2, "d"), 890, 640, .5, 0); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.1))
@@ -255,7 +257,7 @@ def _trazo_shot(kind, bg, a_i, b_i, lid_n, titulo, col):
     def f(T, t0, t1, k, lid):
         c = FOND(bg, 3); spr(c, AN.cuaderno(900, 840), 540, 820, 1.0, 0)
         u = 2 * pr(T, WI(lid_n, a_i), WE(lid_n, b_i)); im, tip = AN.trazo_letra(kind, u); spr(c, im, 540, 820, 1.0, 0)
-        px, py = 540 - 280 + tip[0], 820 - 320 + tip[1]; spr(c, AN.lapiz(260), px + 80, py - 80, 1.0, 0)
+        px, py = 540 - 280 + tip[0], 820 - 320 + tip[1]; spr(c, AN.lapiz(260), px + 117, py - 117, 1.0, 0)
         tag(c, titulo, 540, 330, col, -3, 70)
         if u >= 2: spr(c, AN.palomita(240), 880, 520, back(pr(T, WE(lid_n, b_i), WE(lid_n, b_i) + .3)))
         return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.06))
@@ -270,17 +272,17 @@ def sh_dado(T, t0, t1, k, lid):
     c = FOND("crema", 2); im = AN.cuaderno(900, 560).copy(); d = ImageDraw.Draw(im); f = AN.hand(250); n = "dado"; cnt = int(4 * pr(T, WI("N8_dado", 0), WI("N8_dado", 3)) + .999) if T >= WI("N8_dado", 0) else 0
     d.text((140, 320), n[:cnt], font=f, fill=AN.ORG, anchor="ls")
     if cnt >= 1: bb = d.textbbox((140, 320), n[:1], font=f, anchor="ls"); d.ellipse((bb[0] - 14, bb[1] - 6, bb[2] + 14, bb[3] + 10), outline=(226, 72, 74, 255), width=10)
-    spr(c, im, 540, 640, 1.0, -2); tag(c, "dado", 540, 1100, (242, 140, 40), -3, 110); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
+    spr(c, im, 540, 680, 1.15, -2); tag(c, "dado", 540, 1130, (242, 140, 40), -3, 110); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
 def sh_trazo_d2(T, t0, t1, k, lid):
     c = FOND("naranja", 3); spr(c, AN.cuaderno(900, 840), 540, 820, 1.0, 0); u = 2 * pr(T, WI("N8_dado", 4), WE("N8_dado", 7)); im, tip = AN.trazo_letra("d", u); spr(c, im, 540, 820, 1.0, 0)
-    px, py = 540 - 280 + tip[0], 820 - 320 + tip[1]; spr(c, AN.lapiz(260), px + 80, py - 80, 1.0, 0); tag(c, "PANZA, LUEGO PALITO", 540, 330, (242, 140, 40), -3, 64)
+    px, py = 540 - 280 + tip[0], 820 - 320 + tip[1]; spr(c, AN.lapiz(260), px + 117, py - 117, 1.0, 0); tag(c, "PANZA, LUEGO PALITO", 540, 330, (242, 140, 40), -3, 64)
     if T >= WI("N8_dado", 8): spr(c, AN.palomita(240), 880, 520, back(pr(T, WI("N8_dado", 8), WI("N8_dado", 8) + .25))); chispas(c, T, 880, 520, WI("N8_dado", 8), 8, 100, 260, .9)
     return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.06))
 def sh_festejo(T, t0, t1, k, lid):
     c = FOND("amarillo", 3); MAT(c, T, lid, "feliz", 540, 1170, .85); LET(c, "d", "feliz", 190, 640, .5, T, 0, "arriba"); LET(c, "b", "feliz", 890, 640, .5, T, 1, "arriba"); confetti(c, T, t0 + .05, 2.2); return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.08))
 def sh_bote(T, t0, t1, k, lid):
     c = FOND("cielo", 2); spr(c, AN.cuaderno(900, 840), 540, 820, 1.0, 0); u = 2 * pr(T, WI("N10_bote", 5), WE("N10_bote", 8)); im, tip = AN.trazo_letra("b", u); spr(c, im, 540, 820, 1.0, 0)
-    px, py = 540 - 280 + tip[0], 820 - 320 + tip[1]; spr(c, AN.lapiz(260), px + 80, py - 80, 1.0, 0); tag(c, "b DE BOTE", 540, 330, (63, 127, 208), -3, 80)
+    px, py = 540 - 280 + tip[0], 820 - 320 + tip[1]; spr(c, AN.lapiz(260), px + 117, py - 117, 1.0, 0); tag(c, "b DE BOTE", 540, 330, (63, 127, 208), -3, 80)
     if T >= WI("N10_bote", 10): spr(c, AN.palomita(240), 880, 520, back(pr(T, WI("N10_bote", 10), WI("N10_bote", 10) + .25))); chispas(c, T, 880, 520, WI("N10_bote", 10), 8, 100, 260, .9)
     return cam(c, T, t0, t1, k, .5, .5, (1.0, 1.06))
 def sh_resumen(T, t0, t1, k, lid):
@@ -332,6 +334,6 @@ if __name__ == "__main__":
     elif cmd == "scenes":
         from multiprocessing import Pool
         ids = [int(x) for x in sys.argv[2:]] or list(range(len(SHOTS)))
-        with Pool(min(4, os.cpu_count() or 2)) as pl: pl.map(render_scene, ids)
+        with Pool(min(3, os.cpu_count() or 2), maxtasksperchild=1) as pl: pl.map(render_scene, ids)
         with open(os.path.join(TMP, "list.txt"), "w") as fh:
             for i in range(len(SHOTS)): fh.write(f"file 's{i:02d}.mp4'\n")
