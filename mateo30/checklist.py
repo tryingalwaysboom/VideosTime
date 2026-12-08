@@ -21,7 +21,7 @@ chk("Sin «mañana», «repetir», «sígueme», libro ni encuesta", not mal, ",
 ctx = re.compile(r"\b(hoy|ayer|otra vez|de nuevo|como siempre|d[ií]a \d|d[ií]as? anteriores?|la semana)\b", re.I)
 malc = [l[0] for l in L[:3] if ctx.search(txt(l))]
 chk("PARA TI: L01–L03 sin contexto de otros días («hoy», «ayer», «otra vez»…)", not malc, ", ".join(malc))
-pal = re.compile(r"pegad|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema", re.I)
+pal = re.compile(r"pegad|falta|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema", re.I)
 _pl = [l for l in L[:3] if pal.search(txt(l))]
 chk("PARA TI: el problema se dice en L01–L03 (antes del s 10)", bool(_pl) and TL[_pl[0][0]][1] <= 10.5, f"{_pl[0][0]} acaba en {TL[_pl[0][0]][1]:.1f} s" if _pl else "")
 previas = {}
