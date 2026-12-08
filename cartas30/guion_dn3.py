@@ -4,6 +4,7 @@ LINEAS = [
  ("N2_mano", "N", "Al día siguiente, otro igual. Misma tinta, mismo número. Y se niega a lavarse la mano.", "Al día siguiente, *otro* igual. Misma *tinta,* mismo *número.* Y se *niega* a lavarse la *mano.*"),
  ("L3_borra", "L", "¡No, mamá! ¡Que se borra!", "¡*No,* mamá! ¡Que se *borra!*"),
  ("N4_noche", "N", "Esa noche, cuando duerme, marcas el número. Contesta una voz muy mayor, y pregunta: ¿Ya es la hora, Leo?", "Esa *noche,* cuando duerme, marcas el *número.* Contesta una voz muy *mayor,* y pregunta: ¿Ya es la *hora,* Leo?"),
+ ("N4b_sonrie", "N", "Antes de colgar, oyes algo. Alguien sonríe al otro lado. Como si llevara todo el día esperando.", "Antes de *colgar,* oyes algo. Alguien *sonríe* al otro lado. Como si llevara todo el día *esperando.*"),
  ("N5_cuelgas", "N", "Cuelgas con el corazón a mil. ¿Quién es? ¿Y por qué sabe cómo se llama tu hijo?", "Cuelgas con el *corazón* a mil. ¿Quién *es?* ¿Y por qué sabe cómo se *llama* tu hijo?"),
  ("L6_carmen", "L", "Buenas tardes, doña Carmen. ¿Ya ha merendado usted?", "*Buenas* tardes, doña *Carmen.* ¿Ya ha *merendado* usted?"),
  ("N7_vecina", "N", "Doña Carmen es la vecina del cuarto. Vive sola. Hace años que nadie la llama.", "Doña *Carmen* es la vecina del *cuarto.* Vive *sola.* Hace años que *nadie* la llama."),
