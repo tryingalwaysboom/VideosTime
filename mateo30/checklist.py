@@ -44,7 +44,7 @@ rev = TL[L[11][0]][0] / TOT if len(L) >= 12 else 0
 chk("Revelación (L12) entre el 55 % y el 62 %", .55 <= rev <= .62, f"{rev*100:.0f} %")
 cola = TL[L[-1][0]][0] - TL[L[13][0]][0] if len(L) == 19 else 0
 chk("Cola tierna (L14→L18) de 12 a 20 s", 12 <= cola <= 20, f"{cola:.1f} s")
-chk("Duración 61–70 s (mínimo 61 s para monetizar)", 61 <= TOT <= 70.5, f"{TOT:.1f} s")
+chk("Duración 61–65 s (mínimo 61 para monetizar; molde del Día 5 nuevo)", 61 <= TOT <= 65.5, f"{TOT:.1f} s")
 sc = [t for t, f in V.SCENES] + [TOT]; durs = [(V.SCENES[i][1].__name__, sc[i + 1] - sc[i]) for i in range(len(V.SCENES))]
 largos = [f"{n} {d:.1f}s" for n, d in durs if d > 3.05 and not re.search(r"truco|practica|escribe|r11|a12|tarjeta", n)]
 chk("Un plano cada ~1,8 s (media ≤ 2,2 s)", TOT / len(V.SCENES) <= 2.2, f"{len(V.SCENES)} planos, media {TOT/len(V.SCENES):.1f} s")
@@ -99,6 +99,12 @@ for n in ["PARA TI 1 · Se entiende solo: un desconocido lo entiende sin haber v
           "PARA TI 9 · Motivo para compartir: un truco o un momento que una mamá quiera mandarle a otra",
           "PARA TI 10 · Un momento que se cuenta en una frase de papá a papá (como «escribió NADAPARAM… y me miró a mí»)",
           "MÉXICO · Un debate o palabra muy mexicana e inocente que haga comentar (¿Santa o el Niño Dios?, «ahorita», ¿romeritos o bacalao?, papalote, chamaco…) y el comentario fijo lo pregunta",
+          "MOLDE DÍA 5 · Mismo orden y ritmo que el Día 5 nuevo; por vídeo solo cambian la lección y la palabra mexicana (+1 experimento anotado en la guía)",
+          "GANCHO GRACIOSO · En el fotograma 0 se VE algo gracioso o raro que un desconocido entiende (no una cara con rótulo): la palabra o el error ya en pantalla",
+          "COMPARTIR · Hay una frase o momento que una mamá le manda a otra (como «concha»); el debate mexicano sale en los primeros 5 s, no a la mitad",
+          "COSAS NUEVAS · Cada ~5 s pasa algo nuevo que se ve (gag, error, truco, sorpresa); nunca dos planos seguidos de solo hablar",
+          "TERNURA · Al menos 2 momentos tiernos (papá–Mateo, mamá–Mateo) y el final emociona dentro del vídeo",
+          "SIMPLE · Una sola lección muy simple y divertida para niños; el niño de casa lo puede ver y reírse",
           "Fotograma 0: la cara de Mateo grande, a media acción + rótulo que promete un misterio (sin enseñar la respuesta)",
           "Gancho 0–3 s: hay movimiento en cada fotograma (nada quieto), la cara se ve entera y expresiva (no dormida)",
           "Caras: ningún personaje cortado a la mitad por el borde ni tapado por otro, manos, carta, ventana o rótulo",
