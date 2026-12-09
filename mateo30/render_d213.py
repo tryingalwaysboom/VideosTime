@@ -2310,10 +2310,10 @@ A_L2 = LN("A", 270, 910, 150, 120, 2901)
 R_PAL = _poli([(410, 762), (410, 910)], 9, 2911, 1.2)
 R_LOOP = _arco(410, 799, 76, 38, -90, 90, 18, 2912, 1.3) + [(408, 836), (406, 839)]
 R_LEG = _poli([(420, 838), (490, 910)], 8, 2913, 1.2)
-A_L3 = LN("A", 610, 910, 150, 120, 2921)
-M_L2 = LN("M", 840, 910, 150, 140, 3011)
-I_PAL = _poli([(934, 800), (934, 910)], 8, 3101, 1.0)                     # la Í, apretadita en la orilla (el lápiz rojo de la maestra)
-I_TIL = _poli([(916, 790), (950, 744)], 6, 3102, .8)
+A_L3 = LN("A", 588, 910, 150, 120, 2921)
+M_L2 = LN("M", 772, 910, 150, 140, 3011)
+I_PAL = _poli([(892, 800), (892, 910)], 8, 3101, 1.0)                     # la Í, apretadita en la orilla (el lápiz rojo de la maestra)
+I_TIL = _poli([(874, 790), (908, 744)], 6, 3102, .8)
 LINEA2 = [P4_PAL, P4_LOOP] + A_L2 + [R_PAL, R_LOOP, R_LEG] + A_L3
 @lru_cache(1)
 def _baul_top():
@@ -2330,7 +2330,7 @@ def carta6(T, i_=1.0, til=0.0, brillo=0.0, dedo=None, mano_=None, glow=0.0):
         g = g.filter(ImageFilter.GaussianBlur(14)); g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, brillo)))); lay.alpha_composite(g)
     grafito(lay, [(st, 1) for st in NA_N + NA_A], 13, AZ_LD); grafito(lay, [(st, 1) for st in [D_PAL, P_LOOP, D_FIX] + A2], 17, MOR_D)
     grafito(lay, [(P4_PAL, 1), (P4_LOOP, 1)], 15, VERDE_PD); grafito(lay, [(st, 1) for st in A_L2 + [R_PAL, R_LOOP, R_LEG] + A_L3], 21, NAR)
-    grafito(lay, [(st, 1) for st in M_L2], 12, GRAF); grafito(lay, [(I_PAL, i_), (I_TIL, til)], 18, ROJO_I)
+    grafito(lay, [(st, 1) for st in M_L2], 12, GRAF); grafito(lay, [(I_PAL, i_), (I_TIL, til)], 22, ROJO_I)
     c.alpha_composite(lay); d = ImageDraw.Draw(c)
     if glow > 0: d.rounded_rectangle((120, 560, 965, 935), 34, outline=ORO + (int(255 * min(1, glow)),), width=10)
     if dedo is not None: dedo12(c, dedo, T, .75, manga=MANGA_MAMA, tiembla=.6)
@@ -2397,22 +2397,22 @@ def truco6(T, t0):
     return c
 
 # ================================================================ DÍA 6 v2: la carta siempre a la vista, el bastón del pastor, ¿Santa o el Niño Dios?
-I_MAL = _poli([(916, 744), (950, 790)], 6, 3103, .8)                        # el sombrerito al revés (baja hacia la derecha)
+I_MAL = _poli([(874, 744), (908, 790)], 6, 3103, .8)                        # el sombrerito al revés (baja hacia la derecha)
 def carta7(T, til=0.0, mal=0.0, borra=0.0, brillo=0.0, glow=0.0, dedo=None, mano_=None, fantasma=False, flecha=0.0):
     c = carta6(T, i_=1, til=til, brillo=brillo, dedo=None, mano_=None, glow=glow); d = ImageDraw.Draw(c)
     if mal > 0 and borra < 1:
         g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); grafito(g, [(I_MAL, mal)], 18, ROJO_I); g.putalpha(g.getchannel("A").point(lambda v: int(v * (1 - borra)))); c.alpha_composite(g)
     if 0 < borra < 1:
         r = random.Random(int(T * 20))
-        for i in range(10): x, y = 932 + r.uniform(-40, 40), 766 + r.uniform(-40, 50); d.ellipse((x - 6, y - 5, x + 6, y + 5), fill=(240, 160, 180))
+        for i in range(10): x, y = 890 + r.uniform(-40, 40), 766 + r.uniform(-40, 50); d.ellipse((x - 6, y - 5, x + 6, y + 5), fill=(240, 160, 180))
     if fantasma:                                                                                       # el sombrerito que falta: punteado y un «?»
-        for i in range(4): u0, u1 = i / 4, i / 4 + .13; d.line((916 + 34 * u0, 790 - 46 * u0, 916 + 34 * u1, 790 - 46 * u1), fill=(120, 120, 135), width=10)
+        for i in range(4): u0, u1 = i / 4, i / 4 + .13; d.line((874 + 34 * u0, 790 - 46 * u0, 874 + 34 * u1, 790 - 46 * u1), fill=(120, 120, 135), width=10)
         r = 62 + 6 * math.sin(T * 8)
-        for k in range(12): a0 = k * 30 + T * 40; d.arc((934 - r, 800 - r, 934 + r, 800 + r), a0, a0 + 16, fill=ROJO_N, width=8)
-        d.text((934, 708), "?", font=font(F_BAL, 72), fill=ROJO_N, anchor="mm", stroke_width=7, stroke_fill=CREMA)
+        for k in range(12): a0 = k * 30 + T * 40; d.arc((892 - r, 800 - r, 892 + r, 800 + r), a0, a0 + 16, fill=ROJO_N, width=8)
+        d.text((892, 708), "?", font=font(F_BAL, 72), fill=ROJO_N, anchor="mm", stroke_width=7, stroke_fill=CREMA)
     if flecha > 0:
-        e = clamp(flecha); d.line((860, 840, 860 + 70 * e, 840 - 90 * e), fill=VERDE_N, width=10)
-        if e > .9: d.polygon([(938, 742), (912, 752), (930, 772)], fill=VERDE_N)
+        e = clamp(flecha); d.line((818, 840, 818 + 70 * e, 840 - 90 * e), fill=VERDE_N, width=10)
+        if e > .9: d.polygon([(896, 742), (870, 752), (888, 772)], fill=VERDE_N)
     if dedo is not None: dedo12(c, dedo, T, .75, manga=MANGA_MAMA, tiembla=.6)
     if mano_ is not None: mano_crayon(c, mano_, T, .7, gira=-45, col=LAPIZ, cold=LAPIZ_D)
     return c
@@ -2573,12 +2573,12 @@ def milagros9(T, t0):
 # ---------------------------------------------------------------- L10 · borras y la rayita sube hacia la derecha
 @esc(S("L10") - .12)
 def escribe10(T, t0):
-    b = ease(u_(T, T_BORRA + .1, .8)); mano = (932 + 24 * math.sin(T * 30), 766) if b < 1 else tip_ok(T)
+    b = ease(u_(T, T_BORRA + .1, .8)); mano = (890 + 24 * math.sin(T * 30), 766) if b < 1 else tip_ok(T)
     c = carta7(T, mal=1, borra=b, til=til_u(T), mano_=mano, flecha=u_(T, T_OK, .5) if b >= 1 else 0); c = view(c, 590, 800, 1.08 + .04 * u_(T, t0, 2)); return c
 @esc(T_AHI)
 def ahi10(T, t0):
     c = carta7(T, mal=1, borra=1, til=1, brillo=.6 * ease(u_(T, t0, .4)), glow=pop(T, t0, .3)); c = view(c, 590, 800, 1.08 + .06 * u_(T, t0, 2))
-    chispas(c, 930, 760, T, t0 + .15, 8, 200, 81)
+    chispas(c, 888, 760, T, t0 + .15, 8, 200, 81)
     k = pop(T, t0 + .1, .22)
     if k > 0: rotulo(c, "¡AHORA SÍ: MÍ!", 556, 420, 110, VERDE_N, CREMA, -3, k=k)
     return c
