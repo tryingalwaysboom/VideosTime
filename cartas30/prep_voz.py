@@ -11,6 +11,7 @@ if EP == "n7": TEMPO["N"] = 1.08; TEMPO["K"] = 1.0
 if EP == "n8": TEMPO["N"] = 1.0; TEMPO["K"] = 1.0
 if EP == "n9": TEMPO["N"] = 1.0; TEMPO["K"] = 1.0
 if EP in ("n10", "n11"): TEMPO["N"] = 1.0; TEMPO["K"] = 1.0
+if EP == "n12": TEMPO["N"] = 1.13; TEMPO["K"] = 1.05
 PITCH = {"L": 1.1, "K": 1.13}
 
 def lead(f):
@@ -28,7 +29,7 @@ for lid, v, *_ in LINEAS:
     offs[lid] = {"off": off, "tempo": tp}
     j = os.path.join(SRC, lid + ".json")
     if os.path.exists(j):
-        ws = [w for w in json.load(open(j, encoding="utf-8")) if w["inicio"] >= off - .02]
+        ws = [w for w in json.load(open(j, encoding="utf-8")) if w["fin"] > off + .03]
         json.dump(ws, open(os.path.join(DST, lid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
 json.dump(offs, open(os.path.join(DST, "offsets.json"), "w"))
 print("ok", len(offs))
