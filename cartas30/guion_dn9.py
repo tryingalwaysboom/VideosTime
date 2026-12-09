@@ -1,0 +1,23 @@
+# Día 1 — «La tarea a las 9 de la noche» (Mateo K + narradora N). Historia de 1:40: frustración, grito, silencio, perdón, nota final. Sin CTA a páginas.
+LINEAS = [
+ ("L1_hook", "K", "¡Mami, no me sale! ¡Soy tonto!", "¡Mami, no me *sale!* ¡Soy *tonto!*"),
+ ("N2_hora", "N", "Son las nueve de la noche. Mamá llegó del trabajo hace una hora, y Mateo lleva todo ese tiempo con la misma letra: la M de su nombre.", "Son las *nueve* de la noche. Mamá llegó del trabajo hace una *hora,* y Mateo lleva todo ese tiempo con la misma *letra:* la *M* de su *nombre.*"),
+ ("L3_chueca", "K", "Me queda chueca. Otra vez.", "Me queda *chueca.* Otra *vez.*"),
+ ("N4_borra", "N", "Borra. Escribe. Borra otra vez. El papel ya está gris de tanto borrar.", "*Borra.* *Escribe.* *Borra* otra vez. El papel ya está *gris* de tanto *borrar.*"),
+ ("N5_cansada", "N", "Mamá está cansada. Muy cansada. Y Mateo tampoco aguanta más.", "Mamá está *cansada.* Muy *cansada.* Y Mateo tampoco aguanta *más.*"),
+ ("L6_puedo", "K", "¡Es que no puedo, mami!", "¡Es que no *puedo,* mami!"),
+ ("N7_grito", "N", "Y mamá, sin pensarlo, levanta la voz: ¡Mateo, es solo una letra!", "Y mamá, sin *pensarlo,* levanta la *voz:* ¡Mateo, es solo una *letra!*"),
+ ("N8_silencio", "N", "Silencio. Mateo no llora. Baja el lápiz despacio y se queda mirando la mesa.", "*Silencio.* Mateo no *llora.* Baja el *lápiz* despacio y se queda mirando la *mesa.*"),
+ ("L9_perdon", "K", "Perdón, mami… ya no te molesto.", "*Perdón,* mami… ya no te *molesto.*"),
+ ("N10_pecho", "N", "A mamá se le aprieta el pecho. Eso fue peor que cualquier llanto.", "A mamá se le aprieta el *pecho.* Eso fue *peor* que cualquier *llanto.*"),
+ ("N11_respira", "N", "Respira. Se sienta a su lado y, por primera vez en toda la noche, deja de mirar el cuaderno y lo mira a él.", "*Respira.* Se sienta a su *lado* y, por primera vez en toda la noche, deja de mirar el *cuaderno* y lo mira a *él.*"),
+ ("N12_perdona", "N", "Perdóname tú, mi amor. Hoy llegué cansada, y la tarea no es más importante que tú.", "*Perdóname* tú, mi *amor.* Hoy llegué cansada, y la *tarea* no es más importante que *tú.*"),
+ ("L13_tonto", "K", "¿Entonces no soy tonto?", "¿Entonces no soy *tonto?*"),
+ ("N14_valiente", "N", "A mamá se le rompe algo por dentro. Eres el niño más valiente que conozco. Una M torcida no cambia eso.", "A mamá se le *rompe* algo por dentro. Eres el niño más *valiente* que conozco. Una *M* torcida no cambia *eso.*"),
+ ("N15_abrazados", "N", "Esa noche no terminan la letra. Terminan abrazados.", "Esa noche no terminan la *letra.* Terminan *abrazados.*"),
+ ("N16_manana", "N", "A la mañana siguiente, mamá encuentra el cuaderno abierto en la mesa. Mateo se levantó antes que ella.", "A la *mañana* siguiente, mamá encuentra el *cuaderno* abierto en la mesa. Mateo se levantó antes que *ella.*"),
+ ("L17_mira", "K", "Mira, mami. Está chueca, pero la hice yo solo.", "*Mira,* mami. Está *chueca,* pero la hice yo *solo.*"),
+ ("N18_nota", "N", "Y en el borde de la hoja, con una letra enorme y temblorosa: PERDÓN MAMI. TE QUIERO.", "Y en el borde de la hoja, con una letra *enorme* y *temblorosa:* *PERDÓN* *MAMI.* TE *QUIERO.*"),
+ ("N19_cocina", "N", "Mamá se queda llorando en la cocina, con el cuaderno pegado al pecho.", "Mamá se queda *llorando* en la cocina, con el cuaderno pegado al *pecho.*"),
+ ("N20_share", "N", "Dime la verdad: ¿a ti también se te ha acabado la paciencia con la tarea? Cuéntamelo en comentarios.", "Dime la *verdad:* ¿a ti también se te ha acabado la *paciencia* con la *tarea?* Cuéntamelo en *comentarios.*"),
+]

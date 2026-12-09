@@ -9,6 +9,7 @@ TEMPO = {"N": 1.0, "L": 1.0, "K": 1.0}
 if EP == "n6": TEMPO["N"] = 1.10; TEMPO["K"] = 1.0
 if EP == "n7": TEMPO["N"] = 1.08; TEMPO["K"] = 1.0
 if EP == "n8": TEMPO["N"] = 1.0; TEMPO["K"] = 1.0
+if EP == "n9": TEMPO["N"] = 1.0; TEMPO["K"] = 1.0
 PITCH = {"L": 1.1, "K": 1.13}
 
 def lead(f):
