@@ -24,6 +24,9 @@ chk("PARA TI: L01–L03 sin contexto de otros días («hoy», «ayer», «otra v
 pal = re.compile(r"pegad|falta|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema", re.I)
 _pl = [l for l in L[:3] if pal.search(txt(l))]
 chk("PARA TI: el problema se dice en L01–L03 (antes del s 10)", bool(_pl) and TL[_pl[0][0]][1] <= 10.5, f"{_pl[0][0]} acaba en {TL[_pl[0][0]][1]:.1f} s" if _pl else "")
+VETADAS = re.compile(r"\b(conchas?|conchita|coger|cog[ií]|cajeta|pija|chucha|bicho|papaya|polla|pico|paja|pajita|tirar|chimba|verga|huevos?)\b", re.I)
+vet = sorted({m.group(0).lower() for l in L for m in VETADAS.finditer(txt(l))})
+chk("Sin palabras de doble sentido vulgar en algún país de LATAM (concha, coger, cajeta…)", not vet, ", ".join(vet))
 previas = {}
 for f in glob.glob(os.path.join(HERE, "guion_d2*.py")):
     n = re.search(r"guion_d(\d+)", f).group(1)
@@ -94,6 +97,8 @@ for n in ["PARA TI 1 · Se entiende solo: un desconocido lo entiende sin haber v
           "PARA TI 7 · El misterio del episodio se entiende y EMOCIONA sin conocer la serie (como «un niño le pide NADA a Santa»); el final lo resuelve dentro del vídeo",
           "PARA TI 8 · Mitad (s 10–35): cada 5–8 s un paso más hacia la palabra o la revelación; nada de bromas o diálogos que no acerquen al final (Día 5 perdió ahí 10 puntos frente al Día 2)",
           "PARA TI 9 · Motivo para compartir: un truco o un momento que una mamá quiera mandarle a otra",
+          "PARA TI 10 · Un momento que se cuenta en una frase de papá a papá (como «escribió NADAPARAM… y me miró a mí»)",
+          "MÉXICO · Un debate o palabra muy mexicana e inocente que haga comentar (¿Santa o el Niño Dios?, «ahorita», ¿romeritos o bacalao?, papalote, chamaco…) y el comentario fijo lo pregunta",
           "Fotograma 0: la cara de Mateo grande, a media acción + rótulo que promete un misterio (sin enseñar la respuesta)",
           "Gancho 0–3 s: hay movimiento en cada fotograma (nada quieto), la cara se ve entera y expresiva (no dormida)",
           "Caras: ningún personaje cortado a la mitad por el borde ni tapado por otro, manos, carta, ventana o rótulo",
