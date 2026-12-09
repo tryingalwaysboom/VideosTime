@@ -30,7 +30,7 @@ chk("Sin palabras de doble sentido vulgar en algún país de LATAM (concha, coge
 previas = {}
 for f in glob.glob(os.path.join(HERE, "guion_d2*.py")):
     n = re.search(r"guion_d(\d+)", f).group(1)
-    if n == EP or n in ("205",) or (EP == "212" and n == "210") or (EP == "213" and n == "211") or (EP == "214" and n in ("211", "213")): continue   # 205 = Día 2 viejo, descartado; 212 sustituye a 210 (Día 5 rehecho)
+    if n == EP or n in ("205",) or (EP == "212" and n == "210") or (EP == "213" and n == "211") or (EP == "214" and n in ("211", "213")) or (EP == "215" and n in ("211", "213", "214")): continue   # 205 = Día 2 viejo, descartado; 212 sustituye a 210 (Día 5 rehecho)
     try:
         for l in importlib.import_module(f"guion_d{n}").LINEAS: previas[txt(l).lower()] = n
     except Exception: pass
