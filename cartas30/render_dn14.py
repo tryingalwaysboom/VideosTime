@@ -400,6 +400,11 @@ def abuela(c, T, lid, cx, hy, s, rot=0.0, flip=False):
     if flip: im = im.transpose(Image.FLIP_LEFT_RIGHT)
     z = s * (1 + .008 * math.sin(T * 2.0)); by = hy + 400 * z + 4 * math.sin(T * 1.7)
     spr(c, im, cx, by, z, rot + .8 * math.sin(T * 1.1))
+    yb = by + 850 * z - 6
+    if yb < H:
+        d0 = ImageDraw.Draw(c); xl, xr = cx - 290 * z, cx + 290 * z
+        d0.rectangle((xl + 4, yb - 4, xr - 4, H + 5), fill=(138, 90, 168)); d0.rectangle((xr - 62 * z, yb - 4, xr - 4, H + 5), fill=(104, 64, 127))
+        d0.line((xl + 1, yb - 4, xl + 1, H), fill=OLN, width=8); d0.line((xr - 1, yb - 4, xr - 1, H), fill=OLN, width=8)
     if tk:
         mx, my = cx, by - 850 * z + 556 * z; lv = mouth_lvl(lid, T); d = ImageDraw.Draw(c)
         w = 22 * z; m = (6 + 26 * min(1.0, lv)) * z
@@ -462,23 +467,24 @@ def estrellas(c, T, n=9, seed=5):
 # ---- planos
 def cm(c, T, t0, t1, k, z=(1.0, 1.07), fx=.5, fy=.5): return cam(c, T, t0, t1, k, fx, fy, z)
 def sh_a1(T, t0, t1, k, lid):
-    c = sala(True); estrellas(c, T, 6); u = ease(pr(T, t0 + .3, t0 + 1.2)); abuela(c, T, lid, 540, 700, .72)
-    hj = hoja_t(T, 420, 520, 1.0, 3, 1.0); spr(c, hj, 540, 1040 - 20 * u, .8, -5 + 3 * math.sin(T * 8) * (1 - u))
+    c = sala(True); estrellas(c, T, 6); u = ease(pr(T, t0 + .3, t0 + 1.2)); abuela(c, T, lid, 540, 640, .95)
+    hj = hoja_t(T, 420, 520, 1.0, 3, 1.0); spr(c, hj, 540, 1020 - 20 * u, .9, -5 + 3 * math.sin(T * 8) * (1 - u))
     tag(c, "LA ABUELA ESCRIBE", 540, 232, (63, 130, 150), -3, 66); return cm(c, T, t0, t1, k)
 def sh_a2(T, t0, t1, k, lid):
-    c = sala(True); estrellas(c, T, 6, 9); p = pr(T, t0, t0 + 1.8); spr(c, hoja_t(T, 640, 780, p, 3, 1.0 + .5 * math.sin(T * 9)), 540, 900, 1.0, -3 + math.sin(T * 7))
-    cov = ease(pr(T, t0 + 1.8, t0 + 2.3)) if t1 - t0 > 2.2 else ease(pr(T, t1 - .8, t1 - .3)); im = Image.new("RGBA", (760, 560), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    c = sala(True); estrellas(c, T, 6, 9); ts = WI("N1_hook", 7) - .05; tc = WI("N1_hook", 12) - .05
+    p = clamp((T - ts) / max(.5, tc - ts - .3)); spr(c, hoja_t(T, 640, 780, p, 3, 1.0 + .5 * math.sin(T * 9)), 540, 900, 1.0, -3 + math.sin(T * 7))
+    cov = ease(pr(T, tc, tc + .35)); im = Image.new("RGBA", (760, 560), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((10, 10, 750, 550), 160, fill=(122, 76, 150, 255), outline=OLN, width=8); d.ellipse((600, 180, 740, 330), fill=(244, 190, 150, 255), outline=OLN, width=6)
-    spr(c, im, 540 + 700 * (1 - cov), 960, 1.0, 0); tag(c, "…Y LA TAPA", 540, 232, (226, 72, 74), -3, 70); return cm(c, T, t0, t1, k)
+    spr(c, im, 540 + 700 * (1 - cov), 960, 1.0, 0); tag(c, "…Y LA TAPA" if T >= tc else "ESCRIBE A ESCONDIDAS", 540, 232, (226, 72, 74), -3, 70); return cm(c, T, t0, t1, k)
 def sh_m2(T, t0, t1, k, lid):
     c = sala(True); estrellas(c, T, 6, 2); abuela(c, T, lid, 760, 640, .55); mat(c, T, lid, "timido", 330, 820, .92)
     qmark(c, 600, 430, 180, T); tag(c, "¿QUÉ ESCRIBES?", 540, 232, (63, 130, 150), -3, 70); return cm(c, T, t0, t1, k)
 def sh_m2b(T, t0, t1, k, lid):
     c = sala(True); mat(c, T, lid, "feliz", 540, 860, .95); burbuja(c, 790, 520, .52, T); tag(c, "¿UNA CARTA PARA EL RATÓN PÉREZ?", 540, 232, (240, 130, 60), -3, 50); return cm(c, T, t0, t1, k)
 def sh_a3(T, t0, t1, k, lid):
-    c = sala(True); estrellas(c, T, 6, 4); luna(c, 860, 470, 1.0); abuela(c, T, lid, 540, 780, .85); tag(c, "A LA CAMA", 540, 232, (232, 100, 70), -3, 76); return cm(c, T, t0, t1, k, (1.0, 1.06))
+    c = sala(True); estrellas(c, T, 6, 4); luna(c, 860, 470, 1.0); abuela(c, T, lid, 540, 760, 1.0); tag(c, "A LA CAMA", 540, 232, (232, 100, 70), -3, 76); return cm(c, T, t0, t1, k, (1.0, 1.06))
 def sh_a3b(T, t0, t1, k, lid):
-    c = sala(True); estrellas(c, T, 6, 4); abuela(c, T, lid, 540, 800, .85); tag(c, "QUIEN MUCHO CURIOSEA…", 540, 232, (63, 130, 150), -3, 56); return cm(c, T, t0, t1, k, (1.0, 1.06))
+    c = sala(True); estrellas(c, T, 6, 4); abuela(c, T, lid, 540, 760, 1.0); tag(c, "QUIEN MUCHO CURIOSEA…", 540, 232, (63, 130, 150), -3, 56); return cm(c, T, t0, t1, k, (1.0, 1.06))
 def sh_n4a(T, t0, t1, k, lid):
     c = sala(True); u = ease(pr(T, t0, t0 + 2.0)); h = hoja_t(T, 520, 640, 1.0, 3, 1.0); spr(c, h, 540, 800 - 40 * u, .8 * (1 - .25 * u), -4)
     sobre(c, 540, 1120, 1.0, 0, 1.0); tag(c, "LA META EN UN SOBRE", 540, 232, (63, 130, 150), -3, 64); return cm(c, T, t0, t1, k)
@@ -487,7 +493,7 @@ def sh_n4b(T, t0, t1, k, lid):
 def sh_m5(T, t0, t1, k, lid):
     c = sala(True); mat(c, T, lid, "timido", 400, 880, .9); sobre(c, 800, 1010, .8, 6, 1.4); qmark(c, 820, 650, 170, T); tag(c, "TAN GORDITO", 540, 232, (240, 130, 60), -3, 76); return cm(c, T, t0, t1, k)
 def sh_a6(T, t0, t1, k, lid):
-    c = sala(True); estrellas(c, T, 7, 7); abuela(c, T, lid, 540, 800, .85); tag(c, "MUCHAS NOCHES", 540, 232, (63, 130, 150), -3, 72); return cm(c, T, t0, t1, k, (1.0, 1.06))
+    c = sala(True); estrellas(c, T, 7, 7); abuela(c, T, lid, 540, 760, 1.0); tag(c, "MUCHAS NOCHES", 540, 232, (63, 130, 150), -3, 72); return cm(c, T, t0, t1, k, (1.0, 1.06))
 def sh_a6b(T, t0, t1, k, lid):
     c = sala(True); luna(c, 300, 520, 1.1); estrellas(c, T, 12, 8); sobre(c, 640, 960, 1.15, -5, 1.5, T); tag(c, "UNA POR NOCHE", 540, 232, (232, 100, 70), -3, 72); return cm(c, T, t0, t1, k)
 def sh_n7a(T, t0, t1, k, lid):
@@ -520,10 +526,11 @@ def sh_m12b(T, t0, t1, k, lid):
 def sh_n13a(T, t0, t1, k, lid):
     c = sala(False); u = ease(pr(T, t0, t1)); sobre(c, 540, 960, 1.1, -2, 1.4); h = hoja_t(T, 560, 680, .6, 3, 1.4); spr(c, h, 540, 760 - 20 * u, .85, -3); tag(c, "TE ACERCAS A LEER…", 540, 232, (63, 130, 150), -3, 62); return cm(c, T, t0, t1, k, (1.0, 1.1))
 def sh_n13b(T, t0, t1, k, lid):
-    c = sala(False); oscuro(c, .25); u = pr(T, t0, t1); d = ImageDraw.Draw(c)
-    for i in range(3):
-        x = 140 + 120 * i + 600 * u * .0; a = clamp((u * 3 - i)); d.ellipse((780 + 0 * x - 40 + (i - 1) * 10 - 6, 1250 - 270 * i - 40, 780 + 40 + (i - 1) * 10 + 6, 1250 - 270 * i + 40), fill=(20, 14, 34, int(220 * a)))
-    abuela(c, T, lid, 880, 760, .5 * (.7 + .3 * u)); tag(c, "SUS PASOS…", 540, 232, (226, 72, 74), -3, 76); return cm(c, T, t0, t1, k)
+    c = sala(False); oscuro(c, .28); u = pr(T, t0, t1); d = ImageDraw.Draw(c, "RGBA")
+    for i, (x, y) in enumerate([(300, 1560), (470, 1480), (330, 1400), (520, 1330)]):
+        a = clamp(u * 4.5 - i); 
+        if a > 0: d.ellipse((x - 70, y - 28, x + 70, y + 28), fill=(40, 26, 24, int(235 * a)), outline=(20, 14, 34, int(255 * a)), width=5)
+    abuela(c, T, lid, 880, 800, .55 * (.7 + .3 * u)); tag(c, "SUS PASOS…", 540, 232, (226, 72, 74), -3, 76); return cm(c, T, t0, t1, k)
 def sh_a14a(T, t0, t1, k, lid):
     c = sala(False); oscuro(c, .12); abuela(c, T, lid, 560, 780, .95); sobre(c, 250, 1130, .6, -10, 1.4); tag(c, "¡NO ABRAS ESE…!", 540, 232, (226, 72, 74), -3, 74); return cm(c, T, t0, t1, k, (1.0, 1.1))
 def sh_a14b(T, t0, t1, k, lid):
