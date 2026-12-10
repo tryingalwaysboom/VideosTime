@@ -21,7 +21,7 @@ chk("Sin «mañana», «repetir», «sígueme», libro ni encuesta", not mal, ",
 ctx = re.compile(r"\b(hoy|ayer|otra vez|de nuevo|como siempre|d[ií]a \d|d[ií]as? anteriores?|la semana)\b", re.I)
 malc = [l[0] for l in L[:3] if ctx.search(txt(l))]
 chk("PARA TI: L01–L03 sin contexto de otros días («hoy», «ayer», «otra vez»…)", not malc, ", ".join(malc))
-pal = re.compile(r"pegad|falta|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema|tapa", re.I)
+pal = re.compile(r"pegad|falta|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema|tapa|cerrad", re.I)
 _pl = [l for l in L[:3] if pal.search(txt(l))]
 chk("PARA TI: el problema se dice en L01–L03 (antes del s 10)", bool(_pl) and TL[_pl[0][0]][1] <= 10.5, f"{_pl[0][0]} acaba en {TL[_pl[0][0]][1]:.1f} s" if _pl else "")
 VETADAS = re.compile(r"\b(conchas?|conchita|coger|cog[ií]|cajeta|pija|chucha|bicho|papaya|polla|pico|paja|pajita|tirar|chimba|verga|huevos?)\b", re.I)
@@ -30,7 +30,7 @@ chk("Sin palabras de doble sentido vulgar en algún país de LATAM (concha, coge
 previas = {}
 for f in glob.glob(os.path.join(HERE, "guion_d2*.py")):
     n = re.search(r"guion_d(\d+)", f).group(1)
-    if n == EP or n in ("205",) or (EP == "212" and n == "210") or (EP == "213" and n == "211") or (EP == "214" and n in ("211", "213")) or (EP == "215" and n in ("211", "213", "214")) or (EP == "216" and n in ("211", "213", "214", "215")): continue   # 205 = Día 2 viejo, descartado; 212 sustituye a 210 (Día 5 rehecho)
+    if n == EP or n in ("205",) or (EP == "212" and n == "210") or (EP == "213" and n == "211") or (EP == "214" and n in ("211", "213")) or (EP == "215" and n in ("211", "213", "214")) or (EP == "216" and n in ("211", "213", "214", "215")) or (EP == "217" and n in ("211", "213", "214", "215", "216")): continue   # 205 = Día 2 viejo, descartado; 212 sustituye a 210 (Día 5 rehecho)
     try:
         for l in importlib.import_module(f"guion_d{n}").LINEAS: previas[txt(l).lower()] = n
     except Exception: pass
