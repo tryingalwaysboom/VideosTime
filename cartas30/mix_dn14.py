@@ -30,7 +30,7 @@ ins += ["-i", os.path.join(SFX, "musica.mp3")]; mus = n; ins += ["-f", "lavfi", 
 fl.append("".join(f"[v{i}]" for i in range(vn)) + f"amix=inputs={vn}:normalize=0:duration=longest,apad,atrim=0:{TOTAL},acompressor=threshold=-20dB:ratio=3:attack=5:release=80,atrim=0:{TOTAL}[voz]")
 fl.append("[voz]asplit=2[vo][sc]")
 fl.append("".join(f"[x{i}]" for i in range(vn, mus)) + f"amix=inputs={mus - vn}:normalize=0:duration=longest,apad,atrim=0:{TOTAL}[sfx]")
-fl.append(f"[{mus}:a]atrim=0:{TOTAL},aresample=44100,pan=mono|c0=.5*c0+.5*c1,volume='if(between(t,{SA},{SB}),0.07*(1-0.93*min(1,max(0,min((t-{SA})/.4,({SB}-t)/.8)))),if(gt(t,{TOTAL - 9}),0.07+0.06*min(1,(t-{TOTAL - 9})/3),0.07))':eval=frame,afade=t=out:st={TOTAL - 1.5}:d=1.5[m0]")
+fl.append(f"[{mus}:a]atrim=0:{TOTAL},aresample=44100,pan=mono|c0=.5*c0+.5*c1,volume='if(between(t,{SA},{SB}),0.07*(1-0.93*min(1,max(0,min((t-{SA})/.4,({SB}-t)/.8)))),0.07)':eval=frame[m0]")
 fl.append("[m0][sc]sidechaincompress=threshold=0.03:ratio=9:attack=20:release=400[m]"); fl.append(f"[{mus + 1}:a]lowpass=f=420,volume=0.011,pan=mono|c0=c0,atrim=0:{TOTAL}[rt]")
 fl.append(f"[vo][sfx][m][rt]amix=inputs=4:normalize=0:duration=first,loudnorm=I=-15:TP=-3.5:LRA=9,volume=1.2dB,alimiter=limit=0.62:level=disabled,atrim=0:{TOTAL}[a]")
 out = os.path.join(HERE, "tmp_dn14", "audio.m4a")

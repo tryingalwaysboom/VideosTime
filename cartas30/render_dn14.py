@@ -21,7 +21,7 @@ IDL = ["N1_hook","M2_pregunta","A3_cama","N4_sobre","M5_gordito","A6_noches","N7
 BASE = {k: .14 for k in IDL}; BASE["N1_hook"] = .1; BASE["N8_puntillas"] = .3
 R.LINEAS[:] = [l for l in R.LINEAS if l[0] in IDL]
 FLEXW = {k: 1.0 for k in IDL[1:]}
-COLA = 1.2; LAST = "A14_noabras"
+COLA = .12; LAST = "A14_noabras"
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl[LAST][1] - .1 + COLA
 OBJ = max(64.0, float(math.ceil(_fin + .05))); _extra = (OBJ - COLA) - (_tl[LAST][1] - .1)
 for _k, _w in FLEXW.items(): R.GAP[_k] = BASE[_k] + _extra * _w / sum(FLEXW.values())
@@ -78,7 +78,7 @@ def draw_motes(c, T):
 def cam(bg, T, t0, t1, k, fx=.5, fy=.5, z=(1.2, 1.4)):
     u = (T - t0) / max(.1, t1 - t0); z0, z1 = z if k % 2 == 0 else z[::-1]; zz = z0 + (z1 - z0) * u; bw, bh = W / zz, H / zz
     px = (.06 if k % 2 == 0 else -.06) * (u - .5); x0 = max(0, min(W - bw, (fx + px) * W - bw / 2)); y0 = max(0, min(H - bh, fy * H - bh / 2))
-    return bg.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + bw, y0 + bh)).convert("RGBA")
+    bw = min(bw, bg.width); bh = min(bh, bg.height); x0 = max(0, min(bg.width - bw, x0)); y0 = max(0, min(bg.height - bh, y0)); return bg.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + bw - 1e-3, y0 + bh - 1e-3)).convert("RGBA")
 def spr(c, im, cx, cy, s=1.0, rot=0, alpha=1.0):
     s = s / im.info.get("q", 1)
     if abs(s - 1) > 1e-6: im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.BILINEAR)
@@ -384,31 +384,33 @@ BROWN = (150, 98, 60); BROWNS = (112, 70, 42); PAPEL = (255, 252, 240)
 _SALA = {}
 def sala(noche=False):
     if noche not in _SALA:
-        b = Image.open(os.path.join(HERE, "..", "mateo-pov", "layers", "bg_sala.png")).convert("RGBA").resize((W, H), Image.LANCZOS)
-        if noche: b.alpha_composite(Image.new("RGBA", (W, H), (14, 10, 40, 150)))
+        b = Image.open(os.path.join(HERE, "..", "mateo30", "layers", "bg_sala.png")).convert("RGBA").resize((W, H), Image.LANCZOS)
+        if noche:
+            b.alpha_composite(Image.new("RGBA", (W, H), (16, 12, 46, 150)))
+            g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+            for r, al in ((620, 26), (440, 34), (280, 46), (150, 60)): gd.ellipse((930 - r, 640 - r, 930 + r, 640 + r), fill=(255, 206, 120, al))
+            b.alpha_composite(g.filter(ImageFilter.GaussianBlur(40)))
         _SALA[noche] = b
     return _SALA[noche].copy()
 _AB = {}
-def abimg(hab):
-    k = "h" if hab else "n"
-    if k not in _AB:
-        im = Image.open(os.path.join(HERE, "layers_dn14", "abuela_t_hab.png" if hab else "abuela_t.png")).convert("RGBA"); _AB[k] = im.resize((800, 1700), Image.LANCZOS)
-    return _AB[k]
-def abuela(c, T, lid, cx, hy, s, rot=0.0, flip=False):
-    """hy = centro de la cabeza; la boca animada solo si habla la abuela."""
-    tk = WHO.get(lid) == "A" and talk(lid, T); im = abimg(tk)
-    if flip: im = im.transpose(Image.FLIP_LEFT_RIGHT)
-    z = s * (1 + .008 * math.sin(T * 2.0)); by = hy + 400 * z + 4 * math.sin(T * 1.7)
-    spr(c, im, cx, by, z, rot + .8 * math.sin(T * 1.1))
-    yb = by + 850 * z - 6
-    if yb < H:
-        d0 = ImageDraw.Draw(c); xl, xr = cx - 290 * z, cx + 290 * z
-        d0.rectangle((xl + 4, yb - 4, xr - 4, H + 5), fill=(138, 90, 168)); d0.rectangle((xr - 62 * z, yb - 4, xr - 4, H + 5), fill=(104, 64, 127))
-        d0.line((xl + 1, yb - 4, xl + 1, H), fill=OLN, width=8); d0.line((xr - 1, yb - 4, xr - 1, H), fill=OLN, width=8)
+def abimg(kind):
+    if kind not in _AB:
+        im = Image.open(os.path.join(HERE, "..", "mateo30", "layers", f"abuela_{kind}.png")).convert("RGBA"); _AB[kind] = im.resize((800, 1900), Image.LANCZOS)
+    return _AB[kind]
+def abuela(c, T, lid, cx, hy, s, rot=0.0, flip=False, mood="sonrie"):
+    """hy = centro de la cabeza. Habla con las bocas de la serie anterior (habla / habla2)."""
+    tk = WHO.get(lid) == "A" and talk(lid, T); kind = mood
     if tk:
-        mx, my = cx, by - 850 * z + 556 * z; lv = mouth_lvl(lid, T); d = ImageDraw.Draw(c)
-        w = 22 * z; m = (6 + 26 * min(1.0, lv)) * z
-        d.ellipse((mx - w, my - 4 * z, mx + w, my - 4 * z + max(m, 8 * z)), fill=(110, 25, 40), outline=OLN, width=max(3, int(5 * z)))
+        lv = mouth_lvl(lid, T); kind = "sonrie" if lv < .14 else ("habla" if lv > .55 else "habla2")
+        if mood == "sorpresa": kind = "sorpresa"
+    im = abimg(kind)
+    if flip: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    z = s * (1 + .008 * math.sin(T * 2.0)); by = hy + 498 * z + 4 * math.sin(T * 1.7)
+    spr(c, im, cx, by, z, rot + .8 * math.sin(T * 1.1))
+    yb = by + 950 * z - 6
+    if yb < H:
+        d0 = ImageDraw.Draw(c); xl, xr = cx - 215 * z, cx + 215 * z
+        d0.rectangle((xl + 4, yb - 4, xr - 4, H + 5), fill=(98, 178, 170)); d0.line((xl + 1, yb - 4, xl + 1, H), fill=OLN, width=8); d0.line((xr - 1, yb - 4, xr - 1, H), fill=OLN, width=8)
 def hoja_t(T, w=620, h=760, p=1.0, seed=3, tremor=1.0, lineas=8):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((6, 6, w - 6, h - 6), 14, fill=PAPEL + (255,), outline=OLN, width=7)
@@ -530,11 +532,11 @@ def sh_n13b(T, t0, t1, k, lid):
     for i, (x, y) in enumerate([(300, 1560), (470, 1480), (330, 1400), (520, 1330)]):
         a = clamp(u * 4.5 - i); 
         if a > 0: d.ellipse((x - 70, y - 28, x + 70, y + 28), fill=(40, 26, 24, int(235 * a)), outline=(20, 14, 34, int(255 * a)), width=5)
-    abuela(c, T, lid, 880, 800, .55 * (.7 + .3 * u)); tag(c, "SUS PASOS…", 540, 232, (226, 72, 74), -3, 76); return cm(c, T, t0, t1, k)
+    abuela(c, T, lid, 880, 800, .55 * (.7 + .3 * u), mood="guino"); tag(c, "SUS PASOS…", 540, 232, (226, 72, 74), -3, 76); return cm(c, T, t0, t1, k)
 def sh_a14a(T, t0, t1, k, lid):
-    c = sala(False); oscuro(c, .12); abuela(c, T, lid, 560, 780, .95); sobre(c, 250, 1130, .6, -10, 1.4); tag(c, "¡NO ABRAS ESE…!", 540, 232, (226, 72, 74), -3, 74); return cm(c, T, t0, t1, k, (1.0, 1.1))
+    c = sala(False); oscuro(c, .12); abuela(c, T, lid, 560, 780, .95, mood="sorpresa"); sobre(c, 250, 1130, .6, -10, 1.4); tag(c, "¡NO ABRAS ESE…!", 540, 232, (226, 72, 74), -3, 74); return cm(c, T, t0, t1, k, (1.0, 1.1))
 def sh_a14b(T, t0, t1, k, lid):
-    c = sala(False); oscuro(c, .3); mat(c, T, lid, "timido", 300, 900, .8); sobre(c, 330, 1160, .7, 0, 1.4); abuela(c, T, lid, 780, 760, .7); tag(c, "¡MATEO!", 540, 232, (226, 72, 74), -3, 90); return cm(c, T, t0, t1, k, (1.0, 1.12))
+    c = sala(False); oscuro(c, .3); mat(c, T, lid, "timido", 300, 900, .8); sobre(c, 330, 1160, .7, 0, 1.4); abuela(c, T, lid, 780, 760, .7, mood="sorpresa"); tag(c, "¡MATEO!", 540, 232, (226, 72, 74), -3, 90); return cm(c, T, t0, t1, k, (1.0, 1.12))
 SPEC = {"N1_hook": [sh_a1, sh_a2], "M2_pregunta": [sh_m2, sh_m2b], "A3_cama": [sh_a3, sh_a3b], "N4_sobre": [sh_n4a, sh_n4b], "M5_gordito": [sh_m5], "A6_noches": [sh_a6, sh_a6b],
         "N7_cajon": [sh_n7a, sh_n7b], "N8_puntillas": [sh_n8a, sh_n8b, sh_n8c], "M9_investigar": [sh_m9a, sh_m9b], "N10_tira": [sh_n10a, sh_n10b], "N11_letra": [sh_n11a, sh_n11b],
         "M12_comoyo": [sh_m12a, sh_m12b], "N13_pasos": [sh_n13a, sh_n13b], "A14_noabras": [sh_a14a, sh_a14b]}
@@ -548,18 +550,34 @@ def build_shots():
         a, b = span(lid); fs = SPEC[lid]
         ts = [a] + (CUTS[lid]() if lid in CUTS else [a + (b - a) * i / len(fs) for i in range(1, len(fs))]) + [b]
         for i, fn in enumerate(fs): out.append((ts[i], ts[i + 1], fn, i, lid))
-    res = []
+    res = []; PAR.clear()
     for t0, t1, fn, k, lid in out:
         m = max(1, math.ceil((t1 - t0) / 2.6))
-        for j in range(m): res.append((t0 + (t1 - t0) * j / m, t0 + (t1 - t0) * (j + 1) / m, fn, k + j, lid))
+        for j in range(m): res.append((t0 + (t1 - t0) * j / m, t0 + (t1 - t0) * (j + 1) / m, fn, k + j, lid)); PAR.append((t0, t1))
     return res
-SHOTS = build_shots(); SHOTS[-1] = (SHOTS[-1][0], TOTAL, *SHOTS[-1][2:])
+PAR = []
+SHOTS = build_shots(); SHOTS[-1] = (SHOTS[-1][0], TOTAL, *SHOTS[-1][2:]); PAR[-1] = (PAR[-1][0], TOTAL)
 SHAKES += [(S("N1_hook") + .02, 4, .25), (S("A14_noabras") + .02, 7, .3)]
 PUNCH += [(S("N1_hook"), .05), (S("A14_noabras"), .06)]
+_VIG = None
+def vig():
+    global _VIG
+    if _VIG is None:
+        import numpy as np
+        yy, xx = np.mgrid[0:H // 4, 0:W // 4].astype("float32"); r = np.sqrt(((xx - W / 8) / (W / 8)) ** 2 + ((yy - H / 8) / (H / 8)) ** 2) / 1.25
+        a = (np.clip(r - .55, 0, 1) ** 1.6 * 170).astype("uint8"); im = Image.new("RGBA", (W // 4, H // 4), (10, 6, 22, 0)); im.putalpha(Image.fromarray(a)); _VIG = im.resize((W, H), Image.BILINEAR)
+    return _VIG
+def _render(i, T):
+    t0, t1, fn, k, lid = SHOTS[i]; p0, p1 = PAR[i]
+    return fn(T, p0, p1, k, lid).convert("RGBA")
 def frame(T):
-    for t0, t1, fn, k, lid in SHOTS:
+    for i, (t0, t1, fn, k, lid) in enumerate(SHOTS):
         if t0 <= T < t1 or (t1 == TOTAL and T >= t0): break
-    c = fn(T, t0, t1, k, lid).convert("RGBA"); c = apply_cam_fx(c, T)
+    c = _render(i, T); TR = .16
+    if i > 0 and T - t0 < TR and SHOTS[i - 1][2] is not fn:
+        pv = _render(i - 1, T); u = ease((T - t0) / TR); dx = int(W * u * (1 if i % 2 else -1))
+        out = Image.new("RGBA", (W, H)); out.alpha_composite(pv, (-dx, 0)); out.alpha_composite(c, (W * (1 if i % 2 else -1) - dx, 0)); c = out
+    c = apply_cam_fx(c, T); c.alpha_composite(vig())
     draw_caption(c, T); return c.convert("RGB")
 
 def pipe(path):
