@@ -2540,7 +2540,7 @@ def cama_arriba(c, T, carta=True, zoom=1.45, cx=540, cy=960):
 
 # ================================================================ DÍA 7 (217): la lavandería de noche, sobre la secadora caliente
 # Guion de Wal. Truco: el punto final («cuando ya dijiste todo»), con el botón redondo de la secadora. Niños: calcetines volando.
-# Debate mexicano: «¡ahorita!». Dilema: ¿proteges a Mateo o a papá?
+# Debate mexicano: «¡ahorita!». Dilema: ¿hablas con papá o guardas el secreto?
 NOCHES = 14; DIAS_FALTAN = 7; LETRAS_ON = "NADAPARAMÍ"
 BOLI = (40, 74, 170); BOLI_D = (24, 44, 110); TINTA = (30, 50, 130); BLANCO_L = (246, 246, 244); BLANCO_S = (214, 216, 220)
 SOCKS = [(232, 70, 80), (70, 150, 220), (250, 200, 60), (120, 200, 120), (200, 120, 220), (250, 150, 60)]
@@ -2822,9 +2822,9 @@ def solo18(T, t0):
 T_Q19 = S("L19") - .12; T_O19 = WW("L19", "o") - .12
 def _chips19(c, T, voto=False):
     k = pop(T, T_Q19 + .05, .25)
-    if k > 0: rotulo(c, "PROTEJO A MATEO", 556, 410, 78, ORO, OL, -3, k=k)
+    if k > 0: rotulo(c, "HABLO CON PAPÁ", 556, 410, 78, ORO, OL, -3, k=k)
     k = pop(T, T_O19, .25)
-    if k > 0: rotulo(c, "PROTEJO A PAPÁ", 556, 540, 78, ROJO_N, CREMA, 3, k=k)
+    if k > 0: rotulo(c, "GUARDO SU SECRETO", 556, 540, 74, ROJO_N, CREMA, 3, k=k)
     if voto:
         k = pop(T, T_O19 + .6, .25)
         if k > 0: rotulo(c, "VOTA Y COMENTA", 556, 680, 64, VERDE_N, CREMA, -2, k=k)

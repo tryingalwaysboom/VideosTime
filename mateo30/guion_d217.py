@@ -1,6 +1,6 @@
 # Cuenta nueva · «La carta de Mateo» · DÍA 7 (guion de Wal) — «El punto final». Guía: https://claude.ai/artifact/69dkMKVaNhc7xQywRWXfSN
 # (Episodio 217.) Lavandería de noche, sobre la secadora caliente; bolígrafo. Truco: el punto final. Niños: calcetines volando.
-# Dilema: ¿proteges a Mateo o a papá? Cierre: «Protejo a Mateo» / «Protejo a papá» + «Vota y comenta».
+# Dilema: ¿hablas con papá o guardas el secreto? Cierre: «Hablo con papá» / «Guardo su secreto» + «Vota y comenta».
 VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "D": "3Doyi9BAifykEvz4bIEC"}
 LINEAS = [
  ("L01", "K", "", "¡*Ahorita* lo termino, mami! ¡*Ahorita!*"),
@@ -21,5 +21,5 @@ LINEAS = [
  ("L16", "D", "", "*Claro,* campeón. Tú los *atrapas.*"),
  ("L17", "N", "", "Mateo guarda la hoja en el *bolsillo,* con el punto bien *puesto.*"),
  ("L18", "N", "", "Si papá lo *sabe,* sufre. Si *no,* Mateo se queda *solo* con su *secreto.*"),
- ("L19", "N", "", "¿*Proteges* a Mateo… o *proteges* a *papá?*"),
+ ("L19", "N", "", "¿*Hablas* con papá esta *noche…* o *guardas* el secreto de *Mateo?*"),
 ]
