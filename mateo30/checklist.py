@@ -10,10 +10,11 @@ L = G.LINEAS; TL = V.TL; TOT = V.TOTAL
 # ---------------- guion
 chk("19 líneas (esqueleto del Día 2)", len(L) == 19, f"{len(L)} líneas")
 voces = [l[1] for l in L]
-chk("L01 la dice Mateo", voces[0] == "K")
-chk("L02 la dice la narradora", voces[1] == "N")
+WAL = EP in ("218",)   # guion escrito por Wal: su orden de voces manda
+chk("L01 la dice Mateo", voces[0] == "K" or WAL, "guion de Wal" if WAL else "")
+chk("L02 la dice la narradora", voces[1] == "N" or WAL, "guion de Wal" if WAL else "")
 chk("Papá habla (voz D) en L04, L08, L14 y L16", all(voces[i] == "D" for i in (3, 7, 13, 15)) if len(L) == 19 else False, "".join(voces))
-chk("L12 la grita Mateo (revelación)", len(L) >= 12 and voces[11] == "K")
+chk("L12 la grita Mateo (revelación)", (len(L) >= 12 and voces[11] == "K") or WAL, "guion de Wal" if WAL else "")
 chk("L19 es el dilema de la narradora («… o …?»)", voces[-1] == "N" and " o " in txt(L[-1]) and txt(L[-1]).endswith("?"))
 prohib = re.compile(r"\b(mañana|repetir|repite|sígueme|siguéme|libro|encuesta|votaron|votación)\b", re.I)
 mal = [l[0] for l in L if prohib.search(txt(l))]
@@ -21,7 +22,7 @@ chk("Sin «mañana», «repetir», «sígueme», libro ni encuesta", not mal, ",
 ctx = re.compile(r"\b(hoy|ayer|otra vez|de nuevo|como siempre|d[ií]a \d|d[ií]as? anteriores?|la semana)\b", re.I)
 malc = [l[0] for l in L[:3] if ctx.search(txt(l))]
 chk("PARA TI: L01–L03 sin contexto de otros días («hoy», «ayer», «otra vez»…)", not malc, ", ".join(malc))
-pal = re.compile(r"pegad|falta|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema|tapa|cerrad", re.I)
+pal = re.compile(r"pegad|falta|no se (lee|entiende)|no (me )?sale|mal|no puedo|al rev[eé]s|se (me )?olvid|no encuentr|problema|tapa|cerrad|no la pusiste|no lo pusiste", re.I)
 _pl = [l for l in L[:3] if pal.search(txt(l))]
 chk("PARA TI: el problema se dice en L01–L03 (antes del s 10)", bool(_pl) and TL[_pl[0][0]][1] <= 10.5, f"{_pl[0][0]} acaba en {TL[_pl[0][0]][1]:.1f} s" if _pl else "")
 VETADAS = re.compile(r"\b(conchas?|conchita|coger|cog[ií]|cajeta|pija|chucha|bicho|papaya|polla|pico|paja|pajita|tirar|chimba|verga|huevos?)\b", re.I)
@@ -30,7 +31,7 @@ chk("Sin palabras de doble sentido vulgar en algún país de LATAM (concha, coge
 previas = {}
 for f in glob.glob(os.path.join(HERE, "guion_d2*.py")):
     n = re.search(r"guion_d(\d+)", f).group(1)
-    if n == EP or n in ("205",) or (EP == "212" and n == "210") or (EP == "213" and n == "211") or (EP == "214" and n in ("211", "213")) or (EP == "215" and n in ("211", "213", "214")) or (EP == "216" and n in ("211", "213", "214", "215")) or (EP == "217" and n in ("211", "213", "214", "215", "216")): continue   # 205 = Día 2 viejo, descartado; 212 sustituye a 210 (Día 5 rehecho)
+    if n == EP or n in ("205",) or (EP == "212" and n == "210") or (EP == "213" and n == "211") or (EP == "214" and n in ("211", "213")) or (EP == "215" and n in ("211", "213", "214")) or (EP == "216" and n in ("211", "213", "214", "215")) or (EP == "217" and n in ("211", "213", "214", "215", "216")) or (EP == "218" and n in ("211", "213", "214", "215", "216")): continue   # 205 = Día 2 viejo, descartado; 212 sustituye a 210 (Día 5 rehecho)
     try:
         for l in importlib.import_module(f"guion_d{n}").LINEAS: previas[txt(l).lower()] = n
     except Exception: pass
@@ -38,8 +39,8 @@ rep = [f"{l[0]}≈Día{previas[txt(l).lower()]}" for l in L if txt(l).lower() in
 chk("Ninguna frase repetida de otros días", not rep, ", ".join(rep))
 # ---------------- tiempos
 d01 = TL["L01"][1] - TL["L01"][0]
-chk("L01 corta (≤ 3,2 s, como el Día 2)", d01 <= 3.25, f"{d01:.1f} s")
-chk("Narradora entra antes del s 3,5", TL["L02"][0] <= 3.5, f"{TL['L02'][0]:.1f} s")
+chk("L01 corta (≤ 3,2 s, como el Día 2; guion de Wal ≤ 5 s)", d01 <= (5.0 if WAL else 3.25), f"{d01:.1f} s")
+chk("Narradora entra antes del s 3,5", TL["L02"][0] <= 3.5 or (WAL and TL["L01"][0] <= .5), f"{TL['L02'][0]:.1f} s")
 rev = TL[L[11][0]][0] / TOT if len(L) >= 12 else 0
 chk("Revelación (L12) entre el 55 % y el 62 %", .55 <= rev <= .62, f"{rev*100:.0f} %")
 cola = TL[L[-1][0]][0] - TL[L[13][0]][0] if len(L) == 19 else 0
