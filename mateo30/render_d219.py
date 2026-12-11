@@ -2699,12 +2699,14 @@ def _rota(strokes, px, py, ang):
     a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
     return [[(px + (x - px) * ca - (y - py) * sa, py + (x - px) * sa + (y - py) * ca) for x, y in st] for st in strokes]
 B2 = 905; B3 = 1130; H3 = 140
-TRA2 = LN("T", 1004, B2, 92, 40, 4101) + _R(1036, B2, 92, 4111) + LN("A", 1112, B2 + 4, 92, 44, 4121)
-E_OUT = LN("E", 1206, B2 + 10, 92, 44, 4131); E_PIV = (1184, B2 - 82)
-MAL3 = LN("T", 600, B3, 120, 96, 4201) + _R(690, B3, 120, 4211) + LN("A", 850, B3, 120, 100, 4221)
-E_MAL = LN("E", 1060, B3 + 16, 116, 62, 4231)
+# 1er intento: renglón 3, empieza a la mitad → TRA dentro de la hoja y la E fuera, colgando. 2º intento: renglón 4, otra vez a la mitad → la E se sale otra vez.
+B4 = 1258
+TRA2 = LN("T", 620, B3, 120, 96, 4101) + _R(700, B3, 120, 4111) + LN("A", 870, B3, 120, 100, 4121)
+E_OUT = LN("E", 1052, B3 + 6, 116, 60, 4131); E_PIV = (1022, B3 - 112)
+MAL3 = LN("T", 620, B4, 100, 84, 4201) + _R(696, B4, 100, 4211) + LN("A", 868, B4, 100, 90, 4221)
+E_MAL = LN("E", 1046, B4 + 12, 100, 54, 4231)
 TRAE3 = LN("T", 230, B3, H3, 110, 4001) + _R(330, B3, H3, 4011) + LN("A", 500, B3, H3, 120, 4021) + LN("E", 640, B3, H3, 96, 4031)
-STAR_C = (858, 1226); STAR_K = (178, 1226); STAR_R = 60
+STAR_C = (912, 642); STAR_K = (178, 1226); STAR_R = 50
 MANGA_M = (36, 112, 92)
 def colg(T, k=1.0): return -k * (30 + 10 * math.sin(T * 3.2))
 def dedo_mama(c, tip, T, s=.75):
@@ -2734,13 +2736,13 @@ def carta11(T, tra2=0.0, e_out=0.0, ang=None, mal3=0.0, e_mal=0.0, borra=0.0, tr
     if 0 < borra < 1:
         d = ImageDraw.Draw(lay); r = random.Random(int(T * 20))
         for i in range(16):
-            x, y = (1100, 870) if i % 2 else (860, 1080); x += r.uniform(-70, 70); y += r.uniform(-50, 50); d.ellipse((x - 6, y - 5, x + 6, y + 5), fill=(240, 160, 180))
+            x, y = (880, 1070) if i % 2 else (880, 1210); x += r.uniform(-120, 120); x += r.uniform(-70, 70); y += r.uniform(-50, 50); d.ellipse((x - 6, y - 5, x + 6, y + 5), fill=(240, 160, 180))
     if trae > 0: n = len(TRAE3); grafito(lay, [(st, clamp(trae * n - i)) for i, st in enumerate(TRAE3)], 18, VERDE_PD)
     if flecha > 0:
-        d = ImageDraw.Draw(lay); e = ease(clamp(flecha)); pts = [(930, 940), (930, 975), (600, 985), (190, 995), (190, 1030)]
+        d = ImageDraw.Draw(lay); e = ease(clamp(flecha)); pts = [(1060, 1150), (1000, 1190), (700, 1196), (190, 1200), (150, 1230)]
         q = parcial(pts, e)
         if len(q) > 1: d.line(q, fill=ROJO_N, width=12, joint="curve")
-        if e > .95: d.polygon([(170, 1022), (210, 1022), (190, 1058)], fill=ROJO_N)
+        if e > .95: d.polygon([(124, 1214), (166, 1238), (126, 1262)], fill=ROJO_N)
     c.alpha_composite(lay)
     if star > 0:
         x, y = star_xy or STAR_C; rr = STAR_R * star * (1 + .35 * lift)
@@ -2767,18 +2769,18 @@ def full_mess(T): return dict(tra2=1, e_out=1)
 # ---------------------------------------------------------------- L01 · «Tu hijo escribió TRAE y la E se le salió del renglón. Y encima hay una estrella dorada que tú no pusiste.»
 @esc(0)
 def gancho1(T, t0):
-    c = carta11(T, star=0, **full_mess(T)); c = vx(c, 1070 + 6 * math.sin(T * 40) * (1 - u_(T, 0, .5)), 880, 1.85 - .2 * ease(u_(T, 0, 1.8)))
+    c = carta11(T, star=0, **full_mess(T)); c = vx(c, 880 + 6 * math.sin(T * 40) * (1 - u_(T, 0, .5)), 1060, 1.8 - .12 * ease(u_(T, 0, 1.8)))
     rotulo(c, "¡SE SALIÓ DE LA HOJA!", 556, 420, 84, ROJO_N, CREMA, -3, k=pop(T, -.3, .2)); return c
 @esc(WW("L01", "salió") - .12)
 def salio1(T, t0):
     c = carta11(T, star=0, **full_mess(T)); d = ImageDraw.Draw(c)
     k = back(u_(T, t0 + .15, .35))
-    if k > 0: d.ellipse((1200 - 100 * k, 870 - 110 * k, 1200 + 100 * k, 870 + 120 * k), outline=ROJO_N, width=10)
-    c = vx(c, 930, 930, 1.2 + .05 * u_(T, t0, 2)); return c
+    if k > 0: d.ellipse((1050 - 100 * k, 1060 - 120 * k, 1050 + 100 * k, 1060 + 130 * k), outline=ROJO_N, width=10)
+    c = vx(c, 800, 1000, 1.25 + .05 * u_(T, t0, 2)); return c
 @esc(T_STAR - .05)
 def estrella1(T, t0):
     c = carta11(T, star=star_u(T), glow=pop(T, T_STAR, .4), **full_mess(T)); x, y = STAR_C; chispas(c, x, y, T, T_STAR, 10, 280, 11)
-    c = vx(c, x - 140, y - 160, 1.45 + .1 * u_(T, t0, 1.5))
+    c = vx(c, x, y + 150, 1.8 + .1 * u_(T, t0, 1.5))
     k = pop(T, WW("L01", "dorada") - .05, .22)
     if k > 0: rotulo(c, "¿Y ESTA ESTRELLA?", 556, 420, 96, ORO, OL, 3, k=k)
     return c
@@ -2847,7 +2849,7 @@ def ponche4(T, t0):
 @esc(S("L05") - .12)
 def cabe5(T, t0):
     u = u_(T, T_TRA, .9); e = ease(u_(T, T_E, .45)); tip = tip_de(TRA2, u) or (tip_de(E_OUT, u_(T, T_E, .45)) if 0 < u_(T, T_E, .45) < 1 else None)
-    c = carta11(T, star=1, tra2=u, e_out=e, ang=colg(T, e), mano_=tip); c = vx(c, 1060, 880, 1.7)
+    c = carta11(T, star=1, tra2=u, e_out=e, ang=colg(T, e), mano_=tip); c = vx(c, 860, 1060, 1.75)
     k = pop(T, WW("L05", "cabe") - .05, .22)
     if k > 0: rotulo(c, "¡NO CABE LA E!", 556, 420, 108, ROJO_N, CREMA, -3, k=k)
     return c
@@ -2861,10 +2863,10 @@ def espacio6(T, t0):
     c = carta11(T, **full_mess(T)); d = ImageDraw.Draw(c); k = back(u_(T, t0 + .2, .3))
     if k > 0:
         for x in (300, 600): d.line((x - 40 * k, 1020, x + 40 * k, 1100), fill=ROJO_N, width=0)
-    c = vx(c, 800, 920, 1.25 - .08 * u_(T, t0, 2)); return c
+    c = vx(c, 780, 1000, 1.2 - .08 * u_(T, t0, 2)); return c
 @esc(WW("L06", "quedó") - .3)
 def colgando6(T, t0):
-    c = carta11(T, **full_mess(T)); c = vx(c, 1140, 900, 2.1 + .1 * u_(T, t0, 2))
+    c = carta11(T, **full_mess(T)); c = vx(c, 1010, 1080, 2.1 + .1 * u_(T, t0, 2))
     k = pop(T, WW("L06", "afuera") - .1, .22)
     if k > 0: rotulo(c, "¡SE QUEDÓ AFUERA!", 556, 420, 96, ROJO_N, CREMA, 3, k=k)
     return c
@@ -2890,14 +2892,14 @@ def truco8(T, t0):
     return c
 @esc(WW("L08", "bajas") - .12)
 def truco8b(T, t0):
-    c = carta11(T, flecha=u_(T, t0 + .1, 1.3), **full_mess(T)); c = vx(c, 560, 960, 1.04 + .04 * u_(T, t0, 2))
+    c = carta11(T, flecha=u_(T, t0 + .1, 1.3), **full_mess(T)); c = vx(c, 640, 1000, 1.04 + .04 * u_(T, t0, 2))
     rotulo(c, "BAJA… Y VUELVE AL PRINCIPIO", 556, 420, 70, VERDE_N, CREMA, -3, k=pop(T, t0 + .05, .22)); return c
 
 # ---------------------------------------------------------------- L09 · «¡Ay! ¡Se me salió otra vez!» (empieza a la mitad del renglón)
 @esc(S("L09") - .12)
 def otra9(T, t0):
     u = u_(T, T_MAL, T_EMAL - T_MAL); e = ease(u_(T, T_EMAL, .4)); tip = tip_de(MAL3, u) or (tip_de(E_MAL, u_(T, T_EMAL, .4)) if 0 < u_(T, T_EMAL, .4) < 1 else None)
-    c = carta11(T, mal3=u, e_mal=e, mano_=tip, **full_mess(T)); c = vx(c, 820, 1060, 1.25)
+    c = carta11(T, mal3=u, e_mal=e, mano_=tip, **full_mess(T)); c = vx(c, 840, 1170, 1.5)
     k = pop(T, WW("L09", "otra") - .05, .22)
     if k > 0: rotulo(c, "¡OTRA VEZ!", 556, 420, 120, ROJO_N, CREMA, 3, k=k)
     return c
@@ -2947,7 +2949,7 @@ def quien13(T, t0):
 @esc(WW("L13", "esta") - .12)
 def senala13(T, t0):
     x, y = STAR_C; c = carta11(T, borra=1, trae=1, brillo=.3, dedo_k=(x + 30, y + 90 + 40 * (1 - ease(u_(T, t0, .4)))))
-    c = vx(c, 700, 1080, 1.3 + .05 * u_(T, t0, 2))
+    c = vx(c, 740, 860, 1.3 + .05 * u_(T, t0, 2))
     k = pop(T, WW("L13", "quién") + .1, .22)
     if k > 0: rotulo(c, "¿QUIÉN LA PUSO?", 556, 420, 104, ORO, OL, 3, k=k)
     return c
@@ -2955,14 +2957,14 @@ def senala13(T, t0):
 # ---------------------------------------------------------------- L14 · «Tú no fuiste. Mateo la despega con cuidado.»
 @esc(S("L14") - .12)
 def tuno14(T, t0):
-    c = carta11(T, borra=1, trae=1, brillo=.5 + .3 * math.sin(T * 4), glow=.6); x, y = STAR_C; chispas(c, x, y, T, t0 + .2, 8, 240, 33); c = vx(c, x - 80, y - 120, 1.7 + .1 * u_(T, t0, 2))
+    c = carta11(T, borra=1, trae=1, brillo=.5 + .3 * math.sin(T * 4), glow=.6); x, y = STAR_C; chispas(c, x, y, T, t0 + .2, 8, 240, 33); c = vx(c, x - 40, y + 100, 1.7 + .1 * u_(T, t0, 2))
     k = pop(T, WW("L14", "fuiste") - .05, .22)
     if k > 0: rotulo(c, "TÚ NO FUISTE", 556, 420, 110, ROJO_N, CREMA, -3, k=k)
     return c
 @esc(T_DESP - .1)
 def despega14(T, t0):
-    l = ease(u_(T, T_DESP + .2, 1.2)); x, y = STAR_C[0] - 60 * l, STAR_C[1] - 120 * l
-    c = carta11(T, borra=1, trae=1, star_xy=(x, y), lift=l, dedo_k=(x + 20, y + 80)); c = vx(c, 720, 1080, 1.35 + .05 * u_(T, t0, 2))
+    l = ease(u_(T, T_DESP + .2, 1.2)); x, y = STAR_C[0] - 120 * l, STAR_C[1] + 60 * l
+    c = carta11(T, borra=1, trae=1, star_xy=(x, y), lift=l, dedo_k=(x + 20, y + 80)); c = vx(c, 760, 860, 1.35 + .05 * u_(T, t0, 2))
     k = pop(T, WW("L14", "cuidado") - .05, .22)
     if k > 0: rotulo(c, "CON CUIDADO…", 556, 420, 104, ORO, OL, 3, k=k)
     return c
