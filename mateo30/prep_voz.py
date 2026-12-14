@@ -8,7 +8,7 @@ LINEAS = importlib.import_module("guion_d" + EP).LINEAS
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "descargas", sys.argv[1] if len(sys.argv) > 1 else "mateo_ep1")
 DST = os.path.join(HERE, "voz_d" + EP); os.makedirs(DST, exist_ok=True)
-TEMPO = {"N": 1.08, "K": 1.0, "T": 1.04, "P": 1.0, "B": 1.0, "A": 1.0, "D": 1.0}
+TEMPO = {"N": 1.08, "K": 1.0, "T": 1.04, "P": 1.0, "B": 1.0, "A": 1.0, "D": 1.0, "C": 1.0}
 PITCH = {"K": 1.13, "P": 1.28, "B": 1.25}
 if EP == "2": TEMPO.update(N=1.12, K=1.06)
 if EP in ("3", "4", "5", "6", "8"): TEMPO.update(N=1.04, K=1.0)
@@ -40,9 +40,9 @@ if EP == "101": CUTS.setdefault("L04", []).append((2.68, 3.13))      # La carta,
 if EP in ("211", "212", "213", "214", "215", "216", "217", "218", "219"): TEMPO.update(N=1.15, K=1.08, D=1.09)
 if EP == "220": TEMPO.update(N=1.2, K=1.12)
 if EP == "221": TEMPO.update(N=1.26, K=1.17)
-if EP == "222": TEMPO.update(N=1.2, K=1.12)      # día 11: guion tal cual, para quedar en 61–65 s      # día 10: guion largo, para quedar en 61–65 s      # día 9: guion largo, para quedar en 61–65 s      # día 6: guion largo, más ágil para quedar en 61–70 s
+if EP == "222": TEMPO.update(N=1.2, K=1.12, C=1.06)      # día 11: guion tal cual, para quedar en 61–65 s      # día 10: guion largo, para quedar en 61–65 s      # día 9: guion largo, para quedar en 61–65 s      # día 6: guion largo, más ágil para quedar en 61–70 s
 TEMPO_L = {"L01": 1.10} if EP == "4" else ({"L01": 1.06} if EP == "210" else {})
-FIN = {"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {}))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
+FIN = {"L11": 3.95, "L13": 4.0} if EP == "222" else ({"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {})))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
 for lid, v, *_ in LINEAS:
     src = os.path.join(SRC, lid + ".mp3")
     off = max(0.0, lead_silence(src) - .03); tp = TEMPO_L.get(lid, TEMPO[v]); pt = PITCH.get(v); cuts = CUTS.get(lid, [])
@@ -74,5 +74,9 @@ if EP == "18":      # día 18: la mamá de Bruno suena por el altavoz del teléf
     _m = os.path.join(DST, "M02.wav")
     if os.path.exists(_m):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", _m, "-af", "highpass=f=380,lowpass=f=3400,acompressor=threshold=-22dB:ratio=4:makeup=4,aecho=0.8:0.4:12:0.18,volume=3.5dB", "-ar", "44100", "-ac", "1", _m + ".tmp.wav"], check=True); os.replace(_m + ".tmp.wav", _m)
+if EP == "222":      # día 11: el señor del correo (Alcar) — el susurro sube un poco para que se entienda
+    for _l, _db in (("L11B", 1.5), ("L13B", 4.0)):
+        _m = os.path.join(DST, _l + ".wav")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", _m, "-af", f"volume={_db}dB", "-ar", "44100", "-ac", "1", _m + ".tmp.wav"], check=True); os.replace(_m + ".tmp.wav", _m)
 json.dump(offs, open(os.path.join(DST, "offsets.json"), "w"))
 print("ok", len(offs))

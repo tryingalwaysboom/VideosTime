@@ -28,8 +28,8 @@ DIAS_FALTAN = 6; LETRAS_ON = "NADAPARAM"
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {f"L{i:02d}": .06 for i in range(2, 17)}; BASE.update({"L05": .1, "L09": .1, "L13": .35, "L15": .2, "L16": .22})
-FLEX = tuple(f"L{i:02d}" for i in range(2, 17))
+BASE = {f"L{i:02d}": .06 for i in range(2, 17)}; BASE.update({"L05": .1, "L09": .1, "L13": .35, "L15": .2, "L16": .22, "L11B": .06, "L13B": .12})
+FLEX = tuple(f"L{i:02d}" for i in range(2, 17)) + ("L11B", "L13B")
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L16"][1] - .1 + COLA
 OBJ = max(62.0, float(math.ceil(_fin)))                                                 # segundos enteros, sin relleno (guía, 26 nov)
@@ -3219,9 +3219,10 @@ def sella11(T, t0):
 @esc(WW("L11", "ríe") - .3)
 def rie11(T, t0):
     c = correo(T, 10); cartero_cara(c, 540, 820, 1.25, T, "risa"); return view(c, 540, 900, 1.06 + .05 * u_(T, t0, 1.5))
-@esc(WW("L11", "y", 1) - .12)
-def direccion11(T, t0):
-    c = sobre(T, "ok", dir_=u_(T, t0 + .1, .8)); c = view(c, 540, 1140, 1.2); return rotulo_r(c, "¿A QUÉ DIRECCIÓN?", T, WW("L11", "dirección") - .05, ORO, OL, sz=94)
+@esc(WW("L11B", "y") - .12)
+def direccion11(T, t0):      # el señor habla con su propia voz (L11B)
+    c = correo(T, 10); cartero_cara(c, 540, 840, 1.2, T, "habla" if talk("L11B", T) else "risa"); c = view(c, 540, 900, 1.04 + .06 * u_(T, t0, 2.2))
+    return rotulo_r(c, "¿A QUÉ DIRECCIÓN?", T, WW("L11B", "dirección") - .05, ORO, OL, sz=94)
 
 # ---------------------------------------------------------------- L12 · «Santa vive donde viven los que me quieren.»
 @esc(S("L12") - .12)
@@ -3235,11 +3236,11 @@ def callado13(T, t0):
     c = correo(T, 10); cartero_cara(c, 540, 820, 1.3, T, "ternura"); calido(c, .5); return view(c, 540, 880, 1.08 + .08 * u_(T, t0, 2.5))
 @esc(WW("L13", "luego") - .12)
 def bajito13(T, t0):
-    c = correo(T, 10); cartero_cara(c, 540, 820, 1.25, T, "habla"); calido(c, .3); return view(c, 540, 880, 1.06 + .05 * u_(T, t0, 1.5))
-@esc(WW("L13", "hace") - .12)
-def verdad13(T, t0):
-    c = sobre(T, "ok", dir_=1, dedo_k=(620, 1420 + 30 * (1 - ease(u_(T, t0, .4))))); c = view(c, 560, 1160, 1.25)
-    return rotulo_r(c, "UNA DE VERDAD", T, WW("L13", "verdad") - .1, ORO, OL, sz=104)
+    c = sobre(T, "ok", dir_=1, dedo_k=(620, 1420 + 30 * (1 - ease(u_(T, t0, .4))))); c = view(c, 560, 1160, 1.2 + .05 * u_(T, t0, 1.5)); return c
+@esc(S("L13B") - .1)
+def verdad13(T, t0):      # «Hace falta una de verdad», bajito, con su voz (L13B)
+    c = correo(T, 10); cartero_cara(c, 540, 820, 1.35, T, "habla" if talk("L13B", T) else "ternura"); calido(c, .4); c = view(c, 540, 880, 1.1 + .06 * u_(T, t0, 2))
+    return rotulo_r(c, "UNA DE VERDAD", T, WW("L13B", "verdad") - .1, ORO, OL, sz=104)
 
 # ---------------------------------------------------------------- L14 · guarda el sobre en el bolsillo, junto a su carta, y te mira
 @esc(S("L14") - .12)
