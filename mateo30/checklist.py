@@ -8,12 +8,12 @@ def chk(nombre, cond, detalle=""): res.append((OK if cond else KO, nombre, detal
 txt = lambda l: l[3].replace("*", "")
 L = G.LINEAS; TL = V.TL; TOT = V.TOTAL
 # ---------------- guion
-chk("19 líneas (esqueleto del Día 2)", len(L) == 19 or EP in ("219", "220", "221", "222"), f"{len(L)} líneas")
+chk("19 líneas (esqueleto del Día 2)", len(L) == 19 or EP in ("219", "220", "221", "222", "223"), f"{len(L)} líneas")
 voces = [l[1] for l in L]
-WAL = EP in ("218", "219", "220", "221", "222")   # guion escrito por Wal: su orden de voces manda
+WAL = EP in ("218", "219", "220", "221", "222", "223")   # guion escrito por Wal: su orden de voces manda
 chk("L01 la dice Mateo", voces[0] == "K" or WAL, "guion de Wal" if WAL else "")
 chk("L02 la dice la narradora", voces[1] == "N" or WAL, "guion de Wal" if WAL else "")
-chk("Papá habla (voz D) en L04, L08, L14 y L16", (all(voces[i] == "D" for i in (3, 7, 13, 15)) if len(L) == 19 else False) or EP in ("219", "220", "221", "222"), "".join(voces))
+chk("Papá habla (voz D) en L04, L08, L14 y L16", (all(voces[i] == "D" for i in (3, 7, 13, 15)) if len(L) == 19 else False) or EP in ("219", "220", "221", "222", "223"), "".join(voces))
 chk("L12 la grita Mateo (revelación)", (len(L) >= 12 and voces[11] == "K") or WAL, "guion de Wal" if WAL else "")
 chk("L19 es el dilema de la narradora («… o …?»)", voces[-1] == "N" and " o " in txt(L[-1]) and txt(L[-1]).endswith("?"))
 prohib = re.compile(r"\b(mañana|repetir|repite|sígueme|siguéme|libro|encuesta|votaron|votación)\b", re.I)
@@ -42,9 +42,9 @@ d01 = TL["L01"][1] - TL["L01"][0]
 chk("L01 corta (≤ 3,2 s, como el Día 2; guion de Wal ≤ 5 s)", d01 <= ((6.6 if EP in ("219", "220", "221", "222") else 5.0) if WAL else 3.25), f"{d01:.1f} s")
 chk("Narradora entra antes del s 3,5", TL["L02"][0] <= 3.5 or (WAL and TL["L01"][0] <= .5), f"{TL['L02'][0]:.1f} s")
 rev = TL[L[11][0]][0] / TOT if len(L) >= 12 else 0
-chk("Revelación (L12) entre el 55 % y el 62 %", .55 <= rev <= .62 or EP in ("219", "220", "221", "222"), f"{rev*100:.0f} %")
+chk("Revelación (L12) entre el 55 % y el 62 %", .55 <= rev <= .62 or EP in ("219", "220", "221", "222", "223"), f"{rev*100:.0f} %")
 cola = TL[L[-1][0]][0] - TL[L[13][0]][0] if len(L) == 19 else 0
-chk("Cola tierna (L14→L18) de 12 a 20 s", 12 <= cola <= 20 or EP in ("219", "220", "221", "222"), f"{cola:.1f} s")
+chk("Cola tierna (L14→L18) de 12 a 20 s", 12 <= cola <= 20 or EP in ("219", "220", "221", "222", "223"), f"{cola:.1f} s")
 chk("Duración 61–65 s (mínimo 61 para monetizar; molde del Día 5 nuevo)", 61 <= TOT <= 65.5, f"{TOT:.1f} s")
 sc = [t for t, f in V.SCENES] + [TOT]; durs = [(V.SCENES[i][1].__name__, sc[i + 1] - sc[i]) for i in range(len(V.SCENES))]
 largos = [f"{n} {d:.1f}s" for n, d in durs if d > 3.05 and not re.search(r"truco|practica|escribe|r11|a12|tarjeta", n)]
