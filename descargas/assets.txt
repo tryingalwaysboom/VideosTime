@@ -2499,8 +2499,6 @@ whisper_tiny/model.bin https://huggingface.co/Systran/faster-whisper-tiny/resolv
 whisper_tiny/config.json https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/config.json
 whisper_tiny/tokenizer.json https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/tokenizer.json
 whisper_tiny/vocabulary.txt https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/vocabulary.txt
-osm/baarle_hertog.json https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A25%5D%3Brelation%5B%22boundary%22%3D%22administrative%22%5D%5B%22name%22%3D%22Baarle-Hertog%22%5D%3Bout%20geom%3B
-osm/baarle_nassau.json https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A25%5D%3Brelation%5B%22boundary%22%3D%22administrative%22%5D%5B%22name%22%3D%22Baarle-Nassau%22%5D%3Bout%20geom%3B
 terr/z7_41_64.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/7/64/41.png
 terr/z7_41_65.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/7/65/41.png
 terr/z7_41_66.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/7/66/41.png
@@ -2655,3 +2653,5 @@ terr/z14_5452_8419.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/1
 terr/z14_5453_8419.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/8419/5453.png
 terr/z14_5454_8419.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/8419/5454.png
 baarle/voz.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/yF36Wydhu83kaNaZjPZG/6PHTQ6c5QYyliBOikqex/content.mp3?Expires=1797440400&KeyName=assets-cdn-key-1&Signature=4dI5a3bhrAKNKVjHFd21GrpVBnk=
+osm/pdok_gemeenten.json https://service.pdok.nl/kadaster/bestuurlijkegebieden/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bestuurlijkegebieden:Gemeentegebied&outputFormat=application/json&srsName=EPSG:4326&bbox=51.38,4.80,51.52,5.05,urn:ogc:def:crs:EPSG::4326
+osm/pdok_land.json https://service.pdok.nl/kadaster/bestuurlijkegebieden/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bestuurlijkegebieden:Landgebied&outputFormat=application/json&srsName=EPSG:4326&bbox=51.38,4.80,51.52,5.05,urn:ogc:def:crs:EPSG::4326
