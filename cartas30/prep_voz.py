@@ -15,6 +15,7 @@ if EP == "n12": TEMPO["N"] = 1.13; TEMPO["K"] = 1.05
 if EP == "n13": TEMPO["N"] = 1.1; TEMPO["K"] = 1.05
 if EP in ("n14", "n15"): TEMPO["A"] = 1.0; TEMPO["N"] = 1.0; TEMPO["K"] = 1.05
 if EP == "n17": TEMPO["N"] = 1.1; TEMPO["K"] = 1.05
+if EP == "n18": TEMPO["N"] = 1.0
 TEMPO.setdefault("A", 1.0)
 PITCH = {"L": 1.1, "K": 1.13}
 
