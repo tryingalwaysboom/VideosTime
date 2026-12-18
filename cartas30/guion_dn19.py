@@ -1,7 +1,7 @@
 # Episodio suelto «Para ti, te kiero» (@escribirconpinti). N = madre narradora (zl7szWVBXnpgrJmAalgz).
 LINEAS = [
  ("N1_giro", "N", '[softly] Iba a tirar este papel… hasta que lo giré.', 'Iba a tirar este *papel…* hasta que lo *giré.*'),
- ("N2_prisa", "N", 'Mateo me lo dio esta mañana. Yo iba con prisa, con el móvil en la mano.', 'Mateo me lo dio esta *mañana.* Yo iba con *prisa,* con el *móvil* en la mano.'),
+ ("N2_hijo", "N", 'Mi hijo me lo dio esta mañana. Yo iba con prisa, con el móvil en la mano.', 'Mi hijo me lo dio esta *mañana.* Yo iba con *prisa,* con el *móvil* en la mano.'),
  ("N3_bonito", "N", 'Le dije: qué bonito, cariño. Sin mirarlo. Y lo dejé en la encimera.', 'Le dije: qué *bonito,* cariño. Sin *mirarlo.* Y lo dejé en la *encimera.*'),
  ("N4_noche", "N", 'Por la noche, recogiendo la cocina, lo vi otra vez y pensé: otro garabato más.', 'Por la *noche,* recogiendo la cocina, lo vi otra vez y pensé: otro *garabato* más.'),
  ("N5_arrugue", "N", '[sighs] Lo arrugué. Ya lo tenía encima del cubo.', 'Lo *arrugué.* Ya lo tenía encima del *cubo.*'),
