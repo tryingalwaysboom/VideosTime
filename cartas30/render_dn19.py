@@ -1026,7 +1026,7 @@ def sc_back_letras(T, t0, t1, k, lid, z=(1.0, 1.1)):
     c = kbg(); glow(c, 540, 800, 560, (255, 226, 170), 110); put(c, paper_back(1.0), 540, 800, 1.0, -2, key=("pbk",), off=18, blur=18)
     pill(c, 540, 230, "LETRAS TORCIDAS", (214, 64, 70), 56, 2); dust(c, T); return cm(c, T, t0, t1, k, z)
 def sc_letras_macro(T, t0, t1, k, lid, z=(1.0, 1.12)):
-    c = kbg(); glow(c, 540, 800, 560, (255, 226, 170), 110); put(c, paper_back(1.0), 380, 800, 1.45, -2, key=None); pill(c, 540, 230, "UNA e ENORME", (63, 127, 208), 56, -2); dust(c, T); return cm(c, T, t0, t1, k, z, .35, .5)
+    c = kbg(); glow(c, 540, 800, 560, (255, 226, 170), 110); put(c, paper_back(1.0), 640, 800, 1.4, -2, key=None); pill(c, 540, 230, "UNA e ENORME", (63, 127, 208), 56, -2); dust(c, T); return cm(c, T, t0, t1, k, z, .5, .5)
 def sc_kiero(T, t0, t1, k, lid, z=(1.0, 1.1)):
     c = kbg(); glow(c, 540, 800, 600, (255, 226, 170), 130); u = pr(T, t0 + .05, t1 - .3); put(c, paper_back(u), 540, 800, 1.08, -2, key=None)
     pill(c, 540, 230, "PARA TI. TE KIERO.", (214, 64, 70), 54, 2); hearts(c, T, t0 + .8, t1, 540, 1000, 8, 380, 160); dust(c, T); return cm(c, T, t0, t1, k, z)
