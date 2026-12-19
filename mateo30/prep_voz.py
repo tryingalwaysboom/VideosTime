@@ -35,7 +35,13 @@ if EP in ("11", "12", "13", "14", "15", "16", "17", "19", "101", "21", "102", "1
     for _f in _g.glob(os.path.join(SRC, "*.json")):
         _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + (.07 if EP == "221" else .12 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228") else .15), 2), round(_w[i + 1]["inicio"] - (.07 if EP == "221" else .12 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228") else .15), 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > (.34 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228") else .42)]
         if _c: CUTS[os.path.basename(_f)[:-5]] = _c
-if EP == "101": CUTS.setdefault("L04", []).append((2.68, 3.13))      # La carta, día 1: fuera la pausa de 0,78 s entre «Navidad.» y «Y la hoja…»
+if EP == "101": CUTS.setdefault("L04", []).append((2.68, 3.13))
+if EP == "rex1":      # «¿Dónde está Rex?» Parte 1: fluido, pausas internas a ~0,25 s
+    import glob as _g
+    for _f in _g.glob(os.path.join(SRC, "*.json")):
+        _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + .12, 2), round(_w[i + 1]["inicio"] - .12, 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > .36]
+        if _c: CUTS[os.path.basename(_f)[:-5]] = _c
+    TEMPO.update(N=1.08, K=1.02)      # La carta, día 1: fuera la pausa de 0,78 s entre «Navidad.» y «Y la hoja…»
 #      # pausas dentro del gancho: fuera, para que dure menos
 if EP in ("211", "212", "213", "214", "215", "216", "217", "218", "219"): TEMPO.update(N=1.15, K=1.08, D=1.09)
 if EP == "220": TEMPO.update(N=1.2, K=1.12)
