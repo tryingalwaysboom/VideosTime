@@ -300,24 +300,72 @@ def sc_olvide(T):
     ch(c, "ramon", 540, 970, .98, T, "F08", "triste", look=(.0, .7), mano_d=(120, 540), grip_d=.3)
     sombra(c, 40, (60, 60, 110)); return c
 
-def coche(T, ventana=True):
+_CAR = {}
+def _rrd(d, b, rad, fill, w=5): d.rounded_rectangle(b, rad, fill=fill, outline=OL, width=w)
+def _interior(modo):
+    if modo in _CAR: return _CAR[modo]
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if modo == "front":
+        d.rectangle((0, 0, W, 120), fill=(196, 190, 176)); d.line((0, 120, W, 120), fill=OL, width=6)
+        _rrd(d, (640, 20, 940, 110), 16, (150, 144, 132), 5)                                   # parasol
+        d.polygon([(0, 0), (150, 0), (60, 1160), (0, 1160)], fill=(60, 62, 76), outline=OL)     # montantes
+        d.polygon([(W, 0), (W - 150, 0), (W - 60, 1160), (W, 1160)], fill=(60, 62, 76), outline=OL)
+        d.polygon([(0, 1080), (W, 1080), (W, H), (0, H)], fill=(52, 54, 68)); d.line((0, 1080, W, 1080), fill=OL, width=6)
+        d.rectangle((0, 1050, W, 1090), fill=(36, 38, 50))
+        _rrd(d, (410, 1130, 670, 1290), 22, (24, 28, 42), 5); d.text((540, 1210), "12:40", font=font(F_BAL, 56), fill=(130, 230, 200), anchor="mm")  # pantalla
+        for k in range(3): _rrd(d, (700 + k * 90, 1150, 770 + k * 90, 1200), 12, (30, 32, 44), 4)  # salidas de aire
+        _rrd(d, (640, 1380, 1040, 1620), 26, (44, 46, 60), 5); d.text((840, 1500), "GUANTES", font=font(F_BAL, 30), fill=(120, 124, 150), anchor="mm")
+    else:
+        d.rectangle((0, 0, W, 130), fill=(196, 190, 176)); d.line((0, 130, W, 130), fill=OL, width=6)
+        d.rectangle((0, 130, 70, 900), fill=(60, 62, 76)); d.rectangle((W - 70, 130, W, 900), fill=(60, 62, 76))
+        d.line((70, 130, 70, 900), fill=OL, width=6); d.line((W - 70, 130, W - 70, 900), fill=OL, width=6)
+        d.polygon([(0, 880), (W, 880), (W, H), (0, H)], fill=(64, 66, 84)); d.line((0, 880, W, 880), fill=OL, width=6)
+        _rrd(d, (40, 1180, 1040, 1420), 60, (82, 84, 108), 6)                                    # apoyabrazos
+        _rrd(d, (880, 940, 1020, 1030), 24, (40, 42, 56), 5)                                     # maneta
+        _rrd(d, (120, 960, 420, 1060), 16, (48, 50, 66), 5)
+        for k in range(3): d.line((140, 990 + k * 24, 400, 990 + k * 24), fill=(30, 30, 42), width=5)  # altavoz
+    _CAR[modo] = im; return im
+
+def coche(T, modo="front"):
     c = Image.new("RGBA", (W, H), (150, 200, 240, 255)); d = ImageDraw.Draw(c)
-    for k in range(7):   # árboles que pasan
-        x = ((k * 330 - T * 420) % 2300) - 400
-        d.rectangle((x - 18, 560, x + 18, 760), fill=(110, 76, 50)); d.ellipse((x - 120, 340, x + 120, 620), fill=(70 + 8 * k % 5, 150, 90))
-    d.rectangle((0, 760, W, 1000), fill=(95, 98, 112)); d.rectangle((0, 840, W, 850), fill=(250, 240, 200))
-    d.polygon([(0, 1000), (W, 1000), (W, H), (0, H)], fill=(52, 56, 74))
-    d.rectangle((0, 1000, W, 1110), fill=(36, 38, 54))
-    return c
+    if modo == "front":
+        for y in range(0, 800, 8): d.rectangle((0, y, W, y + 8), fill=(120 + int(60 * y / 800), 190 + int(40 * y / 800), 240))
+        d.polygon([(0, 800), (260, 640), (520, 770), (760, 610), (1080, 760), (1080, 800)], fill=(120, 170, 190))   # montañas
+        d.rectangle((0, 760, W, 1100), fill=(108, 176, 104))
+        d.polygon([(500, 770), (580, 770), (1400, 1100), (-300, 1100)], fill=(86, 90, 104))                       # carretera
+        for k in range(6):
+            p = ((k / 6) + T * .42) % 1; y = 770 + 330 * p ** 1.7; w_ = 3 + 30 * p ** 1.7; h_ = 8 + 70 * p ** 1.7
+            d.polygon([(540 - w_, y), (540 + w_, y), (540 + w_ * .9, y + h_), (540 - w_ * .9, y + h_)], fill=(250, 240, 200))   # rayas
+        for k in range(8):
+            p = ((k / 8) + T * .3) % 1; s = p ** 1.8
+            for sx in (-1, 1):
+                x = 540 + sx * (110 + 1100 * s); y = 760 + 300 * s; hh = 30 + 420 * s
+                d.rectangle((x - 4 - 14 * s, y - hh * .55, x + 4 + 14 * s, y), fill=(110, 76, 50))
+                d.ellipse((x - hh * .42, y - hh * 1.15, x + hh * .42, y - hh * .35), fill=(64 + 10 * (k % 3), 150, 92), outline=OL, width=max(2, int(4 * s)))
+    else:
+        for y in range(0, 900, 8): d.rectangle((0, y, W, y + 8), fill=(130 + int(60 * y / 900), 196 + int(30 * y / 900), 242))
+        d.polygon([(0, 620), (240, 430), (520, 600), (800, 410), (1080, 560), (1080, 700), (0, 700)], fill=(124, 174, 196))
+        d.rectangle((0, 640, W, 900), fill=(104, 172, 100))
+        for k in range(5):
+            x = ((k * 330 - T * 520) % 1900) - 400
+            d.rectangle((x - 16, 520, x + 16, 740), fill=(110, 76, 50)); d.ellipse((x - 120, 300, x + 120, 600), fill=(70 + 8 * k % 5, 150, 90), outline=OL, width=4)
+        for k in range(3):
+            x = ((k * 700 - T * 700 + 300) % 2300) - 500
+            d.rectangle((x, 560, x + 220, 740), fill=(240, 224, 190), outline=OL, width=4); d.polygon([(x - 14, 560), (x + 110, 470), (x + 234, 560)], fill=(190, 90, 70), outline=OL)
+        d.rectangle((0, 760, W, 880), fill=(90, 94, 106)); d.line((0, 820, W, 820), fill=(250, 240, 200), width=8)
+    c.alpha_composite(_interior(modo)); return c
 
 def volante(c, T):
     d = ImageDraw.Draw(c)
     d.ellipse((-240, 1500, 800, 2540), outline=(10, 10, 18), width=70)
     d.ellipse((-240, 1500, 800, 2540), outline=(84, 90, 124), width=50)
+    d.line((280, 2020, 280, 1560), fill=(84, 90, 124), width=44); d.line((280, 2020, -150, 1900), fill=(84, 90, 124), width=44)
+    d.ellipse((190, 1930, 370, 2110), fill=(66, 70, 100), outline=(10, 10, 18), width=8)
     brazo_mama(c, 300, 1560, .62, T)
 
 def retrovisor(c, T, lid_t=None, notebook=1.0, cuaderno_txt=True):
     d = ImageDraw.Draw(c)
+    d.rectangle((520, 110, 560, 340), fill=(30, 32, 44), outline=OL, width=5)
     d.rounded_rectangle((250, 330, 830, 640), 40, fill=(30, 32, 44), outline=OL, width=8)
     inner = Image.new("RGBA", (540, 260), (186, 214, 232, 255)); m = ImageDraw.Draw(inner)
     m.rectangle((0, 170, 540, 260), fill=(86, 94, 120))
@@ -346,14 +394,15 @@ def sc_cuaderno(T):
     return c
 
 def sc_tomas_R(T):
-    c = coche(T)
+    c = coche(T, "lado")
     ch(c, "tomas", 540, 770, 1.2, T, "F10", "feliz", look=(.5, .1))
     s0 = S("F10"); papel(c, 800, 1250, 360, 260, -6)
     dibuja_trazos(c, glifo("R", 730, 1180, 90, 130), clamp((T - s0 - .2) / .9), (200, 50, 70), 12)
     ImageDraw.Draw(c); return c
 
 def sc_ojos(T):
-    c = coche(T)
+    c = coche(T, "lado")
+    _rrd(ImageDraw.Draw(c), (300, 560, 780, 1040), 120, (92, 96, 124), 6)   # reposacabezas
     ch(c, "ramon", 540, 800, 1.3, T, None, "llora", look=(.2, .3), lagrimas=.9)
     return c
 
@@ -366,27 +415,35 @@ def sc_lapiz(T):
     return c
 
 def sc_escribe(T):
-    s0 = S("F12"); te = t_("F12", "escribe"); u = clamp((T - te) / 2.0)
-    c = Image.new("RGBA", (W, H), (70, 74, 100, 255)); d = ImageDraw.Draw(c)
-    papel(c, 540, 960, 800, 720, -2, titulo="")
-    ImageDraw.Draw(c)
-    tr = glifo("R", 360, 640, 280, 400, temblor=2, T=T)
-    tip = dibuja_trazos(c, tr, u, INK, 26) if u > 0 else (380, 700)
-    mano_escribe(c, tip[0] + 200, tip[1] + 270, 1.0, T, shake=3)
-    if u >= 1: hojitas(c, T, te + 2.0, 540, 840, 22, 420)
-    return c
-
-def sc_R_grande(T):
-    t0 = t_("F12", "Y")
-    c = base("bg_cuarto", T, t0, 1.0, 1.1)
-    sombra(c, 60, (30, 36, 100))
-    papel(c, 540, 1000, 700, 600, -3)
-    dibuja_trazos(c, glifo("R", 410, 780, 240, 330), 1, INK, 24)
-    hojitas(c, T, t0 + .3, 540, 930, 26, 450)
+    s0 = S("F12"); tp = t_("F12", "palito") - .05; tb = t_("F12", "barriga") - .05; tl = t_("F12", "escribe") - .1
+    c = Image.new("RGBA", (W, H), (96, 62, 44, 255)); d = ImageDraw.Draw(c)
+    for k in range(0, H, 140): d.line((0, k, W, k + 30), fill=(84, 54, 38), width=4)           # mesa de madera
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse((60, 380, 1020, 1560), fill=(255, 214, 140, 120))
+    c.alpha_composite(glow.filter(ImageFilter.GaussianBlur(120)))
+    papel(c, 540, 1000, 820, 800, -2, titulo="")
+    d = ImageDraw.Draw(c)
+    d.text((190, 520), "Así, abuelo:", font=font(F_BAL, 34), fill=(170, 60, 80), anchor="lm")          # modelo de Tomás
+    dibuja_trazos(c, glifo("R", 190, 560, 60, 90), 1, (200, 50, 70), 9)
+    tr = glifo("R", 360, 700, 300, 440, temblor=2.5, T=T)
+    tips = []; last = (400, 760)
+    for k, t0_, dur in ((0, tp, .8), (1, tb, 1.0), (2, tl, .9)):
+        u = clamp((T - t0_) / dur)
+        if u > 0:
+            last = dibuja_trazos(c, [tr[k]], u, INK, 28) or last
+        elif k == 0: last = tr[0][0]
+    # la mano espera temblando antes de la pata
+    idle = T < tl
+    sh = 4 if idle and T > tb + 1 else 3
+    mano_escribe(c, last[0] + 200, last[1] + 270, 1.0, T, shake=sh)
+    if T > tb + 1.6 and T < tl:
+        gy = 760 + 90 * ((T * 1.4) % 1); ImageDraw.Draw(c).ellipse((690, gy - 14, 716, gy + 18), fill=(150, 205, 245), outline=OL, width=3)   # lágrima
+        etiqueta(c, T, tb + 1.6, "SESENTA Y OCHO AÑOS", 540, 440, ROJO, WHITE, 44)
+    tf = tl + .9
+    if T >= tf: hojitas(c, T, tf, 540, 900, 24, 430); stamp(c, T, tf, "¡SU R!", 780, 600, VERDE, -6, 90)
     return c
 
 def sc_susurro(T):
-    c = coche(T)
+    c = coche(T, "lado")
     ch(c, "ramon", 330, 900, 1.05, T, "F13", "serio", rot=10, look=(.9, .1), mano_d=(260, 250), grip_d=.4)
     ch(c, "tomas", 800, 1010, .78, T, None, "o", look=(-.8, .0), rot=-6)
     d = ImageDraw.Draw(c)
@@ -406,19 +463,24 @@ def sc_carretera(T):
     return c
 
 def sc_noche1(T):
-    c = base("bg_noche", T, S("F15"), 1.0, 1.1)
-    ch(c, "tomas", 540, 880, 1.1, T, None, "feliz", look=(.0, .4), mano_d=(100, 700), grip_d=.5)
-    d = ImageDraw.Draw(c); d.rounded_rectangle((60, 1080, 1020, 1700), 80, fill=(52, 70, 150), outline=OL, width=8)
+    c = base("bg_cuarto_tomas", T, S("F15"), 1.0, 1.08, 1, .5, .5)
+    ch(c, "tomas", 540, 860, 1.0, T, None, "feliz", look=(.0, .4), mano_d=(100, 700), grip_d=.5)
+    d = ImageDraw.Draw(c); d.rounded_rectangle((40, 1050, 1040, 1800), 80, fill=(52, 70, 150), outline=OL, width=8)
+    for sx, sy in ((200, 1180), (520, 1260), (840, 1170), (330, 1500), (700, 1480), (940, 1420)): d.polygon([(sx, sy - 26), (sx + 8, sy - 8), (sx + 28, sy - 8), (sx + 12, sy + 4), (sx + 18, sy + 24), (sx, sy + 12), (sx - 18, sy + 24), (sx - 12, sy + 4), (sx - 28, sy - 8), (sx - 8, sy - 8)], fill=(255, 226, 130))
+    etiqueta(c, T, S("F15") + .2, "ESA NOCHE · EN SU CAMA", 540, 480, (30, 30, 80), YEL, 40)
     A.persona(Image.new("RGBA", (1, 1)), "tomas", 0, 0, .01, {}, T=0) if False else None
     return c
 
 def sc_noche2(T):
     t0 = t_("F15", "Y")
-    c = base("bg_noche", T, t0, 1.1, 1.25)
-    sombra(c, 50, (20, 20, 70))
-    d = ImageDraw.Draw(c)
-    text(d, (540, 760), "?", 380 * (1 + .05 * math.sin(T * 3)), YEL, stroke=14)
-    brazo_mama(c, 760, 1260, .8, T)
+    c = base("bg_cuarto_tomas", T, t0, 1.0, 1.08, 1, .5, .5)
+    sombra(c, 40, (20, 20, 70))
+    ch(c, "tomas", 540, 860, 1.0, T, None, "duda", look=(.6, .3), mano_d=(100, 700), grip_d=.5)
+    d = ImageDraw.Draw(c); d.rounded_rectangle((40, 1050, 1040, 1800), 80, fill=(52, 70, 150), outline=OL, width=8)
+    for sx, sy in ((200, 1180), (520, 1260), (840, 1170), (330, 1500), (700, 1480), (940, 1420)): d.polygon([(sx, sy - 26), (sx + 8, sy - 8), (sx + 28, sy - 8), (sx + 12, sy + 4), (sx + 18, sy + 24), (sx, sy + 12), (sx - 18, sy + 24), (sx - 12, sy + 4), (sx - 28, sy - 8), (sx - 8, sy - 8)], fill=(255, 226, 130))
+    d.ellipse((620, 380, 800, 560), fill=WHITE, outline=OL, width=6); d.polygon([(640, 540), (600, 620), (690, 560)], fill=WHITE, outline=OL)
+    text(d, (710, 470), "?", 170 * (1 + .05 * math.sin(T * 3)), (60, 50, 140), stroke=0)
+    brazo_mama(c, 800, 1360, .8, T)
     return c
 
 RAYO = [(600, 0), (560, 520), (612, 560), (522, 1100), (578, 1132), (480, H)]
@@ -426,12 +488,12 @@ _FC = {}
 def _lado(name):
     if name in _FC: return _FC[name]
     if name == "A":
-        Aim = base("bg_cuarto", 0, 0, 1.2, 1.2, 1, .4, .6)
+        Aim = base("bg_salon_ramon", 0, 0, 1.15, 1.15, 1, .35, .6)
         ch(Aim, "ramon", 330, 1010, .9, 0, None, "feliz", mano_d=(120, 640), grip_d=.4)
         brazo_mama(Aim, 560, 1400, .6, 0, .6)
         Aim.alpha_composite(Image.new("RGBA", (W, H), (30, 40, 110, 70)))
     else:
-        Aim = base("bg_noche", 0, 0, 1.2, 1.2, 1, .6, .6)
+        Aim = base("bg_cuarto_tomas", 0, 0, 1.15, 1.15, 1, .5, .6)
         ch(Aim, "tomas", 800, 1030, .8, 0, None, "serio", mano_d=(140, 600), grip_d=.4)
         ch(Aim, "ramon", 220, 1050, .72, 0, None, "feliz", look=(.6, .2))
         Aim.alpha_composite(Image.new("RGBA", (W, H), (20, 90, 50, 70)))
@@ -489,7 +551,6 @@ SCENES = [
     (S("F11") - .15, sc_ojos),
     (t_("F11", "Y") - .15, sc_lapiz),
     (S("F12") - .15, sc_escribe),
-    (t_("F12", "Y") - .15, sc_R_grande),
     (S("F13") - .15, sc_susurro),
     (S("F14") - .15, sc_espejo2),
     (t_("F14", "Y") - .15, sc_carretera),
