@@ -157,24 +157,24 @@ def cabeza(pen, st, P, T):
 
     # ojos
     look = P.get("look", (0, 0)); blink = P.get("blink", 0); happy = P.get("ojos_felices", 0)
-    ey = -4; ex = hx * .4
+    ey = -2; ex = hx * .47
     brow_l = P.get("brow_l", (0, 0)); brow_r = P.get("brow_r", (0, 0))
     llor = P.get("lloro", 0); brillo = P.get("brillo", 0)
     adr = P.get("parpado", 0)  # 0..1 párpados caídos (sueño)
     for idx, sx in enumerate((-1, 1)):
         cx = sx * ex
         if happy > .5:
-            pen.line(tr(bez((cx - 44, ey + 14), (cx, ey - 40), (cx + 44, ey + 14), 14)), OL, 11)
+            pen.line(tr(bez((cx - 34, ey + 12), (cx, ey - 32), (cx + 34, ey + 12), 14)), OL, 11)
         elif blink > .88:
-            pen.line(tr(bez((cx - 44, ey + 4), (cx, ey + 22), (cx + 44, ey + 4), 12)), OL, 10)
+            pen.line(tr(bez((cx - 34, ey + 4), (cx, ey + 18), (cx + 34, ey + 4), 12)), OL, 10)
         else:
-            rx, ry = 49, 55
+            rx, ry = 36, 41
             pen.poly(tr(ellpts(cx, ey, rx, ry)), (255, 255, 255))
-            gx, gy = look[0] * 17, look[1] * 15
-            pen.poly(tr(ellpts(cx + gx, ey + gy, 31, 33)), st["iris"], ol=False)
-            pen.poly(tr(ellpts(cx + gx, ey + gy, 17, 18)), (18, 14, 30), ol=False)
-            pen.poly(tr(ellpts(cx + gx - 9, ey + gy - 11, 8.5, 8.5)), (255, 255, 255), ol=False)
-            pen.poly(tr(ellpts(cx + gx + 11, ey + gy + 11, 4.5, 4.5)), (255, 255, 255), ol=False)
+            gx, gy = look[0] * 12, look[1] * 11
+            pen.poly(tr(ellpts(cx + gx, ey + gy, 23, 25)), st["iris"], ol=False)
+            pen.poly(tr(ellpts(cx + gx, ey + gy, 13, 14)), (18, 14, 30), ol=False)
+            pen.poly(tr(ellpts(cx + gx - 7, ey + gy - 8, 6.5, 6.5)), (255, 255, 255), ol=False)
+            pen.poly(tr(ellpts(cx + gx + 8, ey + gy + 8, 3.5, 3.5)), (255, 255, 255), ol=False)
             if brillo:
                 pen.poly(tr(ellpts(cx + gx + 4, ey + gy + 6, 12 * brillo, 7 * brillo)), (255, 255, 255), ol=False)
             # párpado superior: parpadeo + caída
@@ -192,16 +192,16 @@ def cabeza(pen, st, P, T):
         # cejas
         bl = brow_l if sx < 0 else brow_r
         raise_, tilt = bl
-        by = -100 - raise_ * 34
-        inner = (cx - sx * 38, by - tilt * 26)   # extremo interior (hacia el centro)
-        outer = (cx + sx * 56, by + tilt * 12 + 4)
+        by = -88 - raise_ * 34
+        inner = (cx - sx * 30, by - tilt * 26)   # extremo interior (hacia el centro)
+        outer = (cx + sx * 44, by + tilt * 12 + 4)
         mid = ((inner[0] + outer[0]) / 2, min(inner[1], outer[1]) - 10 + (tilt * -4))
         pen.line(tr(bez(inner, mid, outer, 10)), (150, 150, 158) if st.get('abuelo') else ((58, 36, 24) if not adulta else (40, 28, 28)), 21)
 
     if st.get("abuelo"):
         for sx in (-1, 1):
-            pen.line(tr(ellpts(sx * ex, ey, 62, 64, n=36) + [ellpts(sx * ex, ey, 62, 64, n=36)[0]]), (70, 50, 40), 9, cap=False)
-        pen.line(tr([(-ex + 60, ey - 6), (ex - 60, ey - 6)]), (70, 50, 40), 8)
+            pen.line(tr(ellpts(sx * ex, ey, 48, 50, n=36) + [ellpts(sx * ex, ey, 48, 50, n=36)[0]]), (70, 50, 40), 9, cap=False)
+        pen.line(tr([(-ex + 48, ey - 4), (ex - 48, ey - 4)]), (70, 50, 40), 8)
     # nariz
     pen.line(tr(bez((-6, 40), (14, 70), (-8, 78), 8)), OL, 8)
     # boca

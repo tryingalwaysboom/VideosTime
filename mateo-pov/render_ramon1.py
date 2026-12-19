@@ -160,17 +160,13 @@ def hojitas(c, T, t0, cx, cy, n=16, r=300):
 CX0, CY0, CX1, CY1 = 40, 150, 1040, 322
 def barra_base():
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((CX0, CY0 + 10, CX1, CY1 + 12), 34, fill=(40, 20, 40, 95))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((CX0, CY0 + 8, CX1, CY1 + 10), 30, fill=(0, 0, 0, 110))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((CX0, CY0, CX1, CY1), 34, fill=(255, 250, 240, 246), outline=NAVY, width=5)
-    for y in range(CY0 + 84, CY1 - 6, 30): d.line((CX0 + 30, y, CX1 - 30, y), fill=(150, 190, 235, 70), width=2)
-    d.line((CX0 + 26, CY0 + 76, CX1 - 26, CY0 + 76), fill=(240, 150, 170, 160), width=3)
-    tp = Image.new("RGBA", (150, 44), (255, 214, 120, 190)); tp = tp.rotate(-8, expand=True, resample=Image.BICUBIC)
-    im.alpha_composite(tp, (CX0 + 410, CY0 - 22))
-    d.text((CX0 + 40, CY0 + 150), "SU NOMBRE", font=font(F_BAL, 20), fill=(140, 118, 150), anchor="lm")
-    d.text((CX0 + 552, CY0 + 150), "ÁNIMO DE RAMÓN", font=font(F_BAL, 20), fill=(140, 118, 150), anchor="mm")
-    d.text((CX0 + 830, CY0 + 150), "SU SECRETO", font=font(F_BAL, 20), fill=(140, 118, 150), anchor="mm")
+    d.rounded_rectangle((CX0, CY0, CX1, CY1), 30, fill=(22, 32, 64, 240), outline=(96, 224, 190), width=4)
+    d.line((CX0 + 24, CY0 + 76, CX1 - 24, CY0 + 76), fill=(96, 224, 190, 110), width=2)
+    d.text((CX0 + 428, CY0 + 110), "ÁNIMO", font=font(F_BAL, 18), fill=(150, 170, 210), anchor="rm")
+    d.text((CX0 + 778, CY0 + 110), "SECRETO", font=font(F_BAL, 18), fill=(150, 170, 210), anchor="rm")
     return im
 _BB = barra_base()
 def corazon(d, cx, cy, r, col, outline=None):
@@ -187,55 +183,61 @@ def draw_hud(c, T):
     if T < .3:
         k = ease(T / .3); c.alpha_composite(_BB.crop((0, 0, W, 360)), (0, int(-360 * (1 - k)))); return
     c.alpha_composite(_BB); d = ImageDraw.Draw(c)
+    MINT = (96, 224, 190); AMB = (255, 196, 84)
     y1 = CY0 + 40
-    d.rounded_rectangle((CX0 + 22, y1 - 24, CX0 + 150, y1 + 24), 24, fill=ROSA)
-    d.text((CX0 + 86, y1 + 2), "PARTE 1", font=font(F_BAL, 30), fill=WHITE, anchor="mm")
-    d.text((CX0 + 170, y1 + 4), "LA X DEL ABUELO", font=font(F_BAL, 40), fill=NAVY, anchor="lm")
-    fq = font(F_BAL, 34); txt = "META: SU CARTA"
-    d.text((CX1 - 30, y1 + 4), txt, font=fq, fill=(214, 70, 110), anchor="rm")
+    d.rounded_rectangle((CX0 + 20, y1 - 24, CX0 + 160, y1 + 24), 12, fill=MINT)
+    d.text((CX0 + 90, y1 + 2), "PARTE 1", font=font(F_BAL, 28), fill=(22, 32, 64), anchor="mm")
+    d.text((CX0 + 182, y1 + 4), "LA X DEL ABUELO", font=font(F_BAL, 38), fill=WHITE, anchor="lm")
+    fq = font(F_BAL, 30); txt = "SU CARTA"
+    d.text((CX1 - 24, y1 + 4), txt, font=fq, fill=AMB, anchor="rm")
+    ex = CX1 - 24 - d.textlength(txt, font=fq) - 52   # icono de sobre
+    d.rounded_rectangle((ex, y1 - 14, ex + 40, y1 + 14), 4, outline=AMB, width=3)
+    d.line((ex + 2, y1 - 12, ex + 20, y1 + 3, ex + 38, y1 - 12), fill=AMB, width=3)
     y2 = CY0 + 112; tR = LETRA_OK["R"]
     for i, L_ in enumerate("RAMÓN"):
-        x = CX0 + 60 + i * 64
-        ok = (i == 0 and tR is not None and T >= tR) or (i == 4 and False)
-        k = popscale(T, tR, .4) if ok and T - tR < .5 else 1; r_ = 26 * k
-        d.rounded_rectangle((x - r_, y2 - 28 * k, x + r_, y2 + 28 * k), 10, fill=(120, 205, 140) if ok else (246, 240, 232), outline=(60, 150, 90) if ok else (200, 186, 205), width=3)
-        d.text((x, y2 + 2), L_, font=font(F_ESC, int(36 * k)), fill=WHITE if ok else (214, 204, 218), anchor="mm")
+        x = CX0 + 46 + i * 62
+        ok = (i == 0 and tR is not None and T >= tR)
+        k = popscale(T, tR, .4) if ok and T - tR < .5 else 1; r_ = 25 * k
+        d.ellipse((x - r_, y2 - r_, x + r_, y2 + r_), fill=MINT if ok else (40, 54, 96), outline=MINT if ok else (86, 104, 150), width=3)
+        d.text((x, y2 + 2), L_, font=font(F_ESC, int(30 * k)), fill=(22, 32, 64) if ok else (120, 138, 184), anchor="mm")
     an = interp(T, [(0, .6), (S("F03"), .5), (S("F05"), .3), (S("F07"), .2), (S("F10"), .5), (S("F12"), 1.0), (S("F14"), .8)])
     se = interp(T, [(0, 0), (S("F08"), .35), (S("F13"), .85)])
-    for i in range(5):
-        x = CX0 + 448 + i * 52; f = clamp(an * 5 - i)
-        corazon(d, x, y2, 21, (236, 226, 232), outline=(200, 186, 205))
-        if f > 0:
-            hl = Image.new("RGBA", (60, 60), (0, 0, 0, 0)); corazon(ImageDraw.Draw(hl), 30, 30, 21, (255, 92, 130))
-            hl = hl.crop((0, 0, int(9 + 42 * f), 60)); c.alpha_composite(hl, (int(x - 30), int(y2 - 30)))
-    d = ImageDraw.Draw(c); bx = CX0 + 742
-    for i in range(5):
-        x = bx + i * 36; f = clamp(se * 5 - i)
-        d.rounded_rectangle((x, y2 - 22, x + 28, y2 + 22), 8, fill=(236, 230, 240), outline=(200, 186, 205), width=2)
-        if f > 0: d.rounded_rectangle((x + 3, y2 + 19 - 38 * f, x + 25, y2 + 19), 6, fill=(120, 90, 200))
+    bx0, bw = CX0 + 442, 250
+    d.rounded_rectangle((bx0, y2 - 11, bx0 + bw, y2 + 11), 11, fill=(40, 54, 96))
+    n = int(bw * an)
+    if n > 8:
+        g = Image.new("RGBA", (n, 22), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+        for xx in range(n):
+            u = xx / bw; gd.line((xx, 0, xx, 22), fill=(int(240 - 150 * u), int(90 + 130 * u), int(110 + 40 * u), 255))
+        m = Image.new("L", (n, 22), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, n - 1, 21), 11, fill=255)
+        c.paste(g, (bx0, y2 - 11), m)
+    d = ImageDraw.Draw(c); d.ellipse((bx0 + n - 10, y2 - 14, bx0 + n + 10, y2 + 14), fill=WHITE, outline=(22, 32, 64), width=3)
+    sx0, sw = CX0 + 792, 190
+    d.rounded_rectangle((sx0, y2 - 11, sx0 + sw, y2 + 11), 11, fill=(40, 54, 96))
+    if se > .03: d.rounded_rectangle((sx0, y2 - 11, sx0 + max(22, sw * se), y2 + 11), 11, fill=(170, 120, 255))
 
 # ------------------------------------------------------------------ escenas
 tR = t_("F12", "escribe"); LETRA_OK["R"] = tR + 1.2
 
 def sc_cole1(T):
-    c = base("bg_escuela", T, 0, 1.05, 1.15, .5, .6)
-    ch(c, "ramon", 690, 820, .84, T, None, "feliz", mano_d=(-30, 520), grip_d=.7, mano_i=(-300, 640), rot=-2)
-    papel(c, 650, 1100, 250, 180, 6, titulo="PERMISO")
-    ch(c, "tomas", 280, 1010, .62, T, None, "feliz", mano_i=(-200, 560), mano_d=(200, 560), grip_i=.5, grip_d=.5)
+    c = base("bg_cole_ramon", T, 0, 1.0, 1.06, .5, .5)
+    ch(c, "ramon", 700, 1000, .78, T, None, "feliz", mano_d=(-30, 520), grip_d=.7, mano_i=(-300, 640), rot=-2)
+    papel(c, 700, 1290, 240, 170, 6, titulo="PERMISO")
+    ch(c, "tomas", 270, 1130, .56, T, None, "feliz", mano_i=(-200, 560), mano_d=(200, 560), grip_i=.5, grip_d=.5)
     sombra(c, 24, (255, 200, 120)); return c
 
 def sc_cole2(T):
     t0 = t_("F01", "Tu")
-    c = base("bg_escuela", T, t0, 1.3, 1.45, .35, .5)
-    ch(c, "ramon", 540, 800, 1.15, T, None, "feliz", mano_d=(120, 540), grip_d=.7)
-    papel(c, 640, 1170, 340, 240, -4, titulo="AUTORIZACIÓN")
+    c = base("bg_cole_ramon", T, t0, 1.0, 1.08, .5, .5)
+    ch(c, "ramon", 540, 960, .92, T, None, "feliz", mano_d=(120, 540), grip_d=.7)
+    papel(c, 700, 1290, 300, 210, -4, titulo="AUTORIZACIÓN")
     sombra(c, 24, (255, 200, 120)); return c
 
 def sc_maestra(T):
-    c = base("bg_escuela", T, S("F02"), 1.35, 1.2, .6, .55, 3)
-    ch(c, "maestra", 540, 790, 1.15, T, "F02", "feliz", mano_d=(250, 600), grip_d=.6)
-    papel(c, 230, 1130, 300, 220, 8, titulo="FIRMA")
-    etiqueta(c, T, S("F02") + .2, "MAESTRA CLARA", 540, 420, YEL, OL, 34)
+    c = base("bg_cole_ramon", T, S("F02"), 1.06, 1.0, .5, .5, 3)
+    ch(c, "maestra", 540, 960, .95, T, "F02", "feliz", mano_d=(250, 600), grip_d=.6)
+    papel(c, 200, 1290, 280, 200, 8, titulo="FIRMA")
+    etiqueta(c, T, S("F02") + .2, "MAESTRA CLARA", 540, 640, YEL, OL, 34)
     sombra(c, 24, (255, 200, 120)); return c
 
 def sc_firma(T):
@@ -256,17 +258,17 @@ def sc_firma(T):
     return c
 
 def sc_pirata(T):
-    c = base("bg_escuela", T, S("F04"), 1.35, 1.5, .4, .5, 4)
-    ch(c, "ramon", 540, 780, 1.2, T, "F04", "risa" if not talk("F04", T) else "feliz", mano_d=(150, 560), grip_d=.4)
+    c = base("bg_cole_ramon", T, S("F04"), 1.0, 1.08, .5, .5, 4)
+    ch(c, "ramon", 540, 960, .95, T, "F04", "risa" if not talk("F04", T) else "feliz", mano_d=(150, 560), grip_d=.4)
     if T > S("F04") + .6:   # parche pirata y letrero
-        etiqueta(c, T, S("F04") + .6, "FIRMA DE PIRATA", 540, 470, (30, 30, 40), YEL, 44)
+        etiqueta(c, T, S("F04") + .6, "FIRMA DE PIRATA", 540, 640, (30, 30, 40), YEL, 44)
     sombra(c, 24, (255, 200, 120)); return c
 
 def sc_risas(T):
-    c = base("bg_escuela", T, S("F05"), 1.1, 1.2, .5, .6, 4)
-    ch(c, "maestra", 230, 980, .7, T, None, "risa", mano_d=(150, 520))
-    ch(c, "ramon", 560, 880, .85, T, None, "risa", mano_d=(120, 500))
-    ch(c, "tomas", 880, 1060, .62, T, None, "serio")
+    c = base("bg_cole_ramon", T, S("F05"), 1.0, 1.06, .5, .5, 4)
+    ch(c, "maestra", 230, 1050, .66, T, None, "risa", mano_d=(150, 520))
+    ch(c, "ramon", 560, 1000, .8, T, None, "risa", mano_d=(120, 500))
+    ch(c, "tomas", 880, 1130, .58, T, None, "serio")
     sombra(c, 24, (255, 200, 120)); return c
 
 def sc_mano(T):
@@ -281,21 +283,21 @@ def sc_mano(T):
 
 def sc_tomas_serio(T):
     t0 = t_("F05", "Y")
-    c = base("bg_escuela", T, t0, 1.4, 1.65, .25, .5, 5)
-    ch(c, "tomas", 540, 780, 1.3, T, "F06", "serio" if not talk("F06", T) else "duda", look=(.4, .2) if T < S("F06") else (.0, -.1))
+    c = base("bg_cole_ramon", T, t0, 1.0, 1.08, .3, .5, 5)
+    ch(c, "tomas", 540, 980, 1.0, T, "F06", "serio" if not talk("F06", T) else "duda", look=(.4, .2) if T < S("F06") else (.0, -.1))
     sombra(c, 24, (255, 200, 120)); return c
 
 def sc_mudo(T):
-    c = base("bg_escuela", T, S("F07"), 1.4, 1.55, .6, .5, 4)
-    ch(c, "ramon", 540, 790, 1.25, T, None, "tiembla", look=(-.4, .5), mano_d=(120, 560), grip_d=.3)
+    c = base("bg_cole_ramon", T, S("F07"), 1.0, 1.08, .5, .5, 4)
+    ch(c, "ramon", 540, 970, .98, T, None, "tiembla", look=(-.4, .5), mano_d=(120, 560), grip_d=.3)
     d = ImageDraw.Draw(c)
-    gx, gy = 700, 640 + 20 * ((T * 1.6) % 1)
+    gx, gy = 680, 830 + 20 * ((T * 1.6) % 1)
     d.ellipse((gx - 14, gy - 24, gx + 14, gy + 12), fill=(150, 205, 245), outline=OL, width=4)
     sombra(c, 40, (60, 60, 110)); return c
 
 def sc_olvide(T):
-    c = base("bg_escuela", T, S("F08"), 1.4, 1.55, .5, .5, 5)
-    ch(c, "ramon", 540, 800, 1.25, T, "F08", "triste", look=(.0, .7), mano_d=(120, 540), grip_d=.3)
+    c = base("bg_cole_ramon", T, S("F08"), 1.0, 1.08, .5, .5, 5)
+    ch(c, "ramon", 540, 970, .98, T, "F08", "triste", look=(.0, .7), mano_d=(120, 540), grip_d=.3)
     sombra(c, 40, (60, 60, 110)); return c
 
 def coche(T, ventana=True):

@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "descargas", sys.argv[1] if len(sys.argv) > 1 else "mateo_ep1")
 DST = os.path.join(HERE, "voz_ramon1"); os.makedirs(DST, exist_ok=True)
 TEMPO = {"N": 1.07, "T": 1.0, "R": 1.0, "M": 1.04}
-PITCH = {"T": 1.17}
+PITCH = {"T": 1.14}
 
 def lead_silence(f):
     out = subprocess.run(["ffmpeg", "-i", f, "-af", "silencedetect=n=-40dB:d=0.02", "-t", "1.5", "-f", "null", "-"],
@@ -19,14 +19,16 @@ def lead_silence(f):
 
 offs = {}
 for lid, v, *_ in LINEAS:
-    src = os.path.join(SRC, lid + ".mp3")
+    nd = os.path.join(HERE, "..", "descargas", "ramon_p1c"); SRCL = nd if os.path.exists(os.path.join(nd, lid + ".mp3")) else SRC
+    src = os.path.join(SRCL, lid + ".mp3")
     off = max(0.0, lead_silence(src) - .03); tp = TEMPO[v]; pt = PITCH.get(v)
     pf = f"asetrate={int(44100 * pt)},aresample=44100,atempo={1 / pt:.4f}," if pt else ""
+    eq = ("highpass=f=90,equalizer=f=280:t=q:w=1:g=-3," if v in "RN" and lid in ("F08","F13") else "highpass=f=90,equalizer=f=280:t=q:w=1:g=-3.5,equalizer=f=3000:t=q:w=1:g=4,equalizer=f=6200:t=q:w=1.2:g=3,highshelf=f=9000:g=2.5,")
     af = (f"aresample=44100,atrim=start={off:.3f},asetpts=PTS-STARTPTS," + pf +
-          f"areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={tp}")
+          eq + f"areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={tp}")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-af", af, "-ar", "44100", "-ac", "1", os.path.join(DST, lid + ".wav")], check=True)
     offs[lid] = {"off": off, "tempo": tp}
-    j = os.path.join(SRC, lid + ".json")
+    j = os.path.join(SRCL, lid + ".json")
     if os.path.exists(j): shutil.copy(j, os.path.join(DST, lid + ".json"))
 json.dump(offs, open(os.path.join(DST, "offsets.json"), "w"))
 print("ok", len(offs))
