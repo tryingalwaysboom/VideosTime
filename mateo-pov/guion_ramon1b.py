@@ -1,0 +1,26 @@
+# «El abuelo Ramón» P1 nueva «La palabra que tiraba»: N=Silvi, T=Blackie (niño), R=Philemon (abuelo). Sin nombre del niño: «tu hijo».
+VOCES = {"N": "LxO75vM6sSQdsw3QzLb3", "T": "iFhPOZcajR7W3sDL39qJ", "R": "uwa7x2cEPjh6UUDdIkTj"}
+LINEAS = [
+ ("F01","N","[tense] En la papelera de tu padre hay cien papeles arrugados. Y todos dicen lo mismo.",
+  "En la *papelera* de tu padre hay cien papeles *arrugados.* Y todos dicen lo *mismo.*"),
+ ("F02","T","[whispering] Mamá… el abuelo escribe una palabra, la tira, y empieza otra vez.",
+  "Mamá… el abuelo escribe una *palabra,* la *tira,* y empieza otra *vez.*"),
+ ("F03","N","Tu hijo tiene cinco años. Tu padre tiene sesenta y ocho, y nunca aprendió a escribir bien.",
+  "Tu hijo tiene cinco *años.* Tu padre tiene sesenta y *ocho,* y nunca aprendió a *escribir* bien."),
+ ("F04","R","[nervous] ¡Nada, campeón! Cosas de viejos. Anda, vete a jugar.",
+  "¡*Nada,* campeón! Cosas de *viejos.* Anda, vete a *jugar.*"),
+ ("F05","T","[curious] Abuelo… ¿qué palabra es?",
+  "Abuelo… ¿qué *palabra* es?"),
+ ("F06","R","[softly] Un nombre. El más importante de mi vida.",
+  "Un *nombre.* El más *importante* de mi *vida.*"),
+ ("F07","N","Tu hijo coge un lápiz, y le enseña la primera letra. Una C. Una curva, como la luna.",
+  "Tu hijo coge un *lápiz,* y le enseña la primera *letra.* Una *C.* Una curva, como la *luna.*"),
+ ("F08","R","[emotional] ¿Así? ¿Así…? ¡Mira! ¡Me ha salido!",
+  "¿*Así?* ¿Así…? ¡*Mira!* ¡Me ha *salido!*"),
+ ("F09","N","[softly] Desde la puerta, ves a tu padre llorar, con un lápiz en la mano.",
+  "Desde la *puerta,* ves a tu padre *llorar,* con un *lápiz* en la *mano.*"),
+ ("F10","R","[whispers] Que no se entere Carmen. Quiero escribirle una carta… pero que sea mía.",
+  "Que no se entere *Carmen.* Quiero escribirle una *carta…* pero que sea *mía.*"),
+ ("F11","N","¿Le cuentas a la abuela lo que viste? ¿O guardas el secreto de tu padre?",
+  "¿Le *cuentas* a la abuela lo que *viste?* ¿O guardas el *secreto* de tu *padre?*"),
+]
