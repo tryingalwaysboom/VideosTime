@@ -26,7 +26,7 @@ R.GAP.update({"G02": .45, "G03": .4, "G04": .6, "G05": .5, "G06": .45, "G07": .5
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}
 R.CH = R.chunks(); TL = R.TL
-R.TOTAL = math.ceil(R.TL["G14"][1] + 2.2); TOTAL = R.TOTAL      # segundos enteros
+R.TOTAL = math.ceil(R.TL["G14"][1] + 3.2); TOTAL = R.TOTAL      # segundos enteros
 S, E, WT = R.S, R.E, R.WT
 R.NOMBRE = {"H": "TU HIJA"}
 R.HIDE_LAST_CAPTION = False

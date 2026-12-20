@@ -24,8 +24,9 @@ for lid, v, *_ in LINEAS:
     off = max(0.0, lead_silence(src) - .03); tp = TEMPO[v]; pt = PITCH.get(v)
     pf = f"asetrate={int(44100 * pt)},aresample=44100,atempo={1 / pt:.4f}," if pt else ""
     eq = ("highpass=f=90,equalizer=f=280:t=q:w=1:g=-3," if lid in ("G04","G07","G11","G13") else "highpass=f=90,equalizer=f=280:t=q:w=1:g=-3.5,equalizer=f=3000:t=q:w=1:g=4,equalizer=f=6200:t=q:w=1.2:g=3,highshelf=f=9000:g=2.5,")
-    af = (f"aresample=44100,atrim=start={off:.3f},asetpts=PTS-STARTPTS," + pf +
-          eq + f"areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={tp}")
+    wj = json.load(open(os.path.join(SRCL, lid + ".json"))); end0 = wj[-1]["fin"] + .28
+    af = (f"aresample=44100,atrim=start={off:.3f}:end={end0:.3f},asetpts=PTS-STARTPTS," + pf +
+          eq + f"atempo={tp}")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-af", af, "-ar", "44100", "-ac", "1", os.path.join(DST, lid + ".wav")], check=True)
     offs[lid] = {"off": off, "tempo": tp}
     j = os.path.join(SRCL, lid + ".json")

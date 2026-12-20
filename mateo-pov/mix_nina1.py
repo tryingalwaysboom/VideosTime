@@ -47,7 +47,7 @@ def main(out):
     mwav = os.path.join(TMP, "musica_duck.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", nx("musica"), "-i", vwav2, "-filter_complex",
                     f"[0:a]aresample=48000,atrim=0:{TOTAL:.2f},loudnorm=I=-27:TP=-8,aresample=48000,aformat=channel_layouts=mono,"
-                    f"volume=enable='between(t,{SIL0:.2f},{SIL1:.2f})':volume=0,afade=t=out:st={TOTAL - 2.5:.2f}:d=2.5[m0];"
+                    f"volume=enable='between(t,{SIL0:.2f},{SIL1:.2f})':volume=0,afade=t=out:st={TOTAL - 3.0:.2f}:d=3.0[m0];"
                     f"[1:a]apad,atrim=0:{TOTAL:.2f}[key];[m0][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[mus]",
                     "-map", "[mus]", "-ar", "48000", "-ac", "1", mwav], check=True)
     ins, flt = ["-i", vwav2, "-i", mwav], [f"[0:a]apad,atrim=0:{TOTAL:.2f}[voz]", f"[1:a]apad,atrim=0:{TOTAL:.2f}[mus]"]
