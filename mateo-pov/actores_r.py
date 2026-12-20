@@ -24,6 +24,10 @@ ESTILOS["maestra"] = dict(piel=(240, 196, 160), piel_s=(214, 160, 128), pelo=(92
                           hx=160, hy=180, torso=262, logo=False, mejilla=(228, 138, 130), iris=(80, 58, 46), adulta=True)
 ESTILOS["abuela"] = dict(piel=(236, 192, 160), piel_s=(210, 158, 128), pelo=(200, 200, 208), ropa=(214, 112, 146), ropa_s=(180, 84, 118), cuello=(190, 92, 124),
                          hx=160, hy=180, torso=262, logo=False, mejilla=(228, 138, 130), iris=(86, 60, 46), adulta=True, mono=True)
+ESTILOS["nina"] = dict(piel=(242, 198, 162), piel_s=(220, 160, 126), pelo=(58, 38, 34), ropa=(168, 148, 208), ropa_s=(132, 112, 176), cuello=(238, 228, 250),
+                       hx=200, hy=210, hs=1.14, torso=262, logo=False, mejilla=(238, 134, 128), iris=(70, 50, 42), coletas=True)
+ESTILOS["otra"] = dict(piel=(248, 208, 172), piel_s=(226, 170, 134), pelo=(226, 184, 86), ropa=(226, 84, 96), ropa_s=(188, 60, 74), cuello=(250, 240, 236),
+                       hx=200, hy=210, hs=1.14, torso=262, logo=False, mejilla=(240, 138, 126), iris=(60, 110, 150))
 JACKET = (72, 118, 196); JACKET_S = (50, 90, 160); JACKET_L = (118, 166, 232)
 
 
@@ -271,6 +275,10 @@ def cabeza(pen, st, P, T):
         pen.poly(tr(top + fring[:0] + fring), pelo)
         pen.poly(tr([(-34, -hy + 2), (-48, -hy - 44), (-8, -hy - 40), (14, -hy + 4)]), pelo)
         pen.poly(tr([(22, -hy + 2), (62, -hy - 50), (84, -hy - 22), (60, -hy + 14)]), pelo)
+        if st.get("coletas"):
+            for sx in (-1, 1):
+                pen.poly(tr(ellpts(sx * (hx + 52), 30, 52, 128, rot=sx * 12, n=26)), pelo)
+                pen.poly(tr(ellpts(sx * (hx + 20), -62, 22, 20, n=14)), (236, 110, 140))
         # brillo del pelo
         pen.line(tr(bez((-hx * .62, -hy * .62), (-hx * .2, -hy * .98), (hx * .34, -hy * .86), 10)), (130, 88, 62), 12, cap=True)
 
