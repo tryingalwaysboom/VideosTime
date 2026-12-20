@@ -22,7 +22,7 @@ NAVY = (44, 36, 78); PI_ = math.pi
 F_ESC = os.path.join(HERE, "fonts", "Andika-Bold.ttf"); F_BAL = os.path.join(HERE, "fonts", "Baloo2-ExtraBold.ttf")
 INK = (30, 50, 150)
 
-R.GAP.update({"F02": .2, "F03": .25, "F04": .2, "F05": .2, "F06": .25, "F07": .25, "F08": .2, "F09": .3, "F10": .25, "F11": .3})
+R.GAP.update({"F02": .2, "F03": .25, "F04": .2, "F05": .2, "F06": .25, "F07": .25, "F08": .2, "F09": .3, "F10": .25, "F11": .3, "F08b": .2, "F08c": .25, "F10b": .3})
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}
 R.CH = R.chunks(); TL = R.TL
@@ -156,6 +156,9 @@ def hojitas(c, T, t0, cx, cy, n=16, r=300):
 # ------------------------------------------------------------------ extras
 _glifo0 = glifo
 def glifo(L, x, y, w, h, temblor=0, T=0):
+    if L == "A":
+        st = [[(0, 1), (.5, 0), (1, 1)], [(.22, .66), (.78, .66)]]
+        return [[(x + px * w + temblor * math.sin(T * 31 + i * 1.7), y + py * h + temblor * math.cos(T * 27 + i)) for i, (px, py) in enumerate(p)] for p in st]
     if L != "C": return _glifo0(L, x, y, w, h, temblor, T)
     p = arco(.5, .5, .5, .5, -40, -320, 26)
     return [[(x + px * w + temblor * math.sin(T * 31 + i * 1.7), y + py * h + temblor * math.cos(T * 27 + i)) for i, (px, py) in enumerate(p)]]
@@ -215,7 +218,7 @@ def interp(T, keys):
     for t, nv in keys[1:]:
         if T >= t: v = v + (nv - v) * ease((T - t) / .6)
     return v
-LETRA_OK = {"C": None}
+LETRA_OK = {"C": None, "A": None}
 def draw_hud(c, T):
     if T >= S("F11") - .3: return
     if T < .3:
@@ -229,8 +232,9 @@ def draw_hud(c, T):
     y2 = CY0 + 112; tC = LETRA_OK["C"]
     for i, L_ in enumerate("CARMEN"):
         x = CX0 + 40 + i * 56
-        ok = (i == 0 and tC is not None and T >= tC)
-        k = popscale(T, tC, .4) if ok and T - tC < .5 else 1; r_ = 23 * k
+        tq = tC if i == 0 else (LETRA_OK["A"] if i == 1 else None)
+        ok = tq is not None and T >= tq
+        k = popscale(T, tq, .4) if ok and T - tq < .5 else 1; r_ = 23 * k
         d.ellipse((x - r_, y2 - r_, x + r_, y2 + r_), fill=MINT if ok else (40, 54, 96), outline=MINT if ok else (86, 104, 150), width=3)
         d.text((x, y2 + 2), L_, font=font(F_ESC, int(28 * k)), fill=(22, 32, 64) if ok else (120, 138, 184), anchor="mm")
     an = interp(T, [(0, .55), (S("F03"), .45), (S("F05"), .35), (S("F07"), .55), (S("F08"), .9), (S("F10"), .6)])
@@ -250,7 +254,7 @@ def draw_hud(c, T):
     if se > .03: d.rounded_rectangle((sx0, y2 - 11, sx0 + max(22, sw * se), y2 + 11), 11, fill=(170, 120, 255))
 
 # ------------------------------------------------------------------ escenas
-LETRA_OK["C"] = t_("F08", "salido") + .2
+LETRA_OK["C"] = t_("F08", "salido") + .2; LETRA_OK["A"] = t_("F08c", "Amor") + .1
 def mesa_bg(T):
     c = Image.new("RGBA", (W, H), (96, 62, 44, 255)); d = ImageDraw.Draw(c)
     for k in range(0, H, 140): d.line((0, k, W, k + 30), fill=(84, 54, 38), width=4)
@@ -399,6 +403,32 @@ def sc_carta(T):
     etiqueta(c, T, t0 + .3, "UNA CARTA SOLO SUYA", 540, 440, YEL, OL, 40)
     return c
 
+def sc_A_tomas(T):
+    ta = t_("F08b", "tejadito")
+    c = mesa_bg(T); papel(c, 540, 1000, 820, 800, 2)
+    d = ImageDraw.Draw(c)
+    d.text((190, 520), "C", font=font(F_BAL, 60), fill=INK, anchor="lm")
+    tr = glifo("A", 300, 680, 380, 380, temblor=2, T=T)
+    u = clamp((T - ta + .3) / 1.6)
+    last = (dibuja_trazos(c, tr, u, (200, 50, 70), 24) if u > 0 else None) or tr[0][0]
+    put(c, "lapiz", last[0] + 70, last[1] - 60, .5, rot=-35)
+    etiqueta(c, T, S("F08b") + .2, "LA A: UN TEJADITO", 540, 440, YEL, OL, 46)
+    return c
+
+def sc_amor(T):
+    c = estudio(T, S("F08c"), 1.1, 1.22, .5, .45, 4)
+    ch(c, "ramon", 540, 1020, 1.1, T, "F08c", "triste", look=(.0, .5), mano_d=(120, 520), grip_d=.4)
+    t0 = t_("F08c", "Cuarenta")
+    if T > t0 - .1: etiqueta(c, T, t0, "40 AÑOS CASADOS · 0 CARTAS", 540, 620, ROJO, WHITE, 40)
+    sombra(c, 50, (40, 30, 80)); return c
+
+def sc_aniv(T):
+    t0 = S("F10b")
+    c = estudio(T, t0, 1.5, 1.9, .85, .22, 3)
+    brazo_mama(c, 880, 1760, .55, T, .3)
+    etiqueta(c, T, t0 + .3, "MAÑANA · SU ANIVERSARIO", 540, 1300, ROJO, WHITE, 44)
+    sombra(c, 40, (20, 22, 60)); return c
+
 RAYO = [(600, 0), (560, 520), (612, 560), (522, 1100), (578, 1132), (480, H)]
 _FC = {}
 def _lado(name):
@@ -460,12 +490,15 @@ SCENES = [
     (S("F07") - .15, sc_lapiz_dado),
     (t_("F07", "Una") - .15, sc_C_demo),
     (S("F08") - .15, sc_C_abuelo),
+    (S("F08b") - .15, sc_A_tomas),
+    (S("F08c") - .15, sc_amor),
     (S("F09") - .15, sc_puerta),
     (S("F10") - .15, sc_shh),
     (t_("F10", "carta") - .15, sc_carta),
+    (S("F10b") - .15, sc_aniv),
     (S("F11") - .3, sc_final),
 ]
-IMPACTS = [S("F04"), t_("F08", "salido"), S("F10"), S("F11")]
+IMPACTS = [S("F04"), S("F08c"), S("F10b"), t_("F08", "salido"), S("F10"), S("F11")]
 SUAVES = set()
 
 def frame(T):

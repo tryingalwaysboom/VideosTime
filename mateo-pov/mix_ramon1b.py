@@ -12,7 +12,7 @@ def efectos():
          (sx("rasgar"), t_("F01", "Y") + .05, -13),
          (sx("whoosh"), t_("F02", "tira") + .05, -12),
          (sx("lapiz"), tu + .05, -10), (sx("lapiz"), tc, -9),
-         (sx("brillo"), t_("F08", "salido") - .1, -7), (sx("piano"), S("F09") + .2, -11),
+         (sx("brillo"), t_("F08", "salido") - .1, -7), (sx("lapiz"), t_("F08b", "tejadito"), -10), (sx("brillo"), t_("F08c", "Amor") + .1, -9), (sx("piano"), S("F09") + .2, -11), (sx("piano"), S("F10b") + .1, -12),
          (sx("whoosh"), S("F10") + .15, -14), (sx("piano"), S("F11") + .3, -12)]
     e = [x for x in e if x[2] > -90]
     for t, fn in SCENES[1:]:
