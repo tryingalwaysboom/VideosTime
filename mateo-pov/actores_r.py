@@ -22,6 +22,8 @@ ESTILOS["ramon"] = dict(piel=(232, 184, 150), piel_s=(206, 152, 122), pelo=(206,
                         hx=178, hy=196, hs=1.10, torso=276, logo=False, mejilla=(222, 140, 130), iris=(70, 56, 44), abuelo=True)
 ESTILOS["maestra"] = dict(piel=(240, 196, 160), piel_s=(214, 160, 128), pelo=(92, 58, 40), ropa=(42, 160, 150), ropa_s=(30, 128, 120), cuello=(34, 138, 130),
                           hx=160, hy=180, torso=262, logo=False, mejilla=(228, 138, 130), iris=(80, 58, 46), adulta=True)
+ESTILOS["abuela"] = dict(piel=(236, 192, 160), piel_s=(210, 158, 128), pelo=(200, 200, 208), ropa=(214, 112, 146), ropa_s=(180, 84, 118), cuello=(190, 92, 124),
+                         hx=160, hy=180, torso=262, logo=False, mejilla=(228, 138, 130), iris=(86, 60, 46), adulta=True, mono=True)
 JACKET = (72, 118, 196); JACKET_S = (50, 90, 160); JACKET_L = (118, 166, 232)
 
 
@@ -262,7 +264,7 @@ def cabeza(pen, st, P, T):
         return
     if adulta:
         pen.poly(tr([(-hx - 18, -30)] + ellpts(0, -8, hx + 14, hy + 18, a0=180, a1=360, n=30) + [(hx + 18, -30), (hx - 20, -86), (hx * .35, -118), (0, -100), (-hx * .4, -130), (-hx + 20, -92)]), pelo)
-        # mechones sueltos (recién levantada)
+        if st.get("mono"): pen.poly(tr(ellpts(0, -hy - 26, 70, 56, n=26)), pelo)
     else:
         top = ellpts(0, -8, hx + 12, hy + 16, a0=180, a1=360, n=36)
         fring = [(hx + 8, -50), (hx * .78, -118), (hx * .52, -100), (hx * .26, -146), (0, -112), (-hx * .26, -150), (-hx * .52, -108), (-hx * .76, -128), (-hx - 8, -50)]
