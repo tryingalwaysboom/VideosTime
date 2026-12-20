@@ -19,7 +19,7 @@ if EP in ("11", "12", "13", "14", "15", "16", "17", "19"): TEMPO.update(N=1.03, 
 if EP == "18": TEMPO.update(N=1.0, K=1.0)
 if EP in ("20", "101"): TEMPO.update(N=.98 if EP == "20" else 1.07, K=1.0)      # día 20: sin recortes y un pelo más pausada, para llegar a 62 s sin relleno
 if EP == "102": TEMPO.update(N=1.15, K=1.0)
-if EP in ("103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231"): TEMPO.update(N=1.07, K=1.0)      # día 3: guion ya sin relleno; ritmo del Día 1      # La carta, día 2: guion largo; un pelo más ágil para quedar en 62–68 s
+if EP in ("103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232"): TEMPO.update(N=1.07, K=1.0)      # día 3: guion ya sin relleno; ritmo del Día 1      # La carta, día 2: guion largo; un pelo más ágil para quedar en 62–68 s
 #   # día 7: narradora a su velocidad natural   # Mateo: más agudo sin cambiar la velocidad
 
 def lead_silence(f):
@@ -30,10 +30,10 @@ def lead_silence(f):
 
 offs = {}
 CUTS = {"L01": [(1.80, 2.05), (2.48, 2.60)]} if EP == "4" else ({"L01": [(2.82, 3.8)]} if EP == "9" else {})   # día 9: fuera la pausa larga antes de «te lo dijo tu esposo»
-if EP in ("11", "12", "13", "14", "15", "16", "17", "19", "101", "21", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231"):      # día 11: fluido, sin pausas — se recortan los silencios de dentro de cada frase a unos 0,3 s
+if EP in ("11", "12", "13", "14", "15", "16", "17", "19", "101", "21", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232"):      # día 11: fluido, sin pausas — se recortan los silencios de dentro de cada frase a unos 0,3 s
     import glob as _g
     for _f in _g.glob(os.path.join(SRC, "*.json")):
-        _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + (.07 if EP == "221" else .12 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231") else .15), 2), round(_w[i + 1]["inicio"] - (.07 if EP == "221" else .12 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231") else .15), 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > (.34 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231") else .42)]
+        _w = json.load(open(_f)); _c = [(round(_w[i]["fin"] + (.07 if EP == "221" else .12 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232") else .15), 2), round(_w[i + 1]["inicio"] - (.07 if EP == "221" else .12 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232") else .15), 2)) for i in range(len(_w) - 1) if _w[i + 1]["inicio"] - _w[i]["fin"] > (.34 if EP in ("101", "102", "103", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232") else .42)]
         if _c: CUTS[os.path.basename(_f)[:-5]] = _c
 if EP == "101": CUTS.setdefault("L04", []).append((2.68, 3.13))
 if EP == "rex1":      # «¿Dónde está Rex?» Parte 1: fluido, pausas internas a ~0,25 s
@@ -51,11 +51,12 @@ if EP == "223": TEMPO.update(N=1.24, K=1.15, P=1.1)
 if EP == "224": TEMPO.update(N=1.24, K=1.15, A=1.13)
 if EP == "225": TEMPO.update(N=1.17, K=1.1)
 if EP == "226": TEMPO.update(N=1.17, K=1.1)
-if EP in ("230", "231"): TEMPO.update(N=1.06, K=1.02)       # día 17: POR FAVOR
+if EP in ("230", "231", "232"): TEMPO.update(N=1.06, K=1.02)       # día 17: POR FAVOR
 if EP == "229": TEMPO.update(N=1.21, K=1.11, D=1.03)       # día 16 rehecho: sin signos
 if EP == "228": TEMPO.update(N=1.18, K=1.09, D=1.02)       # día 16: ¿VIENES?
 if EP == "227": TEMPO.update(N=1.08, K=1.03)       # día 15: la tilde de PAPÁ       # día 14 rehecho: la plaza de los globos       # día 14: la fila del buzón       # día 13: abuela con voz propia      # día 12: 20 líneas cortas, para quedar en 61–65 s      # día 11: guion tal cual, para quedar en 61–65 s      # día 10: guion largo, para quedar en 61–65 s      # día 9: guion largo, para quedar en 61–65 s      # día 6: guion largo, más ágil para quedar en 61–70 s
-TEMPO_L = {"L01": 1.10} if EP == "4" else ({"L01": 1.06} if EP == "210" else ({"L01": 1.27} if EP == "223" else ({"L01": 1.48} if EP in ("230", "231") else ({"L01": 1.32} if EP in ("224", "225", "226", "227", "228", "229") else {}))))
+TEMPO_L = {"L01": 1.10} if EP == "4" else ({"L01": 1.06} if EP == "210" else ({"L01": 1.27} if EP == "223" else ({"L01": 1.48} if EP in ("230", "231", "232") else ({"L01": 1.32} if EP in ("224", "225", "226", "227", "228", "229") else {}))))
+if EP == "232": TEMPO.update(N=1.17, K=1.10); TEMPO_L = {"L01": 1.27}       # día 17 rehecho con el estudio
 FIN = {"L11": 3.95, "L13": 4.0} if EP == "222" else ({"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {})))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
 for lid, v, *_ in LINEAS:
     src = os.path.join(SRC, lid + ".mp3")
