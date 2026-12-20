@@ -17,10 +17,13 @@ LINEAS = [
   "Tu hijo coge un *lápiz,* y le enseña la primera *letra.* Una *C.* Una curva, como la *luna.*"),
  ("F08","R","[emotional] ¿Así? ¿Así…? ¡Mira! ¡Me ha salido!",
   "*¿Así?* ¿Así…? *¡Mira!* ¡Me ha *salido!*"),
+ ("F08b","T","[excited] ¡Muy bien, abuelo! Ahora la A. Un tejadito, con una rayita.", "*¡Muy* bien, *abuelo!* Ahora la *A.* Un *tejadito,* con una *rayita.*"),
+ ("F08c","R","[emotional] A de Amor… Cuarenta años casados, y nunca le escribí ni una carta.", "*A* de *Amor…* Cuarenta años *casados,* y nunca le escribí ni una *carta.*"),
  ("F09","N","[softly] Desde la puerta, ves a tu padre llorar, con un lápiz en la mano.",
   "Desde la *puerta,* ves a tu padre *llorar,* con un *lápiz* en la *mano.*"),
  ("F10","R","[whispers] Que no se entere Carmen. Quiero escribirle una carta… pero que sea mía.",
   "Que no se entere *Carmen.* Quiero escribirle una *carta…* pero que sea *mía.*"),
+ ("F10b","N","[tense] Mañana es su aniversario de boda. Y la carta no está lista.", "*Mañana* es su *aniversario* de *boda.* Y la carta no está *lista.*"),
  ("F11","N","¿Le cuentas a la abuela lo que viste? ¿O guardas el secreto de tu padre?",
   "¿Le *cuentas* a la abuela lo que *viste?* ¿O guardas el *secreto* de tu *padre?*"),
 ]
