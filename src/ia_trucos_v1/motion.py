@@ -44,7 +44,7 @@ def draw_end2(cd,dr,t,a):
     poly(cd,[(160,168),(160,188),(184,178)],Lc(GRAY,a,CARD))
     dr.text((330,150),'Resultado',font=F(34,True),fill=Lc(WHITE,a,CARD),anchor='lm')
     dr.text((330,192),'ejemplo generado con IA',font=F(26),fill=Lc(GRAY,a,CARD),anchor='lm')
-    pa=a*(1-ramp(t,29.9,30.2))
+    pa=a
     if pa>0.01:
         dr.text((34,284),'PROMPT',font=F(22,True),fill=Lc(ACC2,pa,CARD),anchor='lm')
         rr(cd,(30,306,810,642),26,Lc(BOX,pa,CARD),Lc(OUTC,pa,CARD),2)
@@ -55,7 +55,7 @@ def draw_end2(cd,dr,t,a):
         bx,by=44,668; bw,bh=30*s,44*s
         poly(cd,[(bx,by-(bh-44)),(bx+bw,by-(bh-44)),(bx+bw,by+44),(bx+bw/2,by+44-bh*0.28),(bx,by+44)],Lc(YEL,pa,CARD))
         dr.text((96,by+24),'Guárdalo para copiar el prompt',font=F(28),fill=Lc(WHITE,pa,CARD),anchor='lm')
-    ca=a*ramp(t,30.25,30.5)
+    ca=0
     if ca>0.01:
         sc=max(0.01,eob(ramp(t,30.25,30.8))*(1+0.04*math.sin((t-30.8)*5)))
         cx,cy=420,385; bw,bh=320*sc,210*sc
@@ -73,7 +73,7 @@ def caps2(img,t):
         t0=p[0][1]-0.03; t1=p[-1][2]+0.28
         if i+1<len(CAPS): t1=min(t1,CAPS[i+1][0][1]-0.03)
         if not(t0<=t<t1): continue
-        j=' '.join(x[0] for x in p); tw=CF.getlength(j); x=(W-tw)/2; y=1330+int(26*(1-eo3((t-t0)/0.14)))
+        j=' '.join(x[0] for x in p); tw=CF.getlength(j); x=(W-tw)/2; y=1390+int(26*(1-eo3((t-t0)/0.14)))
         sp=CF.getlength(' ')
         for k,(w,a,b) in enumerate(p):
             nxt=p[k+1][1] if k+1<len(p) else b+0.28
@@ -91,7 +91,7 @@ def punches(t):
         if t>=t0: z+=a*math.exp(-(t-t0)*7)
     return z
 def cam(t):
-    z=1.03+0.04*ease(ramp(t,8.8,10.5))*(1-ease(ramp(t,16.7,17.5)))+0.02*ease(ramp(t,25.5,27.4))*(1-ease(ramp(t,27.4,28.0)))+punches(t)+0.045*(1-eo3(ramp(t,0,0.9)))+0.012*math.sin(t*0.5)
+    z=1.13+0.03*ease(ramp(t,8.8,10.5))*(1-ease(ramp(t,16.7,17.5)))+0.02*ease(ramp(t,25.5,27.4))*(1-ease(ramp(t,27.4,28.0)))+punches(t)+0.045*(1-eo3(ramp(t,0,0.9)))+0.012*math.sin(t*0.5)
     return z,math.radians(0.55)*math.sin(t*0.8)
 
 def cover(im,zoom,cx,cy):
@@ -100,9 +100,9 @@ def cover(im,zoom,cx,cy):
     x0=min(max(cx*768-vw/2,0),768-vw); y0=min(max(cy*1024-vh/2,0),1024-vh)
     return im.resize((W,H),Image.BICUBIC,box=(x0,y0,x0+vw,y0+vh))
 def slider_x(t):
-    if t<2.2: return W+10
-    if t<2.62: return int(W+10-(W+10)*eo3(ramp(t,2.2,2.62)))
-    if t<3.3: return int(lerp(0,W*0.82,ease(ramp(t,2.62,3.3))))
+    if t<2.15: return W+10
+    if t<2.65: return int(W+10-(W+10)*ease(ramp(t,2.15,2.65)))
+    if t<3.3: return int(lerp(0,W*0.82,ease(ramp(t,2.65,3.3))))
     if t<4.0: return int(lerp(W*0.82,W*0.18,ease(ramp(t,3.3,4.0))))
     return int(lerp(W*0.18,W*0.5,ease(ramp(t,4.0,4.7))))
 def hook_layer(t):
@@ -111,7 +111,7 @@ def hook_layer(t):
     A=cover(selfie,zz,0.5+0.01*math.sin(t*1.3),0.46)
     B=cover(studio,zz,0.5,0.42)
     sx=slider_x(t); img=A.copy()
-    if sx<W: img.paste(B.crop((0,0,max(sx,1),H)),(0,0))
+    if sx<W: img.paste(B.crop((max(sx,0),0,W,H)),(max(sx,0),0))
     dr=ImageDraw.Draw(img)
     if 2.1<t and sx<W:
         a=1.0
@@ -144,7 +144,7 @@ def frame(t):
     burst(cd,t,23.0,227,560)
     draw_end2(cd,dr,t,ramp(t,27.5,28.0))
     world.paste(cd,(CX+fdx,CY+fdy),CARDM); world.paste((52,58,80),(CX+fdx,CY+fdy,CX+fdx+CW,CY+fdy+CH),RING)
-    z,th=cam(t); fx=700+12*math.sin(t*0.5); fy=880+10*math.cos(t*0.4)
+    z,th=cam(t); fx=540+10*math.sin(t*0.5); fy=57+6*math.cos(t*0.4)
     c,s_=math.cos(th),math.sin(th)
     world=world.transform((W,H),Image.AFFINE,(c/z,-s_/z,fx-(fx*c-fy*s_)/z,s_/z,c/z,fy-(fx*s_+fy*c)/z),Image.BICUBIC)
     if t<5.1:
@@ -154,7 +154,7 @@ def frame(t):
     rr(world,((W-tw)//2-34,176,(W+tw)//2+34,236),30,(36,40,60),(70,76,110),2)
     dr.text((W//2,207),txt,font=f,fill=YEL,anchor='mm')
     lab='' if t<5.0 else 'Interfaz ilustrativa' if t<23.0 else 'Resultado: ejemplo generado con IA'
-    dr.text((W//2,1196),lab,font=F(28),fill=(140,148,172),anchor='mm')
+    dr.text((W//2,1316),lab,font=F(28),fill=(140,148,172),anchor='mm')
     caps2(world,t)
     return world
 if __name__=='__main__':
@@ -166,7 +166,7 @@ if __name__=='__main__':
         sh.save(sys.argv[2])
     else:
         n=int(DUR*FPS)
-        cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',os.environ.get('WORK','/tmp/w')+'/mix.wav','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','18','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-t',str(DUR),'-movflags','+faststart',OUT+'/video1_ia_v3.mp4']
+        cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',os.environ.get('WORK','/tmp/w')+'/mix.wav','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','18','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-t',str(DUR),'-movflags','+faststart',OUT+'/video1_ia_v4.mp4']
         pr=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         for i in range(n): pr.stdin.write(frame(i/FPS).tobytes())
         pr.stdin.close(); pr.wait()

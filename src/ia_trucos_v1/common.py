@@ -1,5 +1,5 @@
 import random, bisect
-W,H,FPS,DUR=1080,1920,30,32
+W,H,FPS,DUR=1080,1920,30,30
 STARTS=[0.0,5.1,10.0,17.0,23.0,27.4]
 FILES=['l01','l02','l03','l04','l05','l06']
 LINES=[
@@ -8,7 +8,7 @@ LINES=[
  [("Le",0.0,0.16),("pides",0.24,0.48),("un",0.56,0.64),("retrato",0.72,1.12),("de",1.16,1.2),("estudio,",1.28,2.08),("fondo",2.16,2.4),("gris,",2.48,3.2),("luz",3.28,3.44),("suave,",3.52,4.16),("y",4.32,4.4),("que",4.48,4.56),("conserve",4.68,5.04),("tu",5.12,5.28),("cara",5.32,5.6),("exacta.",5.68,6.64)],
  [("Lo",0.0,0.16),("envías,",0.28,0.92),("y",1.04,1.12),("esperas",1.32,1.76),("unos",1.88,2.0),("segundos.",2.08,2.96)],
  [("¡Y",0.0,0.16),("listo!",0.24,0.88),("Foto",1.04,1.36),("de",1.4,1.44),("estudio,",1.52,2.16),("sin",2.32,2.48),("pagar",2.56,2.8),("fotógrafo.",2.88,3.76)],
- [("Guarda",0.0,0.36),("el",0.4,0.44),("video",0.48,0.88),("para",0.96,1.12),("tener",1.2,1.44),("el",1.48,1.52),("prompt.",1.6,2.24),("¿Qué",2.48,2.56),("foto",2.72,2.96),("quieres",3.04,3.36),("que",3.4,3.44),("pruebe?",3.52,4.24)],
+ [("Guarda",0.0,0.36),("el",0.4,0.44),("video",0.48,0.88),("para",0.96,1.12),("tener",1.2,1.44),("el",1.48,1.52),("prompt.",1.6,2.24)],
 ]
 PROMPT="Convierte esta selfie en un retrato profesional de estudio. Fondo gris neutro, luz suave de softbox, camisa oscura. Conserva exactamente mi cara y mis rasgos. Piel natural, sin exceso de retoque."
 TS,TE=8.9,13.7

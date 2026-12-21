@@ -8,7 +8,10 @@ rs=np.random.RandomState(3)
 voice=np.zeros(N)
 for st,f in zip(STARTS,FILES):
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{IND}/{f}.mp3','-ar',str(SR),'-ac','1',f'{OUTD}/{f}.wav'],check=True)
-    y,_=sf.read(f'{OUTD}/{f}.wav'); i=int(st*SR); voice[i:i+len(y)]+=y[:N-i]
+    y,_=sf.read(f'{OUTD}/{f}.wav'); i=int(st*SR)
+    if f=='l06':
+        y=y[:int(2.32*SR)].copy(); y[-int(0.06*SR):]*=np.linspace(1,0,int(0.06*SR))
+    voice[i:i+len(y)]+=y[:N-i]
 m=pyln.Meter(SR); ld=m.integrated_loudness(voice); voice*=10**((-16-ld)/20)
 print('voice LUFS before',round(ld,1),'peak',round(np.abs(voice).max(),3))
 sfx=np.zeros(N)
@@ -48,7 +51,7 @@ for th in (0.2,0.5,0.8): note(17.9+th*5.0,1318.5,0.30)
 for k,f in enumerate((1046.5,1318.5,1568,2093)): note(23.0+k*0.07,f,0.4,5)
 whoosh(22.95,0.5,600,3500,0.4); whoosh(23.35,0.45,900,2800,0.3)
 whoosh(24.1,0.8,400,2600,0.4); whoosh(25.0,0.7,2600,500,0.35)
-whoosh(27.4,0.4,700,2500,0.3); pop(29.9,0.5,500,1200); note(29.92,1568,0.25)
+whoosh(27.4,0.4,700,2500,0.3)
 pk=np.abs(sfx).max(); sfx*=0.16/pk
 mus=np.zeros(N); t=np.arange(N)/SR
 chords=[[110,164.81,220,261.63],[87.31,130.81,174.61,220],[130.81,196,261.63,329.63],[98,146.83,196,246.94]]*2
