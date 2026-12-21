@@ -58,7 +58,9 @@ if EP == "227": TEMPO.update(N=1.08, K=1.03)       # día 15: la tilde de PAPÁ 
 TEMPO_L = {"L01": 1.10} if EP == "4" else ({"L01": 1.06} if EP == "210" else ({"L01": 1.27} if EP == "223" else ({"L01": 1.48} if EP in ("230", "231", "232", "233", "234", "235") else ({"L01": 1.32} if EP in ("224", "225", "226", "227", "228", "229") else {}))))
 if EP == "232": TEMPO.update(N=1.17, K=1.10); TEMPO_L = {"L01": 1.27}
 if EP == "233": TEMPO.update(N=1.04, K=1.0, D=1.0); TEMPO_L = {"L01": 1.12}
-if EP == "234": TEMPO.update(N=1.12, K=1.05, D=1.05); TEMPO_L = {"L01": 1.2, "L05": 1.16}       # día 18 rehecho (servilleta)
+if EP == "234": TEMPO.update(N=1.12, K=1.05, D=1.05); TEMPO_L = {"L01": 1.2, "L05": 1.16}
+if EP == "235": TEMPO.update(N=1.1, K=1.03, D=1.03); TEMPO_L = {"L01": 1.15}
+#       # día 18 rehecho (servilleta)
 if EP == "hviral": TEMPO.update(N=1.14, K=1.06)      # CTA viral de la lista del hospital: ritmo rápido
 #       # día 18       # día 17 rehecho con el estudio
 FIN = {"L11": 3.95, "L13": 4.0} if EP == "222" else ({"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {})))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
