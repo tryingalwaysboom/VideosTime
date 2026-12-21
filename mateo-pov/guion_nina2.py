@@ -1,0 +1,33 @@
+# Serie «La niña que escribía en vez de hablar» P2 (ganó «Voy al cole ya»).
+# N=Blue (narradora, madre), H=Denisse (hija), M=Daniela bold (maestra), O=Blackie (la otra niña). Sin nombres.
+VOCES = {"N": "xYrwTY3IRh6VBodoZUNN", "H": "JLjbyFxQ9y50fnjDTvoD", "M": "2qhkuHoxkaBzoNZADbFO", "O": "iFhPOZcajR7W3sDL39qJ"}
+LINEAS = [
+ ("G01","N","[tense] En el pupitre de tu hija había veinte notas. Todas con la misma respuesta.",
+  "En el *pupitre* de tu hija había *veinte* notas. Todas con la misma *respuesta.*"),
+ ("G02","N","[angry] Un «no» enorme. En rojo. Escrito encima de cada una.",
+  "Un *NO* enorme. En *rojo.* Escrito encima de cada *una.*"),
+ ("G03","H","[whispering] Mamá… eran para preguntar si podía jugar.",
+  "Mamá… eran para preguntar si podía *jugar.*"),
+ ("G04","N","[determined] Votasteis ir al cole. Y fuiste. Con las veinte notas en la mano.",
+  "*Votasteis* ir al cole. Y *fuiste.* Con las veinte *notas* en la mano."),
+ ("G05","N","[tense] La maestra ni las mira.",
+  "La maestra ni las *mira.*"),
+ ("G06","M","[dismissive] Son cosas de niñas. Su hija exagera un poco, ¿no?",
+  "Son cosas de *niñas.* Su hija *exagera* un poco, ¿no?"),
+ ("G07","N","[tense] Entonces entra corriendo una niña. La misma que leyó su nota en voz alta.",
+  "Entonces entra *corriendo* una niña. La *misma* que leyó su nota en voz *alta.*"),
+ ("G08","O","[cheerful] ¡Mamá! ¿Nos vamos ya?",
+  "¡*MAMÁ!* ¿Nos vamos *ya?*"),
+ ("G09","N","[shocked, slowly] La niña que se ríe de tu hija… es la hija de la maestra.",
+  "La niña que se *ríe* de tu hija… es la hija de la *maestra.*"),
+ ("G10","H","[whispering] Mamá… yo ya lo sabía. Por eso no te lo conté.",
+  "Mamá… yo ya lo *sabía.* Por eso no te lo *conté.*"),
+ ("G11","N","[sad] En el coche no dice nada. Escribe en una servilleta y te la da.",
+  "En el coche no dice *nada.* Escribe en una *servilleta* y te la *da.*"),
+ ("G12","H","[crying softly] Ahora la seño también me va a odiar a mí.",
+  "Ahora la seño también me va a *odiar* a mí."),
+ ("G13","N","[tense] Tienes las veinte notas. Son la prueba.",
+  "Tienes las veinte *notas.* Son la *prueba.*"),
+ ("G14","N","[tense] ¿Las llevas mañana al director? ¿O hablas tú a solas con la maestra, de madre a madre?",
+  "¿Las llevas mañana al *director?* ¿O hablas tú a solas con la *maestra,* de madre a *madre?*"),
+]
