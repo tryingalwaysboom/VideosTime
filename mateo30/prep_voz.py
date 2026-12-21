@@ -8,7 +8,7 @@ LINEAS = importlib.import_module("guion_d" + EP).LINEAS
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "descargas", sys.argv[1] if len(sys.argv) > 1 else "mateo_ep1")
 DST = os.path.join(HERE, "voz_d" + EP); os.makedirs(DST, exist_ok=True)
-TEMPO = {"N": 1.08, "K": 1.0, "T": 1.04, "P": 1.0, "B": 1.0, "A": 1.0, "D": 1.0, "C": 1.0}
+TEMPO = {"N": 1.08, "K": 1.0, "T": 1.04, "P": 1.0, "B": 1.0, "A": 1.0, "D": 1.0, "C": 1.0, "Q": 1.0}
 PITCH = {"K": 1.13, "P": 1.28, "B": 1.25}
 if EP == "2": TEMPO.update(N=1.12, K=1.06)
 if EP in ("3", "4", "5", "6", "8"): TEMPO.update(N=1.04, K=1.0)
@@ -59,6 +59,7 @@ TEMPO_L = {"L01": 1.10} if EP == "4" else ({"L01": 1.06} if EP == "210" else ({"
 if EP == "232": TEMPO.update(N=1.17, K=1.10); TEMPO_L = {"L01": 1.27}
 if EP == "233": TEMPO.update(N=1.04, K=1.0, D=1.0); TEMPO_L = {"L01": 1.12}
 if EP == "234": TEMPO.update(N=1.12, K=1.05, D=1.05); TEMPO_L = {"L01": 1.2, "L05": 1.16}       # día 18 rehecho (servilleta)
+if EP == "hviral": TEMPO.update(N=1.14, K=1.06)      # CTA viral de la lista del hospital: ritmo rápido
 #       # día 18       # día 17 rehecho con el estudio
 FIN = {"L11": 3.95, "L13": 4.0} if EP == "222" else ({"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {})))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
 for lid, v, *_ in LINEAS:
