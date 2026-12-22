@@ -974,3 +974,4 @@ terr/z13_2813_4056.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/1
 terr/z13_2814_4056.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/4056/2814.png
 terr/z13_2815_4056.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/4056/2815.png
 terr/z13_2816_4056.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/4056/2816.png
+jersey/voz.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/vqvJGxbOyj85q46YWWwY/kkSl31t4lgvRYFRKXUXv/content.mp3?Expires=1798146000&KeyName=assets-cdn-key-1&Signature=cLWfBMQmUX23Fc4MGAD8wC7kByk=
