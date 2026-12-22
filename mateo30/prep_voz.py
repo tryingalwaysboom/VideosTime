@@ -64,6 +64,7 @@ if EP == "236": TEMPO.update(N=1.0, K=1.0, C=1.0); TEMPO_L = {"L01": 1.52}      
 if EP == "237": TEMPO.update(N=1.18, K=1.08, D=1.0); TEMPO_L = {"L01": 1.22}       # día 19: DE MATEO en la etiqueta
 #       # día 18 rehecho (servilleta)
 if EP == "hviral": TEMPO.update(N=1.14, K=1.06)      # CTA viral de la lista del hospital: ritmo rápido
+if EP == "hviral3": TEMPO.update(N=1.1, K=1.05)      # CTA directo «¿Fue mi palabra?»
 #       # día 18       # día 17 rehecho con el estudio
 FIN = {"L11": 3.95, "L13": 4.0} if EP == "222" else ({"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {})))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
 for lid, v, *_ in LINEAS:

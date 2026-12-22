@@ -9,10 +9,10 @@ os.environ["GUION"] = "guion_dhviral3"; os.environ["VOZDIR"] = os.path.join(HERE
 _spec = importlib.util.spec_from_file_location("R2", os.path.join(HERE, "..", "taller-pov", "render.py"))
 R = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(R)
 R.LAY = V.R.LAY
-R.GAP.clear(); R.GAP.update({f"S{i:02d}": .2 for i in range(2, 10)}); R.GAP.update({"S03": .3, "S04": .3, "S06": .3})
+R.GAP.clear(); R.GAP.update({f"S{i:02d}": .2 for i in range(2, 7)}); R.GAP.update({"S03": .3, "S04": .3, "S06": .3})
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}
-R.TOTAL = float(math.ceil(R.TL["S09"][1] + .5))                      # corte en seco, segundos enteros
+R.TOTAL = float(math.ceil(R.TL["S06"][1] + .5))                      # corte en seco, segundos enteros
 TL, TOTAL, S, E = R.TL, R.TOTAL, R.S, R.E
 # subtítulos con el estilo de la temporada y los tiempos de la story
 _LIN, _R = V.LINEAS, V.R
@@ -230,7 +230,7 @@ def EX(lid, word, n=0):
     cap = next(l[3] for l in R.LINEAS if l[0] == lid).split()
     hits = [i for i, w in enumerate(cap) if w.strip("¿¡«*,.…!?:").lower() == word.lower()]
     return R.word_times(lid, cap)[hits[n]][0] - .1
-TCULPA = EX("S01", "culpa")
+TCULPA = EX("S01", "culpa"); TCREO = EX("S01", "creo")
 TPAL = EX("S02", "palabra"); TMON = EX("S02", "monitor"); TPIT = EX("S02", "pitar")
 TESTE = EX("S04", "este"); TARRO = WW("S04", "@mateo") - .1
 TSEG = EX("S05", "seguir")
@@ -541,6 +541,7 @@ def sc_01(T):
     c = _bg("bg_noche", 3).copy(); lluvia(c, T)
     s = .98 + .05 * ease(u_(T, 0, 4))
     nino(c, "llora", 540, 760 + 5 * math.sin(T * 2), s, T, "S01")
+    if T >= TCREO: c = V.view(c, 540, 640, 1.3 + .05 * ease(u_(T, TCREO, 2)))      # corte a primerísimo plano
     if T >= TCULPA: rotulo(c, "¿MI CULPA?", 540, 240, 96, (90, 140, 220), CREMA, -3, k=pop(T, TCULPA, .3))
     return c
 
@@ -596,6 +597,7 @@ def sc_06(T):
     corazones(c, T, TS["S06"] + .2, 830, 1000, 6, 4, (140, 260))
     return c
 
+def perfil_top(c, T): pass
 SCENES = [(0, sc_01), (TS["S02"], sc_02), (TMON, sc_02), (TS["S03"], sc_03), (TS["S04"], sc_04), (TS["S05"], sc_05), (TS["S06"], sc_06)]
 IMPACTS = [TPIT, TS["S03"], TESTE, TSEG]
 
