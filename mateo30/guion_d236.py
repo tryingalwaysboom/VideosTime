@@ -1,22 +1,22 @@
-# Cuenta nueva · «La carta de Mateo» · DÍA 18 (guion escrito con el cerebro v7 de la Fábrica de contenido) — el número 4 al revés en el calendario del jefe.
-# (Episodio 236.) Ganó «Que pida él» en el Día 17: Mateo habla él solo con el jefe. Voces: Narradora, Mateo y el Jefe (Alcar, la voz del señor de correos).
-# Cerebro aplicado: gancho en 2.ª persona con conflicto + CTA de envío a alguien concreto antes del s 25 (L03) + calendario como contador visible + dilema A/B con consecuencia.
-VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "C": "hyNQoer8UTzqD00Z2eMq"}
+# Cuenta nueva · «La carta de Mateo» · DÍA 19 — «DE MATEO» en la etiqueta del regalo de papá. (Episodio 236.) Ganó «Se queda en la ventana».
+# Con el cerebro de la fábrica: gancho de pregunta + reto con movimiento desde el fotograma 0; nada se resuelve antes del s 40;
+# tarjeta-resumen del truco con «GUÁRDALO»; promesa pequeña pagada dentro (qué hay en la caja); frase final en antítesis;
+# receptor dicho y en pantalla («mándaselo a ese papá que hoy también sale tarde»); dilema A/B. Voces eleven_v4, 1 toma.
+VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "D": "3Doyi9BAifykEvz4bIEC"}
 LINEAS = [
- ("L01", "N", "", "Tu hijo de cinco años le pidió al *jefe* de su papá que lo deje cenar en *Nochebuena.* Y el jefe le dio un *marcador.*"),
- ("L02", "K", "", "¡Por favor, *señor!* ¡Mi papá siempre trabaja el *veinticuatro!*"),
- ("L03", "N", "", "Si alguien de tu familia trabaja el *veinticuatro,* mándale este *video.*"),
- ("L04", "C", "", "Si de verdad lo *quieres,* márcalo tú en mi *calendario.*"),
- ("L05", "N", "", "Mateo busca el cuadrito del *veinticuatro* y escribe con mucho *cuidado.*"),
- ("L06", "K", "", "¡*Listo!* ¡*Veinticuatro!*"),
- ("L07", "N", "", "Pero el *cuatro* le salió al *revés.* Parece una silla *volteada.*"),
- ("L08", "C", "", "Uy… así no lo *entiendo,* campeón."),
- ("L09", "K", "", "¡*Mami!* ¿Cómo se hace el *cuatro?*"),
- ("L10", "N", "", "Un palito que *baja,* una rayita *acostada* y un palo largo que la *cruza.* Como una *sillita.*"),
- ("L11", "N", "", "Y el *perro* del jefe, muy *obediente,* se *sienta.*"),
- ("L12", "K", "", "¡No, *perrito,* tú no! ¡El *cuatro!*"),
- ("L13", "N", "", "Ahora sí dice *veinticuatro.* El jefe lo mira mucho *rato*… y lo encierra en un círculo *rojo.*"),
- ("L14", "C", "", "Déjame *pensarlo,* campeón."),
- ("L15", "K", "", "Mami… ¿se lo contamos a *papá* o es *sorpresa?*"),
- ("L16", "N", "", "¿Le *cuentas* a papá lo que hizo Mateo… o lo guardas de *sorpresa?*"),
+ ("L01", "N", "", "¿Por qué a tu hijo nunca le *cabe* su nombre en la *etiqueta?* Cuenta las *letras* con él."),
+ ("L02", "K", "", "De… Ma… ¡Mami, se *acabó* el papel! ¡Y es la *última* etiqueta!"),
+ ("L03", "N", "", "Lleva toda la *noche* en la ventana. El camión de papá ya *dobló* la esquina… y en esa caja no hay un *juguete.*"),
+ ("L04", "K", "", "¡Ya *viene!* ¡Y mi regalo no dice de *quién* es!"),
+ ("L05", "N", "", "*Voltea* la etiqueta. Y le dices el *truco:* primero, *cuenta* las letras."),
+ ("L06", "K", "", "De Mateo… cinco, seis… ¡*siete!*"),
+ ("L07", "N", "", "Ahora, un *puntito* para cada una. Y una *letra* encima de cada puntito."),
+ ("L08", "K", "", "Puntito, puntito… ¡Mami, las letras *chiquitas* sí *caben!*"),
+ ("L09", "N", "", "Cabe *todo.* *Guarda* el truco para la próxima tarea: *contar,* *puntitos,* y *letras.*"),
+ ("L10", "N", "", "Pero mira lo que metió en la *caja.*"),
+ ("L11", "K", "", "Es mi *reloj,* mami. Para que a papá le *alcance* el tiempo en *Nochebuena.*"),
+ ("L12", "N", "", "No le regaló un *juguete.* Le regaló *tiempo.*"),
+ ("L13", "N", "", "*Mándaselo* a ese *papá* que hoy también sale *tarde* de trabajar."),
+ ("L14", "K", "", "Mami… la etiqueta me quedó *chueca.* ¿Se la cambias por una *bonita?*"),
+ ("L15", "N", "", "¿Le dejas su etiqueta *chueca…* o le pones una *bonita* tú?"),
 ]
