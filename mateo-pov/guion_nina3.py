@@ -1,0 +1,33 @@
+# Serie «La niña que escribía en vez de hablar» P3 (ganó «Al director»).
+# N=Blue (narradora, madre), H=Denisse (hija), D=Alejandro Garcia (director). Sin nombres.
+VOCES = {"N": "xYrwTY3IRh6VBodoZUNN", "H": "JLjbyFxQ9y50fnjDTvoD", "D": "9gm2jXcKEKzgaypKoOlk"}
+LINEAS = [
+ ("G01","N","[tense] El director abre la mochila de tu hija. Y saca un rotulador rojo.",
+  "El director abre la *mochila* de tu hija. Y saca un *rotulador* rojo."),
+ ("G02","N","[shocked] El mismo rojo de los veinte «no».",
+  "El *mismo* rojo de los veinte *NO.*"),
+ ("G03","D","[cold, serious] Señora, creemos que esos «no» los escribió su propia hija.",
+  "Señora, creemos que esos *NO* los escribió su *propia* hija."),
+ ("G04","N","[angry] La maestra asiente. Dicen que se lo inventa. Que quiere llamar la atención.",
+  "La maestra *asiente.* Dicen que se lo *inventa.* Que quiere llamar la *atención.*"),
+ ("G05","N","[softly] Dime la verdad. ¿A tu hijo alguna vez no le creyeron en el cole?",
+  "Dime la *verdad.* ¿A tu hijo alguna vez no le *creyeron* en el cole?"),
+ ("G06","N","[tense] Tu hija coge su cuaderno. Y escribe, temblando.",
+  "Tu hija coge su *cuaderno.* Y escribe, *temblando.*"),
+ ("G07","H","[whispering, scared] Yo no fui, mamá. Me lo metieron en la mochila.",
+  "Yo no *fui,* mamá. Me lo metieron en la *mochila.*"),
+ ("G08","N","[slowly] Y entonces lo ves. Tu hija siempre pone un corazón dentro de la «o».",
+  "Y entonces lo *ves.* Tu hija siempre pone un *corazón* dentro de la *O.*"),
+ ("G09","N","[determined] Y ninguno de los veinte «no» tiene corazón.",
+  "Y *ninguno* de los veinte *NO* tiene *corazón.*"),
+ ("G10","N","[angry] Se lo enseñas al director. Ni lo mira.",
+  "Se lo *enseñas* al director. Ni lo *mira.*"),
+ ("G11","D","[cold] Si sigue con esto, la que tendrá que cambiar de clase es su hija.",
+  "Si sigue con esto, la que tendrá que cambiar de *clase* es su *hija.*"),
+ ("G12","H","[crying] Mamá… ¿me van a castigar a mí?",
+  "Mamá… ¿me van a *castigar* a mí?"),
+ ("G13","N","[tense] Tu hija es la víctima. Y quieren sacarla a ella.",
+  "Tu hija es la *víctima.* Y quieren *sacarla* a ella."),
+ ("G14","N","[tense] ¿Lo denuncias fuera del cole, aunque se entere todo el pueblo? ¿O te callas y la cambias de cole para protegerla?",
+  "¿Lo *denuncias* fuera del cole, aunque se entere todo el *pueblo?* ¿O te *callas* y la cambias de cole para *protegerla?*"),
+]

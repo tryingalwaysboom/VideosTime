@@ -24,6 +24,8 @@ ESTILOS["maestra"] = dict(piel=(240, 196, 160), piel_s=(214, 160, 128), pelo=(92
                           hx=160, hy=180, torso=262, logo=False, mejilla=(228, 138, 130), iris=(80, 58, 46), adulta=True)
 ESTILOS["abuela"] = dict(piel=(236, 192, 160), piel_s=(210, 158, 128), pelo=(200, 200, 208), ropa=(214, 112, 146), ropa_s=(180, 84, 118), cuello=(190, 92, 124),
                          hx=160, hy=180, torso=262, logo=False, mejilla=(228, 138, 130), iris=(86, 60, 46), adulta=True, mono=True)
+ESTILOS["director"] = dict(piel=(232, 186, 152), piel_s=(206, 154, 124), pelo=(70, 60, 58), ropa=(84, 88, 104), ropa_s=(62, 66, 80), cuello=(236, 236, 242),
+                           hx=168, hy=186, hs=1.06, torso=280, logo=False, mejilla=(222, 146, 136), iris=(60, 50, 44), adulta=True, hombre=True, gafas=True, bigote=True)
 ESTILOS["nina"] = dict(piel=(242, 198, 162), piel_s=(220, 160, 126), pelo=(58, 38, 34), ropa=(168, 148, 208), ropa_s=(132, 112, 176), cuello=(238, 228, 250),
                        hx=200, hy=210, hs=1.14, torso=262, logo=False, mejilla=(238, 134, 128), iris=(70, 50, 42), coletas=True)
 ESTILOS["otra"] = dict(piel=(248, 208, 172), piel_s=(226, 170, 134), pelo=(226, 184, 86), ropa=(226, 84, 96), ropa_s=(188, 60, 74), cuello=(250, 240, 236),
@@ -145,6 +147,7 @@ def cabeza(pen, st, P, T):
     piel, pelo = st["piel"], st["pelo"]
     # pelo trasero (tía: pelo largo detrás)
     if adulta and P.get("_back"):
+        if st.get("hombre"): return
         pen.poly(tr([(-hx - 24, -40), (-hx - 40, 220), (-hx + 30, 330), (hx - 30, 330), (hx + 40, 220), (hx + 24, -40)]), pelo)
         return
     # orejas
@@ -204,7 +207,7 @@ def cabeza(pen, st, P, T):
         mid = ((inner[0] + outer[0]) / 2, min(inner[1], outer[1]) - 10 + (tilt * -4))
         pen.line(tr(bez(inner, mid, outer, 10)), (150, 150, 158) if st.get('abuelo') else ((58, 36, 24) if not adulta else (40, 28, 28)), 21)
 
-    if st.get("abuelo"):
+    if st.get("abuelo") or st.get("gafas"):
         for sx in (-1, 1):
             pen.line(tr(ellpts(sx * ex, ey, 48, 50, n=36) + [ellpts(sx * ex, ey, 48, 50, n=36)[0]]), (70, 50, 40), 9, cap=False)
         pen.line(tr([(-ex + 48, ey - 4), (ex - 48, ey - 4)]), (70, 50, 40), 8)
@@ -239,6 +242,8 @@ def cabeza(pen, st, P, T):
         pen.line(tr(bez((-40, my + 10), (4, my + 26), (46, my - 6), 12)), OL, 10)
     else:
         pen.line(tr([(-34, my + 4), (34, my + 4)]), OL, 9)
+    if st.get("bigote"):
+        pen.poly(tr(bez((-64, 104), (-30, 76), (0, 92), 10) + bez((0, 92), (30, 76), (64, 104), 10) + bez((64, 104), (30, 112), (0, 102), 8) + bez((0, 102), (-30, 112), (-64, 104), 8)), pelo)
     if st.get("abuelo"):
         pen.poly(tr(bez((-70, 112), (-34, 78), (0, 100), 10) + bez((0, 100), (34, 78), (70, 112), 10) + bez((70, 112), (30, 132), (0, 112), 8) + bez((0, 112), (-30, 132), (-70, 112), 8)), (226, 226, 232))
     # lágrimas
@@ -265,6 +270,10 @@ def cabeza(pen, st, P, T):
             i_ = ellpts(0, 0, hx - 20, hy - 20, n=14, a0=(158 if sx < 0 else -38), a1=(218 if sx < 0 else 22))
             pen.poly(tr(o + i_[::-1]), pelo)
         pen.poly(tr(bez((-hx * .5, -hy * .9), (0, -hy * 1.12), (hx * .5, -hy * .9), 12) + bez((hx * .5, -hy * .9), (0, -hy * .99), (-hx * .5, -hy * .9), 12)), pelo)
+        return
+    if st.get("hombre"):
+        pen.poly(tr([(-hx - 8, -40)] + ellpts(0, -14, hx + 10, hy + 12, a0=180, a1=360, n=30) + [(hx + 8, -40), (hx - 16, -96), (hx * .3, -128), (-hx * .2, -116), (-hx + 14, -96)]), pelo)
+        pen.line(tr(bez((-hx * .5, -hy * .8), (-hx * .1, -hy * 1.0), (hx * .3, -hy * .9), 10)), tuple(min(255, v + 40) for v in pelo), 10, cap=True)
         return
     if adulta:
         pen.poly(tr([(-hx - 18, -30)] + ellpts(0, -8, hx + 14, hy + 18, a0=180, a1=360, n=30) + [(hx + 18, -30), (hx - 20, -86), (hx * .35, -118), (0, -100), (-hx * .4, -130), (-hx + 20, -92)]), pelo)
@@ -351,7 +360,8 @@ def persona(c, quien, cx, cy, S, P, dino_cb=None, T=0.0):
                          (255, 224, 120), ol=False)
         if adulta:  # cinturón de la bata
             pen.poly([(-tors - 10 + lean, 760), (tors + 10 + lean, 760), (tors + 10 + lean, 820), (-tors - 10 + lean, 820)], ropa_s)
-            pen.poly([(-40, 262), (0, 520), (40, 262)], st["piel"], ol=True)
+            pen.poly([(-40, 262), (0, 520), (40, 262)], st["cuello"] if st.get("hombre") else st["piel"], ol=True)
+            if st.get("hombre"): pen.poly([(-16, 280), (16, 280), (26, 470), (0, 510), (-26, 470)], (170, 40, 52), ol=True)
         if chaqueta:
             jp = [(-62 + lean * .3, 248), (-190 + lean * .5, 266 + br), (-tors - 6 + lean, 340 + br), (-tors - 12 + lean, 470), (-tors - 16, 1700),
                   (tors + 16, 1700), (tors + 12 + lean, 470), (tors + 6 + lean, 340 + br), (190 + lean * .5, 266 + br), (62 + lean * .3, 248)]
