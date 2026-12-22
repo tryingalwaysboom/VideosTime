@@ -61,6 +61,7 @@ if EP == "233": TEMPO.update(N=1.04, K=1.0, D=1.0); TEMPO_L = {"L01": 1.12}
 if EP == "234": TEMPO.update(N=1.12, K=1.05, D=1.05); TEMPO_L = {"L01": 1.2, "L05": 1.16}
 if EP == "235": TEMPO.update(N=1.1, K=1.03, D=1.03); TEMPO_L = {"L01": 1.15}
 if EP == "236": TEMPO.update(N=1.0, K=1.0, C=1.0); TEMPO_L = {"L01": 1.52}       # día 18 con el cerebro de la Fábrica
+if EP == "237": TEMPO.update(N=1.18, K=1.08, D=1.0); TEMPO_L = {"L01": 1.22}       # día 19: DE MATEO en la etiqueta
 #       # día 18 rehecho (servilleta)
 if EP == "hviral": TEMPO.update(N=1.14, K=1.06)      # CTA viral de la lista del hospital: ritmo rápido
 #       # día 18       # día 17 rehecho con el estudio
@@ -102,4 +103,3 @@ if EP == "222":      # día 11: el señor del correo (Alcar) — el susurro sube
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", _m, "-af", f"volume={_db}dB", "-ar", "44100", "-ac", "1", _m + ".tmp.wav"], check=True); os.replace(_m + ".tmp.wav", _m)
 json.dump(offs, open(os.path.join(DST, "offsets.json"), "w"))
 print("ok", len(offs))
-if EP == "237": TEMPO.update(N=1.18, K=1.08, D=1.0); TEMPO_L = {"L01": 1.22}       # día 19: DE MATEO en la etiqueta
