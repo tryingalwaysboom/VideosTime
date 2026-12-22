@@ -16,7 +16,7 @@ LINEAS = [
  ("L11", "N", "", "Y el *perro* del jefe, muy *obediente,* se *sienta.*"),
  ("L12", "K", "", "¡No, *perrito,* tú no! ¡El *cuatro!*"),
  ("L13", "N", "", "Ahora sí dice *veinticuatro.* El jefe lo mira mucho *rato*… y lo encierra en un círculo *rojo.*"),
- ("L14", "C", "", "Mañana te doy la *respuesta,* campeón."),
+ ("L14", "C", "", "Déjame *pensarlo,* campeón."),
  ("L15", "K", "", "Mami… ¿se lo contamos a *papá* o es *sorpresa?*"),
  ("L16", "N", "", "¿Le *cuentas* a papá lo que hizo Mateo… o lo guardas de *sorpresa?*"),
 ]
