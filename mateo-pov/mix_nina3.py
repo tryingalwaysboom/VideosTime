@@ -39,7 +39,7 @@ def main(out):
     mwav = os.path.join(TMP, "musica_duck.wav"); c0, c1 = S("G07") + .9, S("G08") - .2
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", n3("musica"), "-i", vwav, "-i", n2("lluvia"), "-filter_complex",
                     f"[0:a]aresample=48000,atrim=0:{TOTAL:.2f},loudnorm=I=-27:TP=-8,aresample=48000,aformat=channel_layouts=mono,"
-                    f"afade=t=out:st={TOTAL - 3.0:.2f}:d=3.0[m0];"
+                    f"afade=t=out:st={TOTAL - .06:.2f}:d=0.06[m0];"
                     f"[1:a]apad,atrim=0:{TOTAL:.2f}[key];[m0][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[mus];"
                     f"[2:a]aresample=48000,aformat=channel_layouts=mono,loudnorm=I=-34:TP=-9,aresample=48000,atrim=0:{c1 - c0:.2f},afade=t=in:d=0.4,afade=t=out:st={c1 - c0 - .6:.2f}:d=0.6,adelay={int(c0 * 1000)},apad,atrim=0:{TOTAL:.2f},volume=0[ll];"
                     "[mus][ll]amix=inputs=2:normalize=0[mm]",
