@@ -1,0 +1,31 @@
+# Serie «La niña que escribía en vez de hablar» P4 (ganó «Lo denuncio»).
+# N=Blue (narradora, madre), H=Denisse (hija), X=Daniela Cute (la otra niña de la nota). Sin nombres.
+VOCES = {"N": "xYrwTY3IRh6VBodoZUNN", "H": "JLjbyFxQ9y50fnjDTvoD", "X": "tTdCI0IDTgFa2iLQiWu4"}
+LINEAS = [
+ ("G01","N","[tense] Pones la denuncia. Y a la mañana siguiente, tu puerta amanece así.",
+  "Pones la *denuncia.* Y a la mañana siguiente, tu *puerta* amanece *así.*"),
+ ("G02","N","[shocked] «Mentirosas». En rojo. Con el mismo rotulador.",
+  "*MENTIROSAS.* En *rojo.* Con el *mismo* rotulador."),
+ ("G03","H","[whispering, scared] Mamá… ¿eso lo han escrito por mí?",
+  "Mamá… ¿eso lo han escrito por *mí?*"),
+ ("G04","N","[sad] Te echan del grupo de madres del cole. Nadie te saluda en la puerta. Hasta en la panadería te miran raro.",
+  "Te echan del *grupo* de madres del cole. Nadie te *saluda* en la puerta. Hasta en la *panadería* te miran *raro.*"),
+ ("G05","N","[softly] Y tú… ¿denunciarías aunque te quedaras sola? Dímelo abajo.",
+  "Y tú… ¿denunciarías aunque te quedaras *sola?* Dímelo *abajo.*"),
+ ("G06","N","[tense] Esa tarde, alguien deja un sobre en tu buzón.",
+  "Esa tarde, alguien deja un *sobre* en tu *buzón.*"),
+ ("G07","N","[slowly] Dentro hay una nota. Con letra de niña.",
+  "Dentro hay una *nota.* Con letra de *niña.*"),
+ ("G08","X","[whispering, scared] A mí también me escriben «no». Pero tengo miedo de decirlo.",
+  "A mí *también* me escriben *NO.* Pero tengo *miedo* de decirlo."),
+ ("G09","N","[tense] No tiene nombre. Solo una pegatina. Una estrella dorada. Las que reparte la maestra.",
+  "No tiene *nombre.* Solo una *pegatina.* Una *estrella* dorada. Las que reparte la *maestra.*"),
+ ("G10","N","[emotional] Tu hija la lee. Y escribe algo debajo.",
+  "Tu hija la *lee.* Y escribe algo *debajo.*"),
+ ("G11","H","[softly, emotional] No estás sola. Yo tampoco lo estoy ya.",
+  "No estás *sola.* Yo tampoco lo estoy *ya.*"),
+ ("G12","N","[tense] Ya no es solo tu hija. Hay otra niña. Y no sabes quién es.",
+  "Ya no es solo tu *hija.* Hay *otra* niña. Y no sabes *quién* es."),
+ ("G13","N","[tense] ¿Llevas la nota a la policía, aunque esa niña se asuste? ¿O esperas a que ella se atreva a hablar?",
+  "¿Llevas la nota a la *policía,* aunque esa niña se *asuste?* ¿O *esperas* a que ella se atreva a *hablar?*"),
+]
