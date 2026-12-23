@@ -25,7 +25,7 @@ F_BAL = os.path.join(HERE, "fonts", "Baloo2-ExtraBold.ttf")  # rótulos de la ba
 NAVY = (44, 36, 78)
 
 # pausas entre frases (respiración dramática donde hace falta)
-R.GAP.update({"F01": .12, "F02": .35, "F03": .35, "F04": .4, "F05": .35, "F06": .35, "F07": .4, "F08": .35, "F09": .4, "F10": .4, "F11": .35, "F12": .4, "F13": .35, "F14": .35, "F15": .5, "F16": .35, "F17": .35, "F18": .6, "F19": .5})
+R.GAP.update({"F01": .04, "F02": .35, "F03": .35, "F04": .4, "F05": .35, "F06": .35, "F07": .4, "F08": .35, "F09": .4, "F10": .4, "F11": .35, "F12": .4, "F13": .35, "F14": .35, "F15": .5, "F16": .35, "F17": .35, "F18": .6, "F19": .5})
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}
 R.TOTAL = math.ceil(R.TL['F19'][1] + .1)   # segundos enteros
