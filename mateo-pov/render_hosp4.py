@@ -559,13 +559,46 @@ tFin = S("F19") - .1
 tOpA = t_("F19", "hijo") - .1; tOpB = t_("F19", "eligen") - .1
 
 # ---------------------------------------------------------------- escenas
+RECAP_FIN = 2.4
+def recap(c, T):
+    """ELIGIERON: las 2 opciones de la parte 3 y se destaca la ganadora"""
+    if T >= RECAP_FIN: return
+    out = ease(clamp((T - RECAP_FIN + .3) / .3))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rectangle((0, 0, W, H), fill=(15, 20, 45, int(228 * (1 - out))))
+    k0 = popscale(T, 0, .3)
+    text(d, (540, 560), "ELIGIERON:", 110 * max(k0, .01), YEL, stroke=8)
+    win = ease(clamp((T - .9) / .35))
+    for i, (L_, txt, col) in enumerate((("A", "ENTRAS TÚ", AZ), ("B", "ENTRA TU HIJO", VERDE))):
+        k = popscale(T, .2 + i * .2, .3)
+        if k <= .02: continue
+        y = 780 + i * 230; ganadora = i == 1
+        sc = k * (1 + .12 * win if ganadora else 1 - .12 * win)
+        w2, h2 = 430 * sc, 95 * sc
+        fill = col if (ganadora or win < .5) else (90, 95, 110)
+        d.rounded_rectangle((540 - w2, y - h2, 540 + w2, y + h2), 50 * sc, fill=fill, outline=WHITE, width=8)
+        d.ellipse((540 - w2 + 20 * sc, y - 65 * sc, 540 - w2 + 150 * sc, y + 65 * sc), fill=WHITE)
+        d.text((540 - w2 + 85 * sc, y), L_, font=font(F_BAL, int(80 * sc)), fill=fill, anchor="mm")
+        d.text((540 + 60 * sc, y), txt, font=font(F_BAL, int(66 * sc)), fill=WHITE, anchor="mm")
+        if ganadora and win > .3:
+            r = 60 * win; cx_, cy_ = 540 + w2 - 10, y - h2 + 10
+            d.ellipse((cx_ - r, cy_ - r, cx_ + r, cy_ + r), fill=YEL, outline=WHITE, width=6)
+            d.line([(cx_ - r * .45, cy_), (cx_ - r * .1, cy_ + r * .4), (cx_ + r * .5, cy_ - r * .35)], fill=NAVY, width=max(4, int(14 * win)))
+        if not ganadora and win > .5:
+            d.line((540 - w2 + 40, y, 540 + w2 - 40, y), fill=(230, 80, 80), width=10)
+    if out > 0: lay.putalpha(lay.getchannel("A").point(lambda a_: int(a_ * (1 - out))))
+    c.alpha_composite(lay)
+
 def sc_gancho(T):
+    c = _gancho(T); recap(c, T); return c
+
+def _gancho(T):
     if T < tEnorme1 - .35:
         c = pasillo(T, 1.25, .5)
         k = ease(clamp(T / 1.2))
         d = ImageDraw.Draw(c); d.rectangle((380 - 200 * k, 770, 700 + 200 * k, 1460), fill=(240, 250, 255))
         nino_bata(c, "timido", 540, 1120 + 120 * (1 - k), .9 + .1 * k, T)
-        etiqueta(c, T, .05, "ENTRÓ ÉL", 540, 410, AZ, WHITE, 60)
+        etiqueta(c, T, RECAP_FIN - .25, "ENTRÓ ÉL", 540, 410, AZ, WHITE, 60)
         return c
     c = sala_nicu(T, 1.0).filter(ImageFilter.GaussianBlur(6))
     nino_bata(c, "neutral", 540, 1060, 1.1, T)
