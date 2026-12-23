@@ -1,1 +1,1 @@
-punto_ciego/voz.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/IelGL6A8XJqd9TTtIQ1G/ITTVxZSTqBBc428KAFnZ/content.mp3?Expires=1798164000&KeyName=assets-cdn-key-1&Signature=k8zZXUq1jFAU9ZeIpw0To8SHcs4=
+punto_ciego/voz_lily.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/xYzYZgpaMjQMzl2OIB5U/8EPVokzAWr5vWx7bIocG/content.mp3?Expires=1798218000&KeyName=assets-cdn-key-1&Signature=Ptf-SxWwHA01uVZdm0xwwuOYDk8=
