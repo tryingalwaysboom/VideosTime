@@ -25,7 +25,7 @@ F_BAL = os.path.join(HERE, "fonts", "Baloo2-ExtraBold.ttf")  # rótulos de la ba
 NAVY = (44, 36, 78)
 
 # pausas entre frases (respiración dramática donde hace falta)
-R.GAP.update({"F02": .35, "F03": .35, "F04": .4, "F05": .35, "F06": .35, "F07": .4, "F08": .35, "F09": .4, "F10": .4, "F11": .35, "F12": .4, "F13": .35, "F14": .35, "F15": .5, "F16": .35, "F17": .35, "F18": .6, "F19": .5})
+R.GAP.update({"F01": .12, "F02": .35, "F03": .35, "F04": .4, "F05": .35, "F06": .35, "F07": .4, "F08": .35, "F09": .4, "F10": .4, "F11": .35, "F12": .4, "F13": .35, "F14": .35, "F15": .5, "F16": .35, "F17": .35, "F18": .6, "F19": .5})
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}
 R.TOTAL = math.ceil(R.TL['F19'][1] + .1)   # segundos enteros
@@ -256,8 +256,9 @@ def hola(c, cx, cy, sz, T=0, t0=-9, t1=-8, col=ROJOC, ancho=None, huevo=True, ma
 
 # ---------------------------------------------------------------- barra superior propia
 def draw_hud(c, T):
-    if T >= tFin - .3: return
-    k = ease(T / .3) if T < .3 else 1
+    if T >= tFin - .3 or T < RECAP_FIN - .1: return
+    T0 = T - RECAP_FIN + .1
+    k = ease(T0 / .3) if T0 < .3 else 1
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     y0 = 150 - 300 * (1 - k)
     d.rounded_rectangle((36, y0, 1044, y0 + 190), 36, fill=(255, 255, 255, 242), outline=(70, 140, 200), width=6)
@@ -513,8 +514,9 @@ def confeti(c, T, t0, n=40):
 
 # ---------------------------------------------------------------- barra superior (PARTE 4)
 def draw_hud(c, T):
-    if T >= tFin - .3: return
-    k = ease(T / .3) if T < .3 else 1
+    if T >= tFin - .3 or T < RECAP_FIN - .1: return
+    T0 = T - RECAP_FIN + .1
+    k = ease(T0 / .3) if T0 < .3 else 1
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     y0 = 150 - 300 * (1 - k)
     d.rounded_rectangle((36, y0, 1044, y0 + 190), 36, fill=(255, 255, 255, 242), outline=(70, 140, 200), width=6)
@@ -559,7 +561,7 @@ tFin = S("F19") - .1
 tOpA = t_("F19", "hijo") - .1; tOpB = t_("F19", "eligen") - .1
 
 # ---------------------------------------------------------------- escenas
-RECAP_FIN = 2.4
+RECAP_FIN = S("F01") + .1
 def recap(c, T):
     """ELIGIERON: las 2 opciones de la parte 3 y se destaca la ganadora"""
     if T >= RECAP_FIN: return
@@ -567,10 +569,10 @@ def recap(c, T):
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.rectangle((0, 0, W, H), fill=(15, 20, 45, int(228 * (1 - out))))
     k0 = popscale(T, 0, .3)
-    text(d, (540, 560), "ELIGIERON:", 110 * max(k0, .01), YEL, stroke=8)
-    win = ease(clamp((T - .9) / .35))
+    text(d, (540, 560), "GANÓ LA B:", 110 * max(k0, .01), YEL, stroke=8)
+    win = ease(clamp((T - t_("F00", "B.") + .05) / .25))
     for i, (L_, txt, col) in enumerate((("A", "ENTRAS TÚ", AZ), ("B", "ENTRA TU HIJO", VERDE))):
-        k = popscale(T, .2 + i * .2, .3)
+        k = popscale(T, .05 + i * .1, .25)
         if k <= .02: continue
         y = 780 + i * 230; ganadora = i == 1
         sc = k * (1 + .12 * win if ganadora else 1 - .12 * win)
@@ -595,7 +597,7 @@ def sc_gancho(T):
 def _gancho(T):
     if T < tEnorme1 - .35:
         c = pasillo(T, 1.25, .5)
-        k = ease(clamp(T / 1.2))
+        k = ease(clamp((T - RECAP_FIN) / 1.0))
         d = ImageDraw.Draw(c); d.rectangle((380 - 200 * k, 770, 700 + 200 * k, 1460), fill=(240, 250, 255))
         nino_bata(c, "timido", 540, 1120 + 120 * (1 - k), .9 + .1 * k, T)
         etiqueta(c, T, RECAP_FIN - .25, "ENTRÓ ÉL", 540, 410, AZ, WHITE, 60)

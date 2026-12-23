@@ -1,6 +1,7 @@
 # «La lista del hospital» P4 (ganó: entra tu hijo). N=Lily, K=Daniela (mi hijo), Q=Fatima (enfermera).
 VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "Q": "Gv4qRuow0ThL6P26RNii"}
 LINEAS = [
+ ("F00","N","Ganó la B.", "Ganó la *B.*"),
  ("F01","N","[emotional] Entró él. Con una bata que le quedaba enorme y su hoja en la mano.", "Entró *él.* Con una bata que le quedaba *enorme* y su hoja en la *mano.*"),
  ("F02","Q","[gentle, whispering] Solo con un dedito, ¿sí? Por este agujerito.", "Solo con un *dedito,* ¿sí? Por este *agujerito.*"),
  ("F03","N","Era la primera vez que lo veía de cerca. Tan chiquito que cabía en dos manos.", "Era la primera vez que lo veía de *cerca.* Tan *chiquito* que cabía en dos *manos.*"),
