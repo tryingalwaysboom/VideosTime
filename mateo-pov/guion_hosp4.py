@@ -8,7 +8,7 @@ LINEAS = [
  ("F05","N","Metió el dedo… y el bebé se lo agarró. Fuerte.", "Metió el *dedo…* y el bebé se lo *agarró.* *Fuerte.*"),
  ("F06","K","[whispering, emotional] Mamá… ¡no me suelta!", "Mamá… ¡no me *suelta!*"),
  ("F07","N","Entonces desdobló la hoja. Y por primera vez, no se la leyó nadie. La leyó él.", "Entonces desdobló la *hoja.* Y por primera vez, no se la leyó *nadie.* La leyó *él.*"),
- ("F08","K","[slowly, sounding out each syllable] Fu… e… rrr… te. ¡Fuerte!", "*Fu…* *e…* *rrr…* *te.* ¡*Fuerte!*"),
+ ("F08","K","[slowly, sounding out each syllable] Fu… e… rrr… te. ¡Fuerte!", "*Fu…* *e…* *rrr…* *te.* *¡Fuerte!*"),
  ("F09","N","La R le costó. Le dije que sonara como un motorcito: rrrr.", "La *R* le costó. Le dije que sonara como un *motorcito:* *rrrr.*"),
  ("F10","N","A las tres, se llevaron la incubadora al quirófano.", "A las *tres,* se llevaron la incubadora al *quirófano.*"),
  ("F11","N","Cuatro horas en el pasillo. Él no soltó la hoja ni un segundo.", "*Cuatro* horas en el pasillo. Él no soltó la hoja ni un *segundo.*"),
