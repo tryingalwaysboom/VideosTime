@@ -631,33 +631,46 @@ def sc3(T):
     tag_amarillo(c, T, "¿CÓMO SE LLAMARÁ?", tNombre - .3)
     return c
 
-COMENTS = [("mamá de Sofi", "Matías", (236, 120, 160), "M"), ("Carmen R.", "Julián", (90, 150, 230), "C"), ("abuela_tere", "Nombre: BETO", (120, 190, 120), "A")]
+COMENTS = [("mamá de Sofi 🌸", "Matías porfa", (236, 120, 160), "M", 128), ("Carmen R.", "Julián", (90, 150, 230), "C", 96), ("abuela_tere", "Nombre: BETO", (120, 190, 120), "A", 74)]
 def corazon_linea(d, cx, cy, r, col, w=5):
     pts = [(cx + r * 16 * math.sin(t) ** 3 / 17, cy - r * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17) for t in np.linspace(0, 2 * PI_, 60)]
     d.line(pts + [pts[0]], fill=col, width=w, joint="curve")
+def no_me_gusta(d, cx, cy, col, w=5):
+    """pulgar hacia abajo en línea, como el icono de TikTok"""
+    d.rounded_rectangle((cx - 26, cy - 26, cx + 10, cy + 6), 8, outline=col, width=w)
+    d.line([(cx + 10, cy - 24), (cx + 22, cy - 24), (cx + 22, cy + 4), (cx + 10, cy + 4)], fill=col, width=w)
+    d.line([(cx - 8, cy + 6), (cx - 4, cy + 26), (cx + 4, cy + 26), (cx + 4, cy + 6)], fill=col, width=w)
+GRIS_TT = (150, 150, 158)
 def comentarios(c, T, t0):
-    """panel de comentarios como el de TikTok: avatar, usuario gris, texto, 'Responder' y corazón que se llena"""
+    """sección de comentarios igual que TikTok: avatar, usuario en gris, comentario, 'X min  Responder', corazón con número y no me gusta"""
     k = ease(clamp((T - t0) / .4))
     if k <= 0: return
-    y0 = 1060 + 400 * (1 - k)
+    y0 = 1030 + 420 * (1 - k)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((40, y0, 1040, y0 + 470), 40, fill=(255, 255, 255, 250))
-    for i, (user, txt, col, ini) in enumerate(COMENTS):
+    d.rounded_rectangle((0, y0, W, y0 + 560), 36, fill=(255, 255, 255, 252))
+    d.rounded_rectangle((470, y0 + 16, 610, y0 + 26), 5, fill=(220, 220, 226))
+    fU, fT, fM, fN = font(F_UI, 36), font(F_UI, 50), font(F_UI, 32), font(F_UI, 30)
+    for i, (user, txt, col, ini, likes) in enumerate(COMENTS):
         ti = t0 + .25 + i * .45; u = ease(clamp((T - ti) / .3))
         if u <= 0: continue
-        y = y0 + 40 + i * 145 + 30 * (1 - u); al = int(255 * u)
-        d.ellipse((75, y, 175, y + 100), fill=col + (al,))
-        d.text((125, y + 50), ini, font=font(F_UI, 48), fill=(255, 255, 255, al), anchor="mm")
-        d.text((205, y + 18), user, font=font(F_UI, 34), fill=(140, 140, 150, al), anchor="lm")
-        d.text((205, y + 62), txt, font=font(F_UI, 46), fill=(25, 25, 30, al), anchor="lm")
-        d.text((205, y + 108), f"{i + 1} min    Responder", font=font(F_UI, 30), fill=(150, 150, 160, al), anchor="lm")
-        th = ti + .5; f = clamp((T - th) / .2)
-        hx, hy = 960, y + 55
+        y = y0 + 52 + i * 168 + 30 * (1 - u); al = int(255 * u)
+        d.ellipse((40, y, 140, y + 100), fill=col + (al,))
+        d.text((90, y + 50), ini, font=font(F_UI, 48), fill=(255, 255, 255, al), anchor="mm")
+        d.text((170, y + 16), user.replace(" 🌸", ""), font=fU, fill=GRIS_TT + (al,), anchor="lm")
+        d.text((170, y + 66), txt, font=fT, fill=(22, 22, 26, al), anchor="lm")
+        d.text((170, y + 120), f"{i * 3 + 2} min", font=fM, fill=GRIS_TT + (al,), anchor="lm")
+        d.text((300, y + 120), "Responder", font=fM, fill=(130, 130, 138, al), anchor="lm")
+        # corazón + número que sube (likes)
+        th = ti + .45; f = clamp((T - th) / .2)
+        hx, hy = 880, y + 48
         if f > 0:
             sc = 1 + .35 * math.sin(f * PI_) if f < 1 else 1
             corazon(d, hx, hy, 30 * sc, (240, 50, 80, al))
         else:
-            corazon_linea(d, hx, hy, 30, (150, 150, 160, al))
+            corazon_linea(d, hx, hy, 30, GRIS_TT + (al,))
+        n = int(likes * ease(clamp((T - th) / 1.2))) if f > 0 else 0
+        if n: d.text((hx, hy + 52), str(n), font=fN, fill=GRIS_TT + (al,), anchor="mm")
+        no_me_gusta(d, 990, hy, GRIS_TT + (al,))
     c.alpha_composite(lay)
 
 def sc4(T):
@@ -676,7 +689,7 @@ def sc4(T):
             d.text((560, 595), "con más", font=font(F_BAL, 54), fill=NAVY, anchor="mm")
             corazon(d, 715, 595, 28, (235, 60, 90))
     comentarios(c, T, tCor - .5)
-    tag_amarillo(c, T, "¡COMENTA TU NOMBRE!", tTuyo - .2, y=1610)
+    tag_amarillo(c, T, "¡COMENTA TU NOMBRE!", tTuyo - .2, y=1665)
     return c
 
 SCENES = [(0, sc1), (S("S02") - .12, sc2), (S("S03") - .12, sc3), (S("S04") - .12, sc4)]
