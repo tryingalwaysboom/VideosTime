@@ -601,7 +601,7 @@ R.draw_caption = lambda c, T: None     # como las portadas guía: sin subtítulo
 tShh = t_("S01", "Shhh…"); tSecreto = t_("S01", "secreto?")
 tParte = t_("S02", "parte"); tNadie = t_("S02", "nadie")
 tHerm = t_("S03", "hermanito…"); tNombre = t_("S03", "nombre.")
-tGana = t_("S04", "gana"); tCor = t_("S04", "corazones."); tTuyo = t_("S04", "¡Déjame")
+tGana = t_("S04", "gana"); tCor = t_("S04", "corazones"); tTuyo = t_("S04", "¡Déjame")
 tFin = TOTAL + 1
 
 def sc1(T):
@@ -631,26 +631,52 @@ def sc3(T):
     tag_amarillo(c, T, "¿CÓMO SE LLAMARÁ?", tNombre - .3)
     return c
 
+COMENTS = [("mamá de Sofi", "Matías", (236, 120, 160), "M"), ("Carmen R.", "Julián", (90, 150, 230), "C"), ("abuela_tere", "Nombre: BETO", (120, 190, 120), "A")]
+def corazon_linea(d, cx, cy, r, col, w=5):
+    pts = [(cx + r * 16 * math.sin(t) ** 3 / 17, cy - r * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17) for t in np.linspace(0, 2 * PI_, 60)]
+    d.line(pts + [pts[0]], fill=col, width=w, joint="curve")
+def comentarios(c, T, t0):
+    """panel de comentarios como el de TikTok: avatar, usuario gris, texto, 'Responder' y corazón que se llena"""
+    k = ease(clamp((T - t0) / .4))
+    if k <= 0: return
+    y0 = 1060 + 400 * (1 - k)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((40, y0, 1040, y0 + 470), 40, fill=(255, 255, 255, 250))
+    for i, (user, txt, col, ini) in enumerate(COMENTS):
+        ti = t0 + .25 + i * .45; u = ease(clamp((T - ti) / .3))
+        if u <= 0: continue
+        y = y0 + 40 + i * 145 + 30 * (1 - u); al = int(255 * u)
+        d.ellipse((75, y, 175, y + 100), fill=col + (al,))
+        d.text((125, y + 50), ini, font=font(F_UI, 48), fill=(255, 255, 255, al), anchor="mm")
+        d.text((205, y + 18), user, font=font(F_UI, 34), fill=(140, 140, 150, al), anchor="lm")
+        d.text((205, y + 62), txt, font=font(F_UI, 46), fill=(25, 25, 30, al), anchor="lm")
+        d.text((205, y + 108), f"{i + 1} min    Responder", font=font(F_UI, 30), fill=(150, 150, 160, al), anchor="lm")
+        th = ti + .5; f = clamp((T - th) / .2)
+        hx, hy = 960, y + 55
+        if f > 0:
+            sc = 1 + .35 * math.sin(f * PI_) if f < 1 else 1
+            corazon(d, hx, hy, 30 * sc, (240, 50, 80, al))
+        else:
+            corazon_linea(d, hx, hy, 30, (150, 150, 160, al))
+    c.alpha_composite(lay)
+
 def sc4(T):
     s0 = S("S04") - .12
     c = fondo(T, 3, 1.02)
     tag_rojo(c, T, "PARTE 4", 400, s0)
-    nino(c, "feliz_crayola", 540, 1010, .95, T)
-    if talk("S04", T): mouth(c, 540, 1010 + 56 * .95, T, True, int(26 * .95))
+    nino(c, "feliz_crayola", 540, 950, .8, T)
+    if talk("S04", T): mouth(c, 540, 950 + 56 * .8, T, True, int(26 * .8))
     d = ImageDraw.Draw(c)
     k = popscale(T, tGana - .2, .4)
     if k > .02:
-        d.rounded_rectangle((540 - 420 * k, 520, 540 + 420 * k, 690), 50, fill=WHITE, outline=(214, 58, 58), width=10)
+        d.rounded_rectangle((540 - 400 * k, 490, 540 + 400 * k, 640), 46, fill=WHITE, outline=(214, 58, 58), width=10)
         if k > .7:
-            d.ellipse((150, 545, 270, 665), fill=AZ); d.text((210, 605), "A", font=font(F_BAL, 86), fill=WHITE, anchor="mm")
-            d.text((590, 575), "gana el nombre", font=font(F_BAL, 56), fill=NAVY, anchor="mm")
-            d.text((560, 640), "con más", font=font(F_BAL, 56), fill=NAVY, anchor="mm")
-            corazon(d, 720, 640, 30, (235, 60, 90))
-    if T >= tCor - .2:
-        for i in range(6):
-            ph = ((T - tCor + .2) * .45 + i / 6) % 1
-            burbuja(c, 170 + (i % 2) * 740, 1250 - ph * 480, int(255 * min(1, (1 - ph) * 3, ph * 6)))
-    tag_amarillo(c, T, "¡COMENTA TU NOMBRE!", tTuyo - .2)
+            d.ellipse((165, 510, 275, 620), fill=VERDE); d.text((220, 565), "B", font=font(F_BAL, 80), fill=WHITE, anchor="mm")
+            d.text((590, 530), "gana el nombre", font=font(F_BAL, 54), fill=NAVY, anchor="mm")
+            d.text((560, 595), "con más", font=font(F_BAL, 54), fill=NAVY, anchor="mm")
+            corazon(d, 715, 595, 28, (235, 60, 90))
+    comentarios(c, T, tCor - .5)
+    tag_amarillo(c, T, "¡COMENTA TU NOMBRE!", tTuyo - .2, y=1610)
     return c
 
 SCENES = [(0, sc1), (S("S02") - .12, sc2), (S("S03") - .12, sc3), (S("S04") - .12, sc4)]
