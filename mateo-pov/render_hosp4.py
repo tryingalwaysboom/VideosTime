@@ -567,9 +567,8 @@ def recap(c, T):
     if T >= RECAP_FIN: return
     out = ease(clamp((T - RECAP_FIN + .3) / .3))
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    d.rectangle((0, 0, W, H), fill=(15, 20, 45, int(228 * (1 - out))))
     k0 = popscale(T, 0, .3)
-    text(d, (540, 560), "GANÓ LA B:", 110 * max(k0, .01), YEL, stroke=8)
+    text(d, (540, 430), "GANÓ LA B:", 110 * max(k0, .01), YEL, stroke=8)
     win = ease(clamp((T - t_("F00", "B.") + .05) / .25))
     for i, (L_, txt, col) in enumerate((("A", "ENTRAS TÚ", AZ), ("B", "ENTRA TU HIJO", VERDE))):
         k = popscale(T, .05 + i * .1, .25)
