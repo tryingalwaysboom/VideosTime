@@ -29,7 +29,7 @@ DIAS_FALTAN = 6; LETRAS_ON = "NADAPARAM"
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
 BASE = {f"L{i:02d}": .06 for i in range(2, 16)}; BASE.update({"L15": .12})
-FLEX = ("L14", "L15")                                   # día 20: el dilema llega antes del s 50; el aire va después
+FLEX = tuple(f"L{i:02d}" for i in range(2, 16))                 # sin pausas largas: el aire se reparte entre todas las frases
 COLA = .35
 R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L15"][1] - .1 + COLA
 OBJ = max(62.0, float(math.ceil(_fin)))                                                 # segundos enteros, sin relleno (guía, 26 nov)
