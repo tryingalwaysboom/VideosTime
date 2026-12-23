@@ -3513,9 +3513,6 @@ def dilemaA13(T, t0):
 @esc(T_O)
 def dilemaB13(T, t0):
     c = comedor(T, 14); nav(c, "timido", 540, 800, 1.1, T); plato_frente(c, 540, 800 + 790 * 1.1, 1.05, T); c = view(c, 540, 1000, 1.03 + .04 * u_(T, t0, 2)); _chips(c, T, voto=True); return c
-@esc(T_O + 1.8)
-def vota13(T, t0):
-    c = _mesa20().copy(); paste_rot(c, _mini20("B"), 540, 900, .5, -3); plato(c, 540, 1400 - 60 * abs(math.sin(T * 3)), .8, cubiertos=False); rotulo(c, "?", 540, 1400, 200, ORO, OL, 6 * math.sin(T * 5), k=pop(T, t0 + .1, .25)); c = view(c, 540, 1020, 1.04 + .04 * u_(T, t0, 2)); _chips(c, T, voto=True); return c
 # ---------------------------------------------------------------- L14 · guarda el truco (tarjeta-resumen) y mándaselo a quien le enseña a escribir
 T_MAND = WW("L14", "mándaselo")
 @esc(S("L14") - .12)
