@@ -83,9 +83,17 @@ def cuello(nx, ny, s):
     return Image.fromarray(np.dstack([rgbv[..., 2], rgbv[..., 1], rgbv[..., 0], a[..., 3]]).clip(0, 255).astype(np.uint8), "RGBA")
 
 def fondo(cx, col1, col2, T, cx0=540, cy0=900):
-    cx.set_source_rgba(*rgb(col1)); cx.paint(); cx.set_source_rgba(*rgb(col2)); r = 2600; ph = T * .5
-    for i in range(18):
-        a0 = ph + i * 2 * math.pi / 18; cx.move_to(cx0, cy0); cx.line_to(cx0 + r * math.cos(a0), cy0 + r * math.sin(a0)); cx.line_to(cx0 + r * math.cos(a0 + math.pi / 18), cy0 + r * math.sin(a0 + math.pi / 18)); cx.close_path(); cx.fill()
+    """Fondo tierno: degradado pastel, rayos muy suaves y lucecitas de Navidad desenfocadas que titilan."""
+    g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgba(0, *rgb(col1)); g.add_color_stop_rgba(1, *rgb(col2)); cx.set_source(g); cx.paint()
+    cx.set_source_rgba(1, 1, 1, .10); r = 2600; ph = T * .35
+    for i in range(14):
+        a0 = ph + i * 2 * math.pi / 14; cx.move_to(cx0, cy0); cx.line_to(cx0 + r * math.cos(a0), cy0 + r * math.sin(a0)); cx.line_to(cx0 + r * math.cos(a0 + math.pi / 14), cy0 + r * math.sin(a0 + math.pi / 14)); cx.close_path(); cx.fill()
+    rnd = __import__("random").Random(5); luces = [(255, 214, 120), (255, 150, 160), (150, 210, 255), (170, 235, 170)]
+    for i in range(26):
+        x, y, rr = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(14, 40); col = rnd.choice(luces)
+        a = .25 + .2 * math.sin(T * rnd.uniform(2, 5) + i)
+        rg = cairo.RadialGradient(x, y, 0, x, y, rr); rg.add_color_stop_rgba(0, *rgb(col, a)); rg.add_color_stop_rgba(1, *rgb(col, 0))
+        cx.set_source(rg); cx.arc(x, y, rr, 0, 2 * math.pi); cx.fill()
 
 def surf_to_pil(surf):
     a = np.ndarray((H, W, 4), np.uint8, surf.get_data())
@@ -108,51 +116,134 @@ def num(c, txt, x, y, size, col, k=1.0, rot=0, alpha=1.0):
     c.alpha_composite(im, (int(x - im.width / 2), int(y - im.height / 2)))
 
 # ------------------------------------------------------------ coreografía
-PAL = [((255, 205, 50), (255, 180, 30)), ((255, 92, 150), (240, 60, 125)), ((70, 190, 240), (40, 160, 225)), ((120, 210, 100), (88, 186, 76)), ((170, 110, 240), (145, 85, 225))]
+PAL = [((255, 232, 160), (255, 205, 120)), ((255, 196, 214), (250, 160, 190)), ((190, 228, 255), (150, 205, 245)), ((200, 238, 196), (160, 220, 160)), ((222, 205, 255), (190, 170, 245))]
 BLANCO, AMARILLO, ROJO = (255, 255, 255), (255, 236, 90), (255, 92, 92)
 
+GOLD = (255, 196, 40)
 def pulso(T):
-    """Salta en cada golpe fuerte (negras 4, 6, … 14 y cada negra del final) y cae rápido."""
+    """Salta en cada golpe fuerte y cae rápido (para empujones de cámara y destellos)."""
     b = beat(T)
     if b < 4: k = math.floor(b)
-    elif b < 16: k = 4 + math.floor((b - 4) / 2) * 2
+    elif b < 12: k = 4 + math.floor((b - 4) / 2) * 2
+    elif b < 14: k = 12 if b < 13.5 else 12
+    elif b < 16: k = math.floor(b)
     else: k = math.floor(b * 2) / 2
     return math.exp(-(b - k) * BT * 10)
 
+def _snap(f):
+    """Movimiento seco que llega en ~70 ms con un pequeño rebote (para que el golpe se note)."""
+    u = clamp(f * BT / .085); return 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2 if u < 1 else 1.
 def gesto(b):
-    """+1 = mano del 6 arriba, −1 = mano del 7 arriba. Cambia en cada negra; al final en corcheas."""
-    if 4 <= b < 14: return math.cos(math.pi * (b - 4))
-    if b >= 16: return math.cos(2 * math.pi * (b - 16))
-    return 0.
+    """+1 = mano del 6 arriba, −1 = mano del 7 arriba. Cambia seco en cada negra; al final en corcheas."""
+    if 4 <= b < 12: q = b - 4
+    elif b >= 16: q = (b - 16) * 2
+    else: return 0.
+    k = math.floor(q); cur = 1 if k % 2 == 0 else -1; prev = -cur if k > 0 else 0
+    return prev + (cur - prev) * _snap(q - k)
 
+@lru_cache(None)
+def tira_digitos(size):
+    """Tira vertical 6-7-8-9-0-1-2-3-4-5-6-7 para el rodillo tipo tragaperras."""
+    seq = "678901234567"; ims = [numero_img(ch, size, AMARILLO) for ch in seq]
+    cw = max(i.width for i in ims); ch_ = int(size * 1.05)
+    tira = Image.new("RGBA", (cw, ch_ * len(seq)), (0, 0, 0, 0))
+    for j, im in enumerate(ims): tira.alpha_composite(im, ((cw - im.width) // 2, j * ch_ + (ch_ - im.height) // 2))
+    return tira, ch_
+def rodillo(c, x, y, size, pos, vel, oro=0.):
+    tira, ch_ = tira_digitos(size); off = int(pos * ch_)
+    ven = tira.crop((0, off, tira.width, off + ch_))
+    if vel > .5:                                                   # desenfoque de movimiento vertical según la velocidad
+        n = int(min(28, vel * 2.5)); a = np.array(ven).astype(np.float32); acc = np.zeros_like(a)
+        for j in range(n): acc += np.roll(a, j - n // 2, axis=0)
+        ven = Image.fromarray((acc / n).astype(np.uint8), "RGBA")
+    if oro > 0:
+        ven2 = numero_img("7", size, GOLD); ven.alpha_composite(Image.new("RGBA", ven.size, (0, 0, 0, 0)))
+        if oro >= 1: ven = Image.new("RGBA", (tira.width, ch_), (0, 0, 0, 0)); ven.alpha_composite(ven2, ((tira.width - ven2.width) // 2, (ch_ - ven2.height) // 2))
+    d = ImageDraw.Draw(c); wv, hv = ven.width * .5 + 18, ch_ * .5 + 6              # ventana de tragaperras
+    d.rounded_rectangle((x - wv - 10, y - hv - 10, x + wv + 10, y + hv + 10), 34, fill=GOLD)
+    d.rounded_rectangle((x - wv, y - hv, x + wv, y + hv), 26, fill=(30, 24, 52))
+    c.alpha_composite(ven, (int(x - ven.width / 2), int(y - ch_ / 2 + size * .1)))
+    sh = Image.new("RGBA", (int(2 * wv), 70), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
+    for j in range(70): ds.line((0, j, sh.width, j), fill=(30, 24, 52, int(230 * (1 - j / 70))))
+    c.alpha_composite(sh, (int(x - wv), int(y - hv))); c.alpha_composite(sh.transpose(Image.FLIP_TOP_BOTTOM), (int(x - wv), int(y + hv - 70)))
+
+def brillo(c, x, y, r, a, col=(255, 230, 120)):
+    if a <= 0: return
+    g = Image.new("RGBA", (W // 4, H // 4), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    d.ellipse((x / 4 - r / 4, y / 4 - r / 4, x / 4 + r / 4, y / 4 + r / 4), fill=col + (int(200 * a),))
+    from PIL import ImageFilter
+    c.alpha_composite(g.filter(ImageFilter.GaussianBlur(r / 12)).resize((W, H), Image.BILINEAR))
+
+def onda(c, x, y, t, col=(255, 255, 255)):
+    """Anillo de choque que se expande desde el impacto."""
+    if not 0 <= t < .5: return
+    u = ease(t / .5); r = 80 + 900 * u; w = int(40 * (1 - u)) + 2; d = ImageDraw.Draw(c)
+    d.ellipse((x - r, y - r * .9, x + r, y + r * .9), outline=col + (int(255 * (1 - u)),), width=w)
+
+def confeti(c, x, y, t, n=70, seed=7):
+    if t < 0 or t > 2.2: return
+    rnd = __import__("random").Random(seed); d = ImageDraw.Draw(c)
+    cols = [(255, 214, 64), (226, 72, 59), (63, 127, 208), (90, 200, 120), (255, 255, 255), (255, 120, 190)]
+    for i in range(n):
+        a = rnd.uniform(-math.pi, 0) if i % 3 else rnd.uniform(-math.pi * 1.1, .1); v = rnd.uniform(900, 2200)
+        px = x + math.cos(a) * v * t; py = y + math.sin(a) * v * t + 1600 * t * t
+        if not (-40 < px < W + 40 and -40 < py < H + 40): continue
+        sz = rnd.uniform(14, 26); rot = t * rnd.uniform(6, 14) + i; cs, sn = math.cos(rot), math.sin(rot); hw, hh = sz, sz * .45 * abs(math.cos(rot * 1.7)) + 3
+        pts = [(px + cs * dx - sn * dy, py + sn * dx + cs * dy) for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))]
+        d.polygon(pts, fill=rnd.choice(cols))
+
+def corazones(c, x, y, t, n=7):
+    if t < .15: return
+    rnd = __import__("random").Random(3); d = ImageDraw.Draw(c)
+    for i in range(n):
+        t0 = .15 + i * .14; u = t - t0
+        if u < 0 or u > 1.6: continue
+        px = x + rnd.uniform(-260, 260) + 30 * math.sin(u * 5 + i); py = y - 20 - 240 * u; r = rnd.uniform(22, 34) * min(1, u * 5)
+        a = int(235 * clamp(1.6 - u)); col = rnd.choice([(255, 110, 140), (255, 150, 170), (240, 80, 110)]) + (a,)
+        lay = Image.new("RGBA", (int(4 * r), int(4 * r)), (0, 0, 0, 0)); dl = ImageDraw.Draw(lay); q = r
+        dl.ellipse((q * .2, q * .4, q * 2.0, q * 2.2), fill=col); dl.ellipse((q * 1.8, q * .4, q * 3.6, q * 2.2), fill=col)
+        dl.polygon([(q * .3, q * 1.6), (q * 3.5, q * 1.6), (q * 1.9, q * 3.6)], fill=col)
+        c.alpha_composite(lay, (int(px - 1.9 * q), int(py - 1.9 * q)))
+
+def temblor(c, T, golpes):
+    t = min([T - g for g in golpes if T >= g] or [9]); a = 14 * math.exp(-t * 12)
+    if a < .6: return c
+    dx, dy = int(a * math.sin(T * 97)), int(a * math.cos(T * 83))
+    out = Image.new("RGBA", (W, H)); out.paste(c.resize((W + 50, H + 90), Image.BILINEAR), (-25 + dx, -45 + dy)); return out
+
+B_ROLL0, B_LAND = 12.5, 14.0                                     # el rodillo gira de la negra 12,5 a la 14 (golpe)
 def frame(T):
     b = beat(T); pb = pulso(T)
-    sec = 0 if b < 4 else (1 if b < 14 else (2 if b < 16 else 3))
+    sec = 0 if b < 4 else (1 if b < 12 else (2 if b < B_LAND else (3 if b < 16 else 4)))
     if sec == 1:
-        i = int((b - 4) // 2); s, ny = [(.80, 1250), (.92, 1190), (.84, 1230), (.96, 1170), (.82, 1240)][i % 5]; col1, col2 = PAL[i % 5]
+        i = int((b - 4) // 2); s, ny = [(.80, 1250), (.92, 1190), (.84, 1230), (.96, 1170)][i % 4]; col1, col2 = PAL[i % 4]
     elif sec == 0: s, ny, (col1, col2) = .76 + .015 * b, 1300, PAL[4]
-    elif sec == 2: s, ny, (col1, col2) = .86, 1250, PAL[2]
-    else: s, ny, (col1, col2) = .86, 1230, PAL[0]
+    elif sec == 2: s, ny = .74 + .04 * (b - 12), 1330; col1, col2 = ((52, 58, 110), (88, 70, 140))
+    elif sec == 3: s, ny, (col1, col2) = .82, 1300, PAL[0]
+    else: s, ny, (col1, col2) = .84, 1250, PAL[1 if int(b * 2) % 2 else 0]
     s = round(s * (1 + .05 * pb), 2)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cx = cairo.Context(surf)
-    fondo(cx, col1, col2, T)
+    fondo(cx, col1, col2, T * (3 if sec == 2 else 1))
     bounce = abs(math.sin(math.pi * b)); sq = math.exp(-(b % 1) * 6)
-    nx = 540 + (12 * math.sin(math.pi * b) if sec != 2 else 0); nyb = ny + 30 * (1 - bounce) * s
+    nx = 540 + (12 * math.sin(math.pi * b) if sec not in (2,) else 4 * math.sin(T * 60)); nyb = ny + 30 * (1 - bounce) * s
     g = gesto(b)
     manos = {}
     for lado in (-1, 1):                                        # lado −1 = mano del 6 (izquierda de pantalla)
         sh = (nx + lado * 196 * s, nyb + 100 * s); el = (nx + lado * 262 * s, nyb + 400 * s)
         if sec == 0: dy = 30 * math.sin(math.pi * b + lado)
-        elif sec == 2: dy = -40
+        elif sec == 2: dy = 10 + 8 * math.sin(T * 70 + lado)    # tiembla de nervios
+        elif sec == 3:                                          # ¡brazos arriba en el golpe!
+            u = _snap(b - B_LAND); dy = -600 * u + 14 * math.sin(T * 30 + lado); el = (nx + lado * (262 + 90 * u) * s, nyb + (400 - 260 * u) * s)
         else: dy = (-g if lado < 0 else g) * 150
-        wr = (nx + lado * 335 * s, nyb + (340 + dy) * s)
+        wr = (nx + lado * (335 + (40 * _snap(b - B_LAND) if sec == 3 else 0)) * s, nyb + (340 + dy) * s)
         manos[lado] = (sh, el, wr)
     torso(cx, nx, nyb, s, sq)
     for lado in (-1, 1):
         sh, el, wr = manos[lado]; brazo(cx, sh, el, wr, s); mano_palma(cx, wr[0] + lado * 50 * s, wr[1] + 2 * s, s * 1.2, lado)
     c = surf_to_pil(surf)
-    kind = "nav_travieso" if sec == 0 else ("nav_susto" if sec == 2 else "nav_feliz")
-    hd = cabeza(kind, s); tilt = -g * 9 if sec in (1, 3) else 4 * math.sin(math.pi * b)
+    kind = {0: "nav_travieso", 2: "nav_susto"}.get(sec, "nav_feliz")
+    if sec == 3 and b >= 15: kind = "nav_timido"                         # se pone tímido y orgulloso: ternura
+    hd = cabeza(kind, s); tilt = -g * 9 if sec in (1, 4) else (0 if sec == 2 else 4 * math.sin(math.pi * b))
     hw_, hh_ = hd.size; hd = hd.rotate(tilt, resample=Image.BICUBIC, expand=True)
     c.alpha_composite(hd, (int(nx - hd.width / 2), int(nyb + 22 * s - hh_ / 2 - hd.height / 2)))
     c.alpha_composite(cuello(nx, nyb, s))
@@ -160,27 +251,44 @@ def frame(T):
     if sec == 0:                                                # «2026» cifra a cifra, una por negra
         for i, ch in enumerate("2026"):
             if b >= i:
-                u = (b - i) * BT / .14; k = 1 + .6 * (1 - ease(u))
+                u = (b - i) * BT / .12; k = 1 + .7 * (1 - ease(u))
                 num(c, ch, 240 + i * 200, 640, 270, AMARILLO if ch == "6" else BLANCO, k=k, rot=-6 + 4 * i, alpha=clamp(u * 2))
-    elif sec in (1, 3):                                         # el 6 va en la palma izquierda y el 7 en la derecha: balanza
+    elif sec in (1, 4):                                         # balanza: el 6 a la izquierda, el 7 a la derecha
         up6 = (g + 1) / 2
         for ch, (x, y), up, col, lado in (("6", L, up6, BLANCO, -1), ("7", Rr, 1 - up6, AMARILLO, 1)):
-            k = .78 + .5 * up + .15 * pb
+            k = .74 + .58 * up + .12 * pb
             base = 330 * min(s, .86); sz = base * k; hw = sz * .3
-            xx = nx + lado * max(abs(x + lado * 80 * s - nx), 175 * s + hw)            # nunca encima de la cara
-            xx = min(max(xx, 40 + hw), 925 - hw)                                      # zona segura (botones a la derecha)
-            yy = min(y - 120 * s - 120 * k, nyb - 40 * s - sz * .3)                  # siempre por encima de los hombros
+            xx = nx + lado * max(abs(x + lado * 80 * s - nx), 175 * s + hw)
+            xx = min(max(xx, 40 + hw), 925 - hw)
+            yy = min(y - 120 * s - 120 * k, nyb - 40 * s - sz * .3)
             num(c, ch, xx, yy, base, col, k=k, rot=-lado * 10 * (2 * up - 1))
-        if sec == 3:
-            u = (b - 16) * BT / .18
-            num(c, "2027", 540, 600, 230, BLANCO, k=1 + .6 * (1 - ease(u)) + .08 * pb, alpha=clamp(u * 2))
-    else:                                                       # 2026 → 2027: el 6 sale volando y cae el 7
-        num(c, "202", 420, 640, 270, BLANCO)
-        u = (b - 14) * BT / .25
-        num(c, "6", 790 + 420 * ease(u), 640 + 120 * ease(u), 270, AMARILLO, alpha=clamp(1 - u), rot=-60 * ease(u))
-        v = (b - 15) * BT / .14
-        if v > 0: num(c, "7", 790, 640 - 420 * (1 - ease(v)), 270, ROJO, k=1 + .25 * (1 - ease(v)), alpha=clamp(v * 3))
-    if pb > .35: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(45 * (pb - .35)))))
+        if sec == 4:
+            brillo(c, 540, 600, 420, .25 + .25 * pulso(T), GOLD)
+            num(c, "2027", 540, 600, 240, GOLD, k=1 + .12 * pulso(T), rot=3 * math.sin(math.pi * b))
+    elif sec == 2:                                              # «2026» gigante: el 6 vibra… y el rodillo empieza a girar
+        k_in = 1 + .5 * (1 - ease((b - 12) * BT / .12))
+        num(c, "202", 372, 700, 300, BLANCO, k=k_in)
+        if b < B_ROLL0:
+            brillo(c, 792, 700, 340, .3 + .2 * math.sin(T * 40))
+            num(c, "6", 792 + 6 * math.sin(T * 90), 700, 300, AMARILLO, k=k_in * (1 + .06 * math.sin(T * 50)))
+        else:
+            u = (b - B_ROLL0) / (B_LAND - B_ROLL0)            # 0→1 hasta el golpe: acelera y frena en el 7
+            pos = 11 * (1 - (1 - u) ** 2.4); vel = 11 * 2.4 * (1 - u) ** 1.4 / ((B_LAND - B_ROLL0) * BT) / FPS * 10
+            brillo(c, 792, 700, 340, .35)
+            rodillo(c, 792, 700, 300, pos, vel)
+    else:                                                       # sec 3: ¡IMPACTO! 2027 dorado
+        t = (b - B_LAND) * BT
+        brillo(c, 792, 700, 460, .8 * math.exp(-t * 2.5), GOLD)
+        onda(c, 792, 700, t); onda(c, 540, 700, t - .37, GOLD)
+        k = 1 + .5 * math.exp(-t * 14) * math.cos(t * 40)
+        num(c, "202", 372, 700, 300, (255, 248, 220), k=k)
+        num(c, "7", 792, 700, 300, GOLD, k=k * 1.12, rot=-6 * math.exp(-t * 8))
+        confeti(c, 540, 820, t)
+    if sec == 3: corazones(c, nx, nyb - 380 * s, (b - B_LAND) * BT)
+    if sec == 4: confeti(c, 540, 820, (b - B_LAND) * BT, n=40, seed=11)
+    if sec == 3 and (b - B_LAND) * BT < .09: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(150 * (1 - (b - B_LAND) * BT / .09)))))
+    elif pb > .35: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(45 * (pb - .35)))))
+    c = temblor(c, T, [B_LAND * BT, 15 * BT])
     gancho(c)
     return c.convert("RGB")
 
