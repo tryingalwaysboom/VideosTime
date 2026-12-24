@@ -9,7 +9,6 @@ LINEAS = [
  ("L04", "K", "", "¡Así no, papá! ¡Así lo agarran los *bebés!*"),
  ("L05", "D", "", "A ver, *maestro…* ¿y cómo se agarra?"),
  ("L06", "K", "", "Primero *acuéstalo* en la mesa, con la punta *mirándote.*"),
- ("L07", "N", "", "El lápiz *acostado,* con la punta hacia él. Y ahora, solo *dos* dedos."),
  ("L08", "K", "", "Ahora *pellízcalo* con dos deditos. ¡Solo *dos,* papá!"),
  ("L09", "D", "", "¿Así? Se me *resbala,* campeón."),
  ("L10", "N", "", "Papá suda. Lleva veinte años cargando *costales…* y un lápiz le *tiembla* en la mano."),
@@ -17,5 +16,6 @@ LINEAS = [
  ("L12", "N", "", "Pellizca y *voltea:* el lápiz cae solito entre el pulgar y el índice. Por primera vez, papá lo agarra *bien.*"),
  ("L13", "K", "", "¡Ya, papá! ¡Ahora sí, *firma!*"),
  ("L14", "N", "", "Pero papá no escribe su *nombre.* Mira a su hijo, te mira a ti… y pone una *equis.*"),
- ("L15", "N", "", "¿Le preguntas ahí mismo, *delante* de tu hijo… o esperas a la *noche?*"),
+ ("L16", "K", "", "¿Por qué una *equis,* papá? ¡Ese no es tu *nombre!*"),
+ ("L17", "N", "", "Papá se queda *mudo.* ¿Lo salvas y dices que es un *juego…* o dejas que conteste *él?*"),
 ]
