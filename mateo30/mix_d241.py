@@ -16,8 +16,8 @@ def efectos():
     st = {f.__name__: t for t, f in SCENES}
     pum = os.path.join(TMP, "pum.wav")
     e = [(pum, V.T_MAR3, -19), (pum, V.T_MAR3 + .28, -21), (sx("brillo"), st["maestro5"] + .12, -16), (pum, st["acuesta6"] + .75, -22), (sx("brillo"), st["punta6"] + .1, -18),
-         (sx("brillo"), st["dos7"] + .3, -18), (sx("whoosh"), V.T_SE9, -15), (sx("brillo"), st["truco11"] + .3, -16), (sx("whoosh"), st["vuelta11"] + .3, -14), (sx("brillo"), st["camita11"] + .1, -14),
-         (sx("brillo"), st["bien12"] + .15, -15), (pum, V.T_EQUIS14, -19), (sx("resultado"), st["dilema15"] + .05, -16)]
+         (sx("whoosh"), V.T_SE9, -15), (sx("brillo"), st["truco11"] + .3, -16), (sx("whoosh"), st["vuelta11"] + .3, -14), (sx("brillo"), st["camita11"] + .1, -14),
+         (sx("brillo"), st["bien12"] + .15, -15), (pum, V.T_EQUIS14, -19), (pum, st["porque16"] + .1, -21), (sx("resultado"), st["dilema17"] + .05, -16)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -17))
     return e

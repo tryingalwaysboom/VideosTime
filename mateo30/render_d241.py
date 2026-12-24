@@ -28,12 +28,12 @@ DIAS_FALTAN = 6; LETRAS_ON = "NADAPARAM"
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {f"L{i:02d}": .06 for i in range(2, 16)}; BASE.update({"L15": .12})
-FLEX = tuple(f"L{i:02d}" for i in range(2, 16))
+_IDS = ("L02", "L03", "L04", "L05", "L06", "L08", "L09", "L10", "L11", "L12", "L13", "L14", "L16", "L17"); BASE = {k: .06 for k in _IDS}; BASE.update({"L17": .12})
+FLEX = _IDS
 COLA = .35
-R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L15"][1] - .1 + COLA
+R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L17"][1] - .1 + COLA
 OBJ = max(62.0, float(math.ceil(_fin)))                                                 # segundos enteros, sin relleno (guía, 26 nov)
-_extra = (OBJ - COLA) - (_tl["L15"][1] - .1)
+_extra = (OBJ - COLA) - (_tl["L17"][1] - .1)
 for _k in FLEX: R.GAP[_k] = BASE[_k] + _extra / len(FLEX)
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}      # la voz arranca en el fotograma 0
@@ -3198,7 +3198,8 @@ def _barra_img(n, on):
     d.line(k((796, 28, 796, 168)), fill=R_ORO + (140,), width=2 * K); _corona(d, 902 * K, 54 * K, K * .78); _estr(d, 960 * K, 26 * K, 13 * K)
     d.text(k((902, 112)), f"faltan {n}" if n else "¡es hoy!", font=F_(F_HAND, 46), fill=R_ORO_C, anchor="mm"); d.text(k((902, 152)), "para Reyes" if n else "Día de Reyes", font=F_(F_HAND, 40), fill=R_CREMA, anchor="mm")
     return im.resize((w, h), Image.LANCZOS)
-def rot_(c, txt, T, t, bg, fg, y=1535, sz=96, r=-3):
+def rot_(c, txt, T, t, bg, fg, y=1200, sz=96, r=-3):
+    sz = min(sz, 88)
     k = pop(T, t, .22)
     if k > 0: rotulo(c, txt, 556, y, sz, bg, fg, r, k=k)
     return c
@@ -3388,16 +3389,6 @@ def punta6(T, t0):
     c = mesa(0); lapiz(c, (480, 900), 0, 700, 60, 350); d = ImageDraw.Draw(c); x = 870 + 20 * math.sin(T * 9); chispas(c, 830, 900, T, t0 + .1, 6, 150, 2)
     d.line((x + 20, 900, x + 130, 900), fill=OL, width=40); d.line((x + 20, 900, x + 130, 900), fill=ORO, width=24); d.polygon([(x + 110, 846), (x + 110, 954), (x + 184, 900)], fill=ORO, outline=OL)
     papa_cara(c, 930, 1130, .46, T, None, "sorpresa"); paso(c, 1, T, t0 - 1); c = view(c, 620, 960, 1.08 + .05 * u_(T, t0, 1.2)); return rot_(c, "LA PUNTA, MIRÁNDOTE", T, t0 + .08, ORO, OL, sz=80)
-# ---------------------------------------------------------------- L07 · el lápiz acostado, con la punta hacia él. Y ahora, solo dos dedos
-T_Y7 = WW("L07", "y")
-@esc(S("L07") - .12)
-def hacia7(T, t0):
-    c = cuarto(2); papa_cara(c, 320, 930, .8, T, None, "feliz"); nav(c, "concentra", 770, 970, .68, T); mesita(c); lapiz(c, (480, 1392), 180, 300, 26, 150); c = view(c, 540, 1160, 1.5 - .2 * u_(T, t0, 1.6)); return rot_(c, "PUNTA HACIA TI", T, t0 + .08, AZULC, CREMA, y=430, sz=92)
-@esc(T_Y7 - .12)
-def dos7(T, t0):
-    c = mesa(2); ab = .5 + .5 * math.sin((T - t0) * 7); pinza(c, (420, 880), .95, T, con_lapiz=False, abre=ab, hl=True); k = pop(T, WW("L07", "dos") - .1, .28)
-    if k > 0: rotulo(c, "2", 250, 560, int(260 * k), ROJO_N, CREMA, -6, k=k)
-    c = view(c, 560, 940, 1.02 + .05 * u_(T, t0, 1.2)); return rot_(c, "SOLO DOS DEDOS", T, t0 + .08, ROJO_N, CREMA, sz=100)
 # ---------------------------------------------------------------- L08 · «Ahora pellízcalo con dos deditos. ¡Solo dos, papá!»
 T_SOLO8 = WW("L08", "solo")
 @esc(S("L08") - .12)
@@ -3464,7 +3455,7 @@ def entre12(T, t0):
     if k > 0: rotulo(c, "PULGAR", 430, 1160, int(70 * k), CREMA, OL, 4, k=k)
     k = pop(T, WW("L12", "índice") - .1, .25)
     if k > 0: rotulo(c, "ÍNDICE", 470, 640, int(70 * k), CREMA, OL, -4, k=k)
-    c = view(c, 620, 920, 1.04 + .05 * u_(T, t0, 1.6)); return rot_(c, "CAE SOLITO", T, t0 + .1, AZULC, CREMA, sz=104)
+    c = view(c, 620, 920, 1.04 + .05 * u_(T, t0, 1.6)); return rot_(c, "CAE SOLITO", T, t0 + .1, AZULC, CREMA, y=430, sz=104)
 @esc(T_POR12 - .12)
 def bien12(T, t0):
     c = cuarto(14); papa_cara(c, 430, 760, 1.45, T, None, "emocion"); pinza(c, (760, 1220), .62, T, ang=ANG_FIN, Ll=640); chispas(c, 760, 1150, T, t0 + .15, 9, 330, 6); c = view(c, 540, 880, 1.03 + .06 * u_(T, t0, 1.4)); return rot_(c, "¡POR PRIMERA VEZ, BIEN!", T, t0 + .08, ORO, OL, sz=72)
@@ -3488,18 +3479,33 @@ def equis14(T, t0):
     u = u_(T, WW("L14", "pone") - .05, max(.6, T_EQUIS14 + .25 - WW("L14", "pone"))); c = mesa(0); dibujo(c, 420, 760, 1.25, T, rot=-4, equis=u)
     if u < 1: pinza(c, (780 + 140 * math.sin(u * 6.28) * .3, 1140 + 60 * u, ), .78, T, ang=ANG_FIN, Ll=640)
     c = view(c, 700, 1120, 1.5 + .12 * u); return rot_(c, "…Y PONE UNA EQUIS", T, t0 + .1, ROJO_N, CREMA, sz=88)
-# ---------------------------------------------------------------- L15 · el dilema (corte en seco): ¿le preguntas ahí mismo, delante de tu hijo… o esperas a la noche?
-T_O15 = WW("L15", "o")
-@esc(S("L15") - .12)
-def dilema15(T, t0):
-    c = mesa(0); dibujo(c, 540, 900, 1.0, T, equis=1); c = c.filter(ImageFilter.GaussianBlur(7)); oscuro(c, .3); B = T >= T_O15 - .1
-    k = pop(T, t0 + .06, .25)
-    if k > 0: rotulo(c, "A · LE PREGUNTAS AHÍ MISMO", 540, 720, int(64 * k), AZULC, CREMA, -3, k=k * (1 if not B else .9)); nav(c, "feliz", 300, 880, .3 * k, T); papa_cara(c, 760, 900, .36 * k, T, None, "cansado")
-    k = pop(T, T_O15 - .1, .25)
-    if k > 0:
-        rotulo(c, "B · ESPERAS A LA NOCHE", 540, 1240, int(68 * k), R_MOR, R_ORO_C, 3, k=k)
-    k = pop(T, WW("L15", "noche") - .05, .25)
-    if k > 0: rotulo(c, "¿TÚ QUÉ HARÍAS? VOTA", 540, 1560, int(70 * k), ORO, OL, -2, k=k)
+# ---------------------------------------------------------------- L16 · Mateo: «¿Por qué una equis, papá? ¡Ese no es tu nombre!»
+T_ESE16 = WW("L16", "ese")
+@esc(S("L16") - .12)
+def porque16(T, t0):
+    c = mesa(0); dibujo(c, 420, 620, 1.25, T, rot=-4, equis=1); nav(c, "susto", 300, 760, .78, T, "L16"); d = ImageDraw.Draw(c); x = 760 + 16 * math.sin(T * 9)
+    k = pop(T, t0 + .1, .25)
+    if k > 0: rotulo(c, "¿¿X??", 760, 760, int(120 * k), ROJO_N, CREMA, 6, k=k)
+    c = view(c, 540, 860, 1.03 + .05 * u_(T, t0, 1.2)); return rot_(c, "¿POR QUÉ UNA EQUIS?", T, t0 + .06, ORO, OL, y=430, sz=84)
+@esc(T_ESE16 - .12)
+def nombre16(T, t0):
+    c = cuarto(14); nav(c, "enojado", 540, 700, 1.5, T, "L16"); c = view(c, 540, 800, 1.04 + .06 * u_(T, t0, 1)); return rot_(c, "¡ESE NO ES TU NOMBRE!", T, t0 + .06, ROJO_N, CREMA, y=430, sz=80)
+# ---------------------------------------------------------------- L17 · papá se queda mudo → el dilema (corte en seco): ¿lo salvas y dices que es un juego… o dejas que conteste él?
+T_LO17 = WW("L17", "lo"); T_O17 = WW("L17", "o")
+@esc(S("L17") - .12)
+def mudo17(T, t0):
+    c = cuarto(14); papa_cara(c, 540, 760, 1.5 + .2 * ease(u_(T, t0, 1)), T, None, "sorpresa"); gotas(c, 540, 360, T, 2); c = view(c, 540, 800, 1.04 + .05 * u_(T, t0, 1)); return rot_(c, "PAPÁ SE QUEDA MUDO", T, t0 + .06, AZULC, CREMA, y=1190, sz=84)
+@esc(T_LO17 - .12)
+def dilema17(T, t0):
+    c = mesa(0); dibujo(c, 540, 800, .9, T, equis=1); c = c.filter(ImageFilter.GaussianBlur(9)); oscuro(c, .42); B = T >= T_O17 - .1; d = ImageDraw.Draw(c)
+    for i, (y, on, col, let, l1, l2) in enumerate(((560, True, AZULC, "A", "LO SALVAS:", "«ES UN JUEGO»"), (900, B, R_MOR, "B", "DEJAS QUE", "CONTESTE ÉL"))):
+        k = pop(T, (t0 + .06) if i == 0 else (T_O17 - .1), .25)
+        if k <= 0: continue
+        w, h = 400 * k, 130 * k; hl = (i == 1) == B; d.rounded_rectangle((540 - w, y - h, 540 + w, y + h), int(44 * k), fill=col, outline=ORO if hl else CREMA, width=12 if hl else 6)
+        d.ellipse((540 - w + 30 * k, y - 84 * k, 540 - w + 198 * k, y + 84 * k), fill=CREMA); d.text((540 - w + 114 * k, y), let, font=font(F_ANTON, int(124 * k)), fill=col, anchor="mm")
+        d.text((540 + 96 * k, y - 46 * k), l1, font=font(PB, int(62 * k)), fill=CREMA, anchor="mm"); d.text((540 + 96 * k, y + 40 * k), l2, font=font(PB, int(62 * k)), fill=R_ORO_C, anchor="mm")
+    k = pop(T, WW("L17", "él") - .25, .25)
+    if k > 0: rotulo(c, "¿TÚ QUÉ HARÍAS? VOTA", 540, 1190, int(72 * k), ORO, OL, -2, k=k)
     return c
 
 DIA_T[:] = []
