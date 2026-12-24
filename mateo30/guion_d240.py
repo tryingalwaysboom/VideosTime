@@ -19,4 +19,5 @@ LINEAS = [
  ("L14", "D", "", "Le enseñé tu letrero a mi jefe. Y me dijo: «A ti te esperan en *casa*»."),
  ("L15", "N", "", "No pidió *nada* para él… y lo tuvo *todo.*"),
  ("L16", "K", "", "¡Feliz *Navidad* a todos! *Gracias* por ayudarme con mi carta."),
+ ("L17", "N", "", "¿Y tú qué *pedirías* esta Navidad? *Escríbelo* en los comentarios."),
 ]
