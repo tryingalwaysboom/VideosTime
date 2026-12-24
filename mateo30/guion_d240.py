@@ -1,6 +1,6 @@
 # Cuenta nueva · «La carta de Mateo» · DÍA 21 (FINAL, Nochebuena) — «papa» sin su rayita en el plato de papá. (Episodio 240.) Ganó «Que lo vea hoy».
 # Gancho de reto («¿ves qué le falta?») + silla vacía; sin tarjeta de guardar dentro del vídeo (en los Días 19 y 20 la gente se iba ahí);
-# papá no aparece hasta el final; se cierran la carta, el letrero bajito del Día 20 y la encuesta. Sin dilema A/B: pregunta para comentarios.
+# papá no aparece hasta el final; se cierran la carta, el letrero bajito del Día 20 y la encuesta. Sin dilema A/B: Mateo desea feliz Navidad y da las gracias; etiqueta FIN y pregunta para comentarios en pantalla.
 VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "D": "3Doyi9BAifykEvz4bIEC"}
 LINEAS = [
  ("L01", "N", "", "¿Ves qué le *falta* a esta palabra? Tu hijo la puso en el plato de su *papá…* y él todavía no *llega.*"),
@@ -17,5 +17,6 @@ LINEAS = [
  ("L12", "D", "", "¿Quién colgó tan *bajito* este letrero? ¡Tuve que *agacharme!*"),
  ("L13", "K", "", "¡Papá! ¡Era para que me tocara *abrazo!*"),
  ("L14", "D", "", "Le enseñé tu letrero a mi jefe. Y me dijo: «A ti te esperan en *casa*»."),
- ("L15", "N", "", "No pidió *nada* para él… y lo tuvo *todo.* ¿Tú qué pedirías si solo pudieras pedir *una* cosa?"),
+ ("L15", "N", "", "No pidió *nada* para él… y lo tuvo *todo.*"),
+ ("L16", "K", "", "¡Feliz *Navidad* a todos! *Gracias* por ayudarme con mi carta."),
 ]
