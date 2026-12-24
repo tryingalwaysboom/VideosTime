@@ -28,12 +28,12 @@ DIAS_FALTAN = 6; LETRAS_ON = "NADAPARAM"
 
 # ---------------------------------------------------------------- tiempos
 R.GAP.clear()
-BASE = {f"L{i:02d}": .06 for i in range(2, 17)}; BASE.update({"L16": .12})
+BASE = {f"L{i:02d}": .06 for i in range(2, 18)}; BASE.update({"L17": .2})
 FLEX = tuple(f"L{i:02d}" for i in range(2, 17))
-COLA = 1.9
-R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L16"][1] - .1 + COLA
+COLA = .6
+R.GAP.update(BASE); _tl, _ = R.timeline(); _fin = _tl["L17"][1] - .1 + COLA
 OBJ = max(62.0, float(math.ceil(_fin)))                                                 # segundos enteros, sin relleno (guía, 26 nov)
-_extra = (OBJ - COLA) - (_tl["L16"][1] - .1)
+_extra = (OBJ - COLA) - (_tl["L17"][1] - .1)
 for _k in FLEX: R.GAP[_k] = BASE[_k] + _extra / len(FLEX)
 R.TL, R.TOTAL = R.timeline()
 R.TL = {k: (a - .1, b - .1) for k, (a, b) in R.TL.items()}      # la voz arranca en el fotograma 0
@@ -3519,7 +3519,7 @@ def nada15(T, t0):
 def todo15(T, t0):
     c = entrada21(12, abierta=True); calido(c, .5); letrero(c, T, 84, 300, 84, 8, 40); abrazo(c, T, 540, 880, .94, ex="feliz"); corazones(c, 540, 600, T, t0, 7, 13); chispas(c, 540, 700, T, t0 + .2, 8, 440, 6); c = view(c, 540, 900, 1.06 - .05 * u_(T, t0, 1.6)); return rot_(c, "…Y LO TUVO TODO", T, t0 + .1, ORO, OL, y=1535, sz=110)
 # ---------------------------------------------------------------- L16 · Mateo, a cámara: «¡Feliz Navidad a todos! Gracias por ayudarme con mi carta.» · etiqueta FIN
-T_GRA16 = WW("L16", "gracias"); T_FIN16 = E("L16") + .08
+T_GRA16 = WW("L16", "gracias"); T_FIN16 = S("L17") - .14; T_ESC17 = WW("L17", "escr")
 def saluda(c, x, y, s, T):
     """La manita de Mateo saludando (sin contornos negros)."""
     lay = Image.new("RGBA", (int(420 * s), int(620 * s)), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); cx = 210 * s; sk, sk2 = (236, 184, 146), PIEL_S
@@ -3546,12 +3546,13 @@ def fin16(T, t0):
     c = _noche21().copy(); d = ImageDraw.Draw(c); q = 110 + 12 * math.sin(T * 5); sx, sy = 540, 520; st = [(sx + q * (1 if j % 2 == 0 else .45) * math.sin(j * math.pi / 5), sy - q * (1 if j % 2 == 0 else .45) * math.cos(j * math.pi / 5)) for j in range(10)]
     g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((sx - 260, sy - 260, sx + 260, sy + 260), fill=(255, 226, 120, 110)); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(70))); d = ImageDraw.Draw(c); d.polygon(st, fill=ORO, outline=OL); d.line(st + [st[0]], fill=OL, width=8, joint="curve")
     k = pop(T, t0 + .03, .22)
-    if k > 0: rotulo(c, "FIN", 540, 880, int(230 * k), ROJO_N, CREMA, -4, k=k)
+    if k > 0: rotulo(c, "FIN", 540, 850, int(220 * k), ROJO_N, CREMA, -4, k=k)
     k = pop(T, t0 + .3, .22)
-    if k > 0: rotulo(c, "LA CARTA DE MATEO", 540, 1090, int(70 * k), CREMA, OL, 2, k=k)
-    k = pop(T, t0 + .55, .22)
-    if k > 0:
-        rotulo(c, "¿Y TÚ QUÉ PEDIRÍAS ESTA NAVIDAD?", 540, 1330, int(51 * k), ORO, OL, -2, k=k); rotulo(c, "ESCRÍBELO EN LOS COMENTARIOS", 540, 1460, int(54 * k), VERDE_N, CREMA, 2, k=k); y = 1560 + 12 * math.sin(T * 8); d = ImageDraw.Draw(c); d.polygon([(480, y), (600, y), (540, y + 70)], fill=ORO, outline=OL)
+    if k > 0: rotulo(c, "LA CARTA DE MATEO", 540, 1050, int(66 * k), CREMA, OL, 2, k=k)
+    k = pop(T, S("L17") + .05, .22)
+    if k > 0: rotulo(c, "¿Y TÚ QUÉ PEDIRÍAS ESTA NAVIDAD?", 540, 1200, int(51 * k), ORO, OL, -2, k=k)
+    k = pop(T, T_ESC17 - .08, .22)
+    if k > 0: rotulo(c, "ESCRÍBELO EN LOS COMENTARIOS", 540, 1540, int(54 * k), VERDE_N, CREMA, 2, k=k); y = 1640 + 12 * math.sin(T * 8); d = ImageDraw.Draw(c); d.polygon([(480, y), (600, y), (540, y + 70)], fill=ORO, outline=OL)
     return c
 
 DIA_T[:] = []
