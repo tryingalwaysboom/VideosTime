@@ -199,7 +199,7 @@ def corazones(c, x, y, t, n=7):
     for i in range(n):
         t0 = .15 + i * .14; u = t - t0
         if u < 0 or u > 1.6: continue
-        px = x + rnd.uniform(-260, 260) + 30 * math.sin(u * 5 + i); py = y - 20 - 150 * u; r = rnd.uniform(22, 34) * min(1, u * 5)
+        px = x + rnd.choice((-1, 1)) * rnd.uniform(220, 330) + 25 * math.sin(u * 5 + i); py = y - 20 - 150 * u; r = rnd.uniform(22, 34) * min(1, u * 5)
         a = int(235 * clamp(1.6 - u)); col = rnd.choice([(255, 110, 140), (255, 150, 170), (240, 80, 110)]) + (a,)
         lay = Image.new("RGBA", (int(4 * r), int(4 * r)), (0, 0, 0, 0)); dl = ImageDraw.Draw(lay); q = r
         dl.ellipse((q * .2, q * .4, q * 2.0, q * 2.2), fill=col); dl.ellipse((q * 1.8, q * .4, q * 3.6, q * 2.2), fill=col)
@@ -234,46 +234,72 @@ def flecha_7(c, x, y, b):
     num(c, "7", x, y + 40 * (1 - u) + bob, 190, GOLD, alpha=u)
     d = ImageDraw.Draw(c); ya = y - 115 + bob
     d.polygon([(x, ya - 38), (x - 30, ya), (x + 30, ya)], fill=GOLD + (int(255 * u),))
+# ------------------------------------------------------------ golpes reales medidos en el audio final (segundos)
+DIGITOS = [.369, .772, .961, 1.146]                                     # «2», «0», «2», «6»
+VAIVEN = [1.521, 2.081, 2.270, 2.647, 2.836, 3.021, 3.408, 3.564]      # cada golpe cambia la mano (6 ↔ 7)
+T_2026 = 3.779; LATIDOS = [4.148, 4.264, 4.371, 4.479]; T_SLIDE = 4.821; T_LAND = 5.059
+T_TIMIDO = 5.45; T_ONDA2 = 5.811; T_FIN = 6.026
+FINAL = [6.026, 6.208, 6.391, 6.551, 6.769]
+FUERTES = [.369, .772, 1.146, 2.081, 3.021, 4.148, 5.059, 5.811, 6.026]
+TODOS = sorted(set(DIGITOS + VAIVEN + [T_2026] + LATIDOS + [T_SLIDE, T_LAND, 5.648, T_ONDA2, 5.927] + FINAL))
+ANTES = .035                                                            # la imagen llega al golpe, no después
+
+def desde(T, lista):
+    """Segundos desde el último golpe de la lista (o None) y su índice."""
+    ks = [i for i, t in enumerate(lista) if t - ANTES <= T]
+    return (T - (lista[ks[-1]] - ANTES), ks[-1]) if ks else (None, -1)
+def decae(T, lista, k=10.):
+    d, _ = desde(T, lista); return math.exp(-d * k) if d is not None else 0.
+def vaiven(T, lista):
+    """+1 = mano del 6 arriba, −1 = mano del 7 arriba; cambia seco en cada golpe de la lista."""
+    d, i = desde(T, lista)
+    if d is None: return 0.
+    cur = 1 if i % 2 == 0 else -1; prev = -cur if i > 0 else 0
+    return prev + (cur - prev) * _ease_snap(d / .07)
+
 def frame(T):
-    b = beat(T); pb = pulso(T)
-    sec = 0 if b < 4 else (1 if b < B_2026 else (2 if b < B_LAND else (3 if b < 16 else 4)))
+    pb = decae(T, FUERTES); rb = decae(T, TODOS, 8)                     # empujón (golpes fuertes) y rebote (todos)
+    sec = 0 if T < VAIVEN[0] - ANTES else (1 if T < T_2026 - ANTES else (2 if T < T_LAND - ANTES else (3 if T < T_FIN - ANTES else 4)))
     if sec == 1:
-        i = sum(1 for k in (5.5, 8, 9.5) if k <= b); s, ny = [(.80, 1250), (.92, 1190), (.84, 1230), (.96, 1170)][i % 4]; col1, col2 = PAL[i % 4]
-    elif sec == 0: s, ny, (col1, col2) = .76 + .015 * b, 1300, PAL[4]
-    elif sec == 2: s, ny = .74 + .02 * (b - B_2026), 1330; col1, col2 = ((52, 58, 110), (88, 70, 140))
+        i = sum(1 for t in (2.081, 3.021) if t - ANTES <= T); s, ny = [(.80, 1250), (.92, 1190), (.84, 1230)][i]; col1, col2 = PAL[i]
+    elif sec == 0: s, ny, (col1, col2) = .76 + .02 * T, 1300, PAL[4]
+    elif sec == 2: s, ny = .74 + .03 * (T - T_2026), 1330; col1, col2 = ((52, 58, 110), (88, 70, 140))
     elif sec == 3: s, ny, (col1, col2) = .82, 1300, PAL[0]
-    else: s, ny, (col1, col2) = .84, 1250, PAL[1 if int(b * 2) % 2 else 0]
+    else: s, ny = .84, 1250; col1, col2 = PAL[3 if desde(T, FINAL)[1] % 2 else 1]
     s = round(s * (1 + .05 * pb), 2)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cx = cairo.Context(surf)
     fondo(cx, col1, col2, T * (3 if sec == 2 else 1))
-    bounce = abs(math.sin(math.pi * b)); sq = math.exp(-(b % 1) * 6)
-    nx = 540 + (12 * math.sin(math.pi * b) if sec not in (2,) else 4 * math.sin(T * 60)); nyb = ny + 30 * (1 - bounce) * s
-    g = gesto(b)
+    sq = rb
+    nx = 540 + (4 * math.sin(T * 60) if sec == 2 else 0); nyb = ny + 34 * rb * s           # se agacha en cada golpe y vuelve
+    g = vaiven(T, VAIVEN) if sec == 1 else (vaiven(T, FINAL) if sec == 4 else 0.)
     manos = {}
     for lado in (-1, 1):                                        # lado −1 = mano del 6 (izquierda de pantalla)
         sh = (nx + lado * 196 * s, nyb + 100 * s); el = (nx + lado * 262 * s, nyb + 400 * s)
-        if sec == 0: dy = 30 * math.sin(math.pi * b + lado)
-        elif sec == 2: dy = 10 + 8 * math.sin(T * 70 + lado)    # tiembla de nervios
+        if sec == 0:                                            # cada cifra que aparece: las manitas dan un saltito
+            dy = -60 * decae(T, DIGITOS, 9)
+        elif sec == 2: dy = 10 + 8 * math.sin(T * 70 + lado) - 40 * decae(T, LATIDOS, 12)
         elif sec == 3:                                          # ¡brazos arriba en el golpe!
-            u = _snap(b - B_LAND); dy = -600 * u + 14 * math.sin(T * 30 + lado); el = (nx + lado * (262 + 90 * u) * s, nyb + (400 - 260 * u) * s)
+            u = _ease_snap((T - T_LAND + ANTES) / .07); dy = -600 * u + 30 * decae(T, [T_ONDA2, 5.927], 9); el = (nx + lado * (262 + 90 * u) * s, nyb + (400 - 260 * u) * s)
         else: dy = (-g if lado < 0 else g) * 150
-        wr = (nx + lado * (335 + (40 * _snap(b - B_LAND) if sec == 3 else 0)) * s, nyb + (340 + dy) * s)
+        wr = (nx + lado * (335 + (40 if sec == 3 else 0)) * s, nyb + (340 + dy) * s)
         manos[lado] = (sh, el, wr)
     torso(cx, nx, nyb, s, sq)
     for lado in (-1, 1):
         sh, el, wr = manos[lado]; brazo(cx, sh, el, wr, s); mano_palma(cx, wr[0] + lado * 50 * s, wr[1] + 2 * s, s * 1.2, lado)
     c = surf_to_pil(surf)
     kind = {0: "nav_travieso", 2: "nav_susto"}.get(sec, "nav_feliz")
-    if sec == 3 and b >= 14.6: kind = "nav_timido"                         # se pone tímido y orgulloso: ternura
-    hd = cabeza(kind, s); tilt = -g * 9 if sec in (1, 4) else (0 if sec == 2 else 4 * math.sin(math.pi * b))
+    if sec == 3 and T >= T_TIMIDO: kind = "nav_timido"                     # se pone tímido y orgulloso: ternura
+    hd = cabeza(kind, s)
+    tilt = -g * 9 if sec in (1, 4) else (0 if sec == 2 else 5 * (1 if desde(T, DIGITOS)[1] % 2 else -1) * (desde(T, DIGITOS)[1] >= 0))
     hw_, hh_ = hd.size; hd = hd.rotate(tilt, resample=Image.BICUBIC, expand=True)
     c.alpha_composite(hd, (int(nx - hd.width / 2), int(nyb + 22 * s - hh_ / 2 - hd.height / 2)))
     c.alpha_composite(cuello(nx, nyb, s))
     L, Rr = manos[-1][2], manos[1][2]
-    if sec == 0:                                                # «2026» cifra a cifra, una por negra
+    if sec == 0:                                                # «2026» cifra a cifra, cada una en su golpe
         for i, ch in enumerate("2026"):
-            if b >= i:
-                u = (b - i) * BT / .12; k = 1 + .7 * (1 - ease(u))
+            d = T - (DIGITOS[i] - ANTES)
+            if d >= 0:
+                u = d / .12; k = 1 + .7 * (1 - ease(u))
                 num(c, ch, 240 + i * 200, 640, 270, AMARILLO if ch == "6" else BLANCO, k=k, rot=-6 + 4 * i, alpha=clamp(u * 2))
     elif sec in (1, 4):                                         # balanza: el 6 a la izquierda, el 7 a la derecha
         up6 = (g + 1) / 2
@@ -285,34 +311,36 @@ def frame(T):
             yy = min(y - 120 * s - 120 * k, nyb - 40 * s - sz * .3)
             num(c, ch, xx, yy, base, col, k=k, rot=-lado * 10 * (2 * up - 1))
         if sec == 4:
-            brillo(c, 540, 600, 420, .25 + .25 * pulso(T), GOLD)
-            num(c, "2027", 540, 600, 240, GOLD, k=1 + .12 * pulso(T), rot=3 * math.sin(math.pi * b))
-    elif sec == 2:                                              # «2026» gigante y entero: el 6 late, tiembla… y el 7 lo empuja hacia arriba
-        k_in = 1 + .45 * (1 - ease((b - B_2026) * BT / .12))
+            p4 = decae(T, FINAL)
+            brillo(c, 540, 600, 420, .25 + .25 * p4, GOLD)
+            num(c, "2027", 540, 600, 240, GOLD, k=1 + .12 * p4, rot=3 * g)
+    elif sec == 2:                                              # «2026» gigante y entero: el 6 late en cada golpe… y el 7 lo empuja
+        k_in = 1 + .45 * (1 - ease((T - T_2026 + ANTES) / .12))
         num(c, "202", 440, 700, 300, BLANCO, k=k_in)
-        late = math.exp(-(b % 1) * BT * 9)                    # el 6 late en cada negra
-        if b < B_SLIDE:
-            amp = 0 if b < 12 else 3 + 9 * (b - 12) / (B_SLIDE - 12)
-            brillo(c, 805, 700, 340, .25 + .3 * late)
-            num(c, "6", 805 + amp * math.sin(T * 90), 700 + amp * .5 * math.cos(T * 77), 300, AMARILLO, k=k_in * (1 + .10 * late))
-            if b >= 12: flecha_7(c, 805, 960, b)
+        late = decae(T, LATIDOS + [T_SLIDE], 9)
+        if T < T_SLIDE - ANTES:
+            amp = 0 if T < LATIDOS[0] else 3 + 9 * (T - LATIDOS[0]) / (T_SLIDE - LATIDOS[0])
+            brillo(c, 805, 700, 340, .25 + .35 * late)
+            num(c, "6", 805 + amp * math.sin(T * 90), 700 + amp * .5 * math.cos(T * 77), 300, AMARILLO, k=k_in * (1 + .14 * late))
+            if T >= LATIDOS[0] - ANTES: flecha_7(c, 805, 960, (T - LATIDOS[0]) / BT + 12)
         else:
-            v = clamp((b - B_SLIDE) / (B_LAND - B_SLIDE)); v = v ** 2.2      # acelera hasta el golpe
+            v = clamp((T - T_SLIDE + ANTES) / (T_LAND - T_SLIDE)); v = v ** 2.2      # acelera hasta el golpe
             brillo(c, 805, 700, 340, .45)
             cambio(c, 805, 700, 300, v)
     else:                                                       # sec 3: ¡IMPACTO! 2027 dorado
-        t = (b - B_LAND) * BT
+        t = T - T_LAND + ANTES
         brillo(c, 805, 700, 460, .8 * math.exp(-t * 2.5), GOLD)
-        onda(c, 805, 700, t); onda(c, 540, 700, (b - 15.5) * BT, GOLD)
-        k = 1 + .5 * math.exp(-t * 14) * math.cos(t * 40)
+        onda(c, 805, 700, t); onda(c, 540, 700, T - T_ONDA2 + ANTES, GOLD)
+        k = 1 + .5 * math.exp(-t * 14) * math.cos(t * 40) + .1 * decae(T, [T_ONDA2, 5.927])
         num(c, "202", 440, 700, 300, (255, 248, 220), k=k)
         num(c, "7", 805, 700, 300, GOLD, k=k * 1.12, rot=-6 * math.exp(-t * 8))
         confeti(c, 540, 700, t, evita=(nx, nyb - 290 * s, 260 * s))
-    if sec == 3: corazones(c, nx, nyb - 230 * s, (b - B_LAND) * BT)
-    if sec == 4: confeti(c, 540, 700, (b - B_LAND) * BT, n=40, seed=11, evita=(nx, nyb - 290 * s, 260 * s))
-    if sec == 3 and (b - B_LAND) * BT < .09: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(150 * (1 - (b - B_LAND) * BT / .09)))))
+    if sec == 3: corazones(c, nx, nyb - 230 * s, T - T_LAND + ANTES)
+    if sec == 4: confeti(c, 540, 700, T - T_LAND + ANTES, n=40, seed=11, evita=(nx, nyb - 290 * s, 260 * s))
+    tl = T - T_LAND + ANTES
+    if sec == 3 and tl < .09: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(150 * (1 - tl / .09)))))
     elif pb > .35: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(45 * (pb - .35)))))
-    c = temblor(c, T, [tb(B_LAND), tb(15.5), tb(16)])
+    c = temblor(c, T, [T_LAND - ANTES, T_ONDA2 - ANTES, T_FIN - ANTES])
     gancho(c)
     return c.convert("RGB")
 
