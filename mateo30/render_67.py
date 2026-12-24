@@ -124,8 +124,8 @@ def pulso(T):
     """Salta en cada golpe fuerte y cae rápido (para empujones de cámara y destellos)."""
     b = beat(T)
     if b < 4: k = math.floor(b)
-    elif b < 12: k = 4 + math.floor((b - 4) / 2) * 2
-    elif b < 14: k = 12 if b < 13.5 else 12
+    elif b < 10: k = 4 + math.floor((b - 4) / 2) * 2
+    elif b < 14: k = 10
     elif b < 16: k = math.floor(b)
     else: k = math.floor(b * 2) / 2
     return math.exp(-(b - k) * BT * 10)
@@ -135,7 +135,7 @@ def _snap(f):
     u = clamp(f * BT / .085); return 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2 if u < 1 else 1.
 def gesto(b):
     """+1 = mano del 6 arriba, −1 = mano del 7 arriba. Cambia seco en cada negra; al final en corcheas."""
-    if 4 <= b < 12: q = b - 4
+    if 4 <= b < 10: q = b - 4
     elif b >= 16: q = (b - 16) * 2
     else: return 0.
     k = math.floor(q); cur = 1 if k % 2 == 0 else -1; prev = -cur if k > 0 else 0
@@ -180,7 +180,7 @@ def onda(c, x, y, t, col=(255, 255, 255)):
     u = ease(t / .5); r = 80 + 900 * u; w = int(40 * (1 - u)) + 2; d = ImageDraw.Draw(c)
     d.ellipse((x - r, y - r * .9, x + r, y + r * .9), outline=col + (int(255 * (1 - u)),), width=w)
 
-def confeti(c, x, y, t, n=70, seed=7):
+def confeti(c, x, y, t, n=70, seed=7, evita=None):
     if t < 0 or t > 2.2: return
     rnd = __import__("random").Random(seed); d = ImageDraw.Draw(c)
     cols = [(255, 214, 64), (226, 72, 59), (63, 127, 208), (90, 200, 120), (255, 255, 255), (255, 120, 190)]
@@ -188,6 +188,8 @@ def confeti(c, x, y, t, n=70, seed=7):
         a = rnd.uniform(-math.pi, 0) if i % 3 else rnd.uniform(-math.pi * 1.1, .1); v = rnd.uniform(900, 2200)
         px = x + math.cos(a) * v * t; py = y + math.sin(a) * v * t + 1600 * t * t
         if not (-40 < px < W + 40 and -40 < py < H + 40): continue
+        if evita and math.hypot(px - evita[0], py - evita[1]) < evita[2]: continue
+        if 560 < py < 840 and 150 < px < 940: continue                         # nunca encima de «2027»
         sz = rnd.uniform(14, 26); rot = t * rnd.uniform(6, 14) + i; cs, sn = math.cos(rot), math.sin(rot); hw, hh = sz, sz * .45 * abs(math.cos(rot * 1.7)) + 3
         pts = [(px + cs * dx - sn * dy, py + sn * dx + cs * dy) for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))]
         d.polygon(pts, fill=rnd.choice(cols))
@@ -211,14 +213,35 @@ def temblor(c, T, golpes):
     dx, dy = int(a * math.sin(T * 97)), int(a * math.cos(T * 83))
     out = Image.new("RGBA", (W, H)); out.paste(c.resize((W + 50, H + 90), Image.BILINEAR), (-25 + dx, -45 + dy)); return out
 
-B_ROLL0, B_LAND = 12.5, 14.0                                     # el rodillo gira de la negra 12,5 a la 14 (golpe)
+B_2026, B_SLIDE, B_LAND = 10.0, 13.2, 14.0                       # «2026» entra en la negra 10; el 7 empuja al 6 de la 13,2 a la 14 (golpe)
+
+def cambio(c, x, y, size, v):
+    """El 7 sube desde abajo y empuja al 6 fuera, dentro de la misma cifra (sin caja), con bordes difuminados."""
+    i6 = numero_img("6", size, AMARILLO); i7 = numero_img("7", size, GOLD)
+    w, h = max(i6.width, i7.width), max(i6.height, i7.height); ven = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ven.alpha_composite(i6, ((w - i6.width) // 2, int(-v * h * .9)))
+    ven.alpha_composite(i7, ((w - i7.width) // 2, int((1 - v) * h * .9)))
+    if 0 < v < 1:                                               # estela de movimiento vertical
+        a = np.array(ven).astype(np.float32); n = int(4 + 18 * v); acc = np.zeros_like(a)
+        for j in range(n): acc += np.roll(a, j, axis=0)
+        ven = Image.fromarray((acc / n).astype(np.uint8), "RGBA")
+    m = np.ones(h, np.float32); f = int(h * .16); m[:f] = np.linspace(0, 1, f); m[-f:] = np.linspace(1, 0, f)
+    al = np.array(ven.getchannel("A")).astype(np.float32) * m[:, None]; ven.putalpha(Image.fromarray(al.astype(np.uint8)))
+    c.alpha_composite(ven, (int(x - w / 2), int(y - h / 2)))
+
+def flecha_7(c, x, y, b):
+    """Un 7 pequeñito asoma por debajo del 6 con una flecha hacia arriba: anuncia el cambio."""
+    u = ease((b - 12) * BT / .25); bob = 10 * math.sin(b * math.pi * 2)
+    num(c, "7", x, y + 40 * (1 - u) + bob, 190, GOLD, alpha=u)
+    d = ImageDraw.Draw(c); ya = y - 115 + bob
+    d.polygon([(x, ya - 38), (x - 30, ya), (x + 30, ya)], fill=GOLD + (int(255 * u),))
 def frame(T):
     b = beat(T); pb = pulso(T)
-    sec = 0 if b < 4 else (1 if b < 12 else (2 if b < B_LAND else (3 if b < 16 else 4)))
+    sec = 0 if b < 4 else (1 if b < B_2026 else (2 if b < B_LAND else (3 if b < 16 else 4)))
     if sec == 1:
         i = int((b - 4) // 2); s, ny = [(.80, 1250), (.92, 1190), (.84, 1230), (.96, 1170)][i % 4]; col1, col2 = PAL[i % 4]
     elif sec == 0: s, ny, (col1, col2) = .76 + .015 * b, 1300, PAL[4]
-    elif sec == 2: s, ny = .74 + .04 * (b - 12), 1330; col1, col2 = ((52, 58, 110), (88, 70, 140))
+    elif sec == 2: s, ny = .74 + .02 * (b - B_2026), 1330; col1, col2 = ((52, 58, 110), (88, 70, 140))
     elif sec == 3: s, ny, (col1, col2) = .82, 1300, PAL[0]
     else: s, ny, (col1, col2) = .84, 1250, PAL[1 if int(b * 2) % 2 else 0]
     s = round(s * (1 + .05 * pb), 2)
@@ -265,27 +288,29 @@ def frame(T):
         if sec == 4:
             brillo(c, 540, 600, 420, .25 + .25 * pulso(T), GOLD)
             num(c, "2027", 540, 600, 240, GOLD, k=1 + .12 * pulso(T), rot=3 * math.sin(math.pi * b))
-    elif sec == 2:                                              # «2026» gigante: el 6 vibra… y el rodillo empieza a girar
-        k_in = 1 + .5 * (1 - ease((b - 12) * BT / .12))
-        num(c, "202", 372, 700, 300, BLANCO, k=k_in)
-        if b < B_ROLL0:
-            brillo(c, 792, 700, 340, .3 + .2 * math.sin(T * 40))
-            num(c, "6", 792 + 6 * math.sin(T * 90), 700, 300, AMARILLO, k=k_in * (1 + .06 * math.sin(T * 50)))
+    elif sec == 2:                                              # «2026» gigante y entero: el 6 late, tiembla… y el 7 lo empuja hacia arriba
+        k_in = 1 + .45 * (1 - ease((b - B_2026) * BT / .12))
+        num(c, "202", 440, 700, 300, BLANCO, k=k_in)
+        late = math.exp(-(b % 1) * BT * 9)                    # el 6 late en cada negra
+        if b < B_SLIDE:
+            amp = 0 if b < 12 else 3 + 9 * (b - 12) / (B_SLIDE - 12)
+            brillo(c, 805, 700, 340, .25 + .3 * late)
+            num(c, "6", 805 + amp * math.sin(T * 90), 700 + amp * .5 * math.cos(T * 77), 300, AMARILLO, k=k_in * (1 + .10 * late))
+            if b >= 12: flecha_7(c, 805, 960, b)
         else:
-            u = (b - B_ROLL0) / (B_LAND - B_ROLL0)            # 0→1 hasta el golpe: acelera y frena en el 7
-            pos = 11 * (1 - (1 - u) ** 2.4); vel = 11 * 2.4 * (1 - u) ** 1.4 / ((B_LAND - B_ROLL0) * BT) / FPS * 10
-            brillo(c, 792, 700, 340, .35)
-            rodillo(c, 792, 700, 300, pos, vel)
+            v = clamp((b - B_SLIDE) / (B_LAND - B_SLIDE)); v = v ** 2.2      # acelera hasta el golpe
+            brillo(c, 805, 700, 340, .45)
+            cambio(c, 805, 700, 300, v)
     else:                                                       # sec 3: ¡IMPACTO! 2027 dorado
         t = (b - B_LAND) * BT
-        brillo(c, 792, 700, 460, .8 * math.exp(-t * 2.5), GOLD)
-        onda(c, 792, 700, t); onda(c, 540, 700, t - .37, GOLD)
+        brillo(c, 805, 700, 460, .8 * math.exp(-t * 2.5), GOLD)
+        onda(c, 805, 700, t); onda(c, 540, 700, t - .37, GOLD)
         k = 1 + .5 * math.exp(-t * 14) * math.cos(t * 40)
-        num(c, "202", 372, 700, 300, (255, 248, 220), k=k)
-        num(c, "7", 792, 700, 300, GOLD, k=k * 1.12, rot=-6 * math.exp(-t * 8))
-        confeti(c, 540, 820, t)
+        num(c, "202", 440, 700, 300, (255, 248, 220), k=k)
+        num(c, "7", 805, 700, 300, GOLD, k=k * 1.12, rot=-6 * math.exp(-t * 8))
+        confeti(c, 540, 700, t, evita=(nx, nyb - 290 * s, 260 * s))
     if sec == 3: corazones(c, nx, nyb - 380 * s, (b - B_LAND) * BT)
-    if sec == 4: confeti(c, 540, 820, (b - B_LAND) * BT, n=40, seed=11)
+    if sec == 4: confeti(c, 540, 700, (b - B_LAND) * BT, n=40, seed=11, evita=(nx, nyb - 290 * s, 260 * s))
     if sec == 3 and (b - B_LAND) * BT < .09: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(150 * (1 - (b - B_LAND) * BT / .09)))))
     elif pb > .35: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(45 * (pb - .35)))))
     c = temblor(c, T, [B_LAND * BT, 15 * BT])
