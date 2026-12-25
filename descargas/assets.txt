@@ -1449,3 +1449,5 @@ terr/z14_5655_8127.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/1
 terr/z14_5656_8127.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/8127/5656.png
 terr/z14_5657_8127.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/8127/5657.png
 msm/voz.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/O2HL2RFYMC94T5nz3IGI/dLz6a4bnqoMy59xotAir/content.mp3?Expires=1798218000&KeyName=assets-cdn-key-1&Signature=B8qtBR0UoGECE5ZDk-V90dPaFKw=
+ascensor_p1/N.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/ZtXF2jz008cercEzqkU6/RqqDgIKElN89ZzcbdKAR/content.mp3?Expires=1798329600&KeyName=assets-cdn-key-1&Signature=TlkQO9ybCZo3mohGWcjQLn4djTo=
+ascensor_p1/P.mp3 https://elevenlabsusercontent.com/database/workspace/0bf06c6e0dd6458ba44e93eda618b378/content_generation/4IfXyQvssYBffdecHA2k/vIdvGFyFCN5qtuMv1MU7/content.mp3?Expires=1798329600&KeyName=assets-cdn-key-1&Signature=QsJ0OzNCBC9b5FinteHLQ_ZmOJs=
