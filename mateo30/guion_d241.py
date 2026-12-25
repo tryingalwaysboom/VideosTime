@@ -3,7 +3,7 @@
 # completa pasado el segundo 45; giro: papá firma con una X; corte seco en el dilema (sin tarjeta de guardar ni despedida). 62–63 s.
 VOCES = {"N": "zl7szWVBXnpgrJmAalgz", "K": "tTdCI0IDTgFa2iLQiWu4", "D": "3Doyi9BAifykEvz4bIEC"}
 LINEAS = [
- ("L01", "N", "", "¿Tu hijo agarra el lápiz con todo el *puño?* Mira quién más lo agarra así en tu *casa.*"),
+ ("L01", "N", "", "Si tu hijo agarra el lápiz *así,* no lo regañes: se lo copió a alguien de tu *casa.*"),
  ("L02", "K", "", "¡Papá, te toca! ¡Firma mi *dibujo!*"),
  ("L03", "N", "", "Es Navidad. Tu hijo dibujó a la *familia* y quiere la firma de todos. Y papá agarra el lápiz… como un *martillo.*"),
  ("L04", "K", "", "¡Así no, papá! ¡Así lo agarran los *bebés!*"),
