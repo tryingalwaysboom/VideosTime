@@ -72,6 +72,7 @@ if EP == "hviral3": TEMPO.update(N=1.1, K=1.05)      # CTA directo «¿Fue mi pa
 if EP == "hviral4": TEMPO.update(N=1.05, K=1.0)      # CTA viral Día 20
 if EP == "hviral5": TEMPO.update(N=1.06, K=1.0)      # CTA Día 20 nuevo
 if EP == "hviral6": TEMPO.update(N=1.05, K=1.0)      # teaser Día 20
+if EP == "hviral7": TEMPO.update(N=1.0, K=1.0)      # teaser Parte 5
 #       # día 18       # día 17 rehecho con el estudio
 FIN = {"L11": 3.95, "L13": 4.0} if EP == "222" else ({"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {})))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
 for lid, v, *_ in LINEAS:
