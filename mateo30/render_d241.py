@@ -3198,7 +3198,8 @@ def _barra_img(n, on):
     d.line(k((796, 28, 796, 168)), fill=R_ORO + (140,), width=2 * K); _corona(d, 902 * K, 54 * K, K * .78); _estr(d, 960 * K, 26 * K, 13 * K)
     d.text(k((902, 112)), f"faltan {n}" if n else "¡es hoy!", font=F_(F_HAND, 46), fill=R_ORO_C, anchor="mm"); d.text(k((902, 152)), "para Reyes" if n else "Día de Reyes", font=F_(F_HAND, 40), fill=R_CREMA, anchor="mm")
     return im.resize((w, h), Image.LANCZOS)
-def rot_(c, txt, T, t, bg, fg, y=1200, sz=96, r=-3):
+def rot_(c, txt, T, t, bg, fg, y=1200, sz=96, r=-3, keep=False):
+    if not keep: return c
     sz = min(sz, 88)
     k = pop(T, t, .22)
     if k > 0: rotulo(c, txt, 556, y, sz, bg, fg, r, k=k)
@@ -3317,18 +3318,18 @@ def paso(c, n, T, t, x=160, y=470):
         d = ImageDraw.Draw(c); r_ = 92 * k; d.ellipse((x - r_, y - r_, x + r_, y + r_), fill=ROJO_N, outline=CREMA, width=10); d.text((x, y - 34 * k), "PASO", font=font(PB, int(34 * k)), fill=CREMA, anchor="mm"); d.text((x, y + 22 * k), str(n), font=font(F_ANTON, int(96 * k)), fill=CREMA, anchor="mm")
 # ================================================================ ESCENAS
 # ---------------------------------------------------------------- L01 · gancho: el puño enorme con el lápiz (¿de quién es?) → es papá
-T_MIRA1 = WW("L01", "mira"); T_CASA1 = WW("L01", "casa")
+T_MIRA1 = WW("L01", "se"); T_CASA1 = WW("L01", "casa")
 @esc(0)
 def gancho1(T, t0):
-    c = mesa(1); g = abs(math.sin(T * 7.5)); puno(c, 560, 820 + 26 * g, 1.0, T, golpe=g); d = ImageDraw.Draw(c)
+    c = mesa(1); g = abs(math.sin(T * 7.5)); puno(c, 560, 820 + 26 * g, .86, T, golpe=g, piel=(250, 214, 180), som=(226, 178, 146), manga=(214, 40, 60), col_l=(90, 150, 230)); d = ImageDraw.Draw(c)
     for i in range(3): a = -2.2 + i * .5; d.line((330 + 150 * math.cos(a) - 20, 1270 + 40 * i, 330 + 150 * math.cos(a) + 120 + 60 * math.sin(T * 9 + i), 1300 + 40 * i), fill=GRAF, width=12)
-    c = view(c, 540, 900, 1.16 - .1 * clamp(T / max(1.2, T_MIRA1)) + .02 * math.sin(T * 6)); return rot_(c, "¿DE QUIÉN ES ESTA MANO?", T, .04, ROJO_N, CREMA, sz=76)
+    c = view(c, 540, 900, 1.16 - .1 * clamp(T / max(1.2, T_MIRA1)) + .02 * math.sin(T * 6)); return rot_(c, "EL ERROR QUE MÁS SE COPIA", T, 0, ROJO_N, CREMA, y=430, sz=58, keep=True)
 @esc(T_MIRA1 - .12)
 def quien1(T, t0):
     c = cuarto(6); u = ease(u_(T, t0, .7)); papa_cara(c, 400, 1700 - 900 * u, 1.3, T, None, "sorpresa"); puno(c, 790, 1260 + 14 * abs(math.sin(T * 7)), .62, T, golpe=abs(math.sin(T * 7)))
     c = view(c, 540, 960, 1.14 - .1 * u); k = pop(T, T_CASA1 - .1, .25)
-    if k > 0: rotulo(c, "¡PAPÁ!", 780, 620, int(120 * k), ORO, OL, 6, k=k)
-    return rot_(c, "¿QUIÉN MÁS LO AGARRA ASÍ?", T, t0 + .08, AZULC, CREMA, sz=72)
+    if k > 0: rotulo(c, "¡PAPÁ!", 790, 700, int(120 * k), ORO, OL, 6, k=k)
+    return rot_(c, "¿A QUIÉN SE LO COPIÓ?", T, t0 + .04, AZULC, CREMA, y=430, sz=80, keep=True)
 # ---------------------------------------------------------------- L02 · «¡Papá, te toca! ¡Firma mi dibujo!»
 T_FIRMA2 = WW("L02", "firma")
 @esc(S("L02") - .12)
@@ -3337,7 +3338,7 @@ def toca2(T, t0):
 @esc(T_FIRMA2 - .12)
 def firma2(T, t0):
     c = mesa(0); dibujo(c, 540, 900, 1.0, T, hl=2); d = ImageDraw.Draw(c); y = 1250 + 26 * math.sin(T * 9); x = 742; d.line((x, y + 150, x, y + 40), fill=OL, width=44); d.line((x, y + 150, x, y + 40), fill=ROJO_N, width=28); d.polygon([(x - 62, y + 60), (x + 62, y + 60), (x, y - 20)], fill=ROJO_N, outline=OL)
-    c = view(c, 600, 1000, 1.14 + .08 * u_(T, t0, 1.2)); return rot_(c, "¡FIRMA MI DIBUJO!", T, t0 + .06, ROJO_N, CREMA, sz=100)
+    c = view(c, 600, 1140, 1.14 + .08 * u_(T, t0, 1.2)); return rot_(c, "¡FIRMA MI DIBUJO!", T, t0 + .06, ROJO_N, CREMA, sz=100)
 # ---------------------------------------------------------------- L03 · es Navidad; dibujó a la familia y quiere la firma de todos; papá agarra el lápiz como un martillo
 T_TU3 = WW("L03", "tu"); T_Y3 = WW("L03", "y", 1) if False else WW("L03", "papá") - .25; T_MAR3 = WW("L03", "martillo")
 @esc(S("L03") - .12)
@@ -3346,13 +3347,13 @@ def navidad3(T, t0):
 @esc(T_TU3 - .12)
 def todos3(T, t0):
     a = WW("L03", "quiere"); i = 0 if T < a else (1 if T < a + .45 else 2); c = mesa(0); dibujo(c, 540, 900, 1.0, T, hl=i); k = pop(T, WW("L03", "todos") - .1, .25)
-    if k > 0: rotulo(c, "¿Y PAPÁ?", 750, 1420, int(84 * k), ORO, OL, 5, k=k)
-    c = view(c, 540, 1000, 1.08 + .06 * u_(T, t0, 2)); return rot_(c, "QUIERE LA FIRMA DE TODOS", T, t0 + .08, AZULC, CREMA, sz=70)
+    if k > 0: rotulo(c, "¿Y PAPÁ?", 770, 1010, int(72 * k), ORO, OL, 5, k=k)
+    c = view(c, 540, 1140, 1.08 + .06 * u_(T, t0, 2)); return rot_(c, "QUIERE LA FIRMA DE TODOS", T, t0 + .08, AZULC, CREMA, sz=70)
 @esc(T_Y3)
 def martillo3(T, t0):
-    c = mesa(0); dibujo(c, 420, 1240, .8, T, rot=-6); g = abs(math.sin((T - t0) * 8)); puno(c, 660, 760 + 60 * g, .95, T, golpe=g); k = pop(T, T_MAR3 - .1, .25)
-    if k > 0: rotulo(c, "¡TOC! ¡TOC!", 300, 600, int(92 * k), ORO, OL, -8, k=k)
-    c = view(c, 560, 900, 1.04 + .05 * u_(T, t0, 1.6)); return rot_(c, "…COMO UN MARTILLO", T, T_MAR3 - .5, ROJO_N, CREMA, sz=92)
+    c = mesa(0); dibujo(c, 400, 900, .7, T, rot=-6); g = abs(math.sin((T - t0) * 8)); puno(c, 740, 700 + 60 * g, .8, T, golpe=g); k = pop(T, T_MAR3 - .1, .25)
+    if k > 0: pass
+    c = view(c, 560, 880, 1.04 + .05 * u_(T, t0, 1.6)); return rot_(c, "ENVÍASELO A QUIEN LO AGARRA ASÍ", T, T_MAR3 - .3, ROJO_N, CREMA, y=430, sz=54, keep=True)
 # ---------------------------------------------------------------- L04 · «¡Así no, papá! ¡Así lo agarran los bebés!»
 T_ASI4 = WW("L04", "así", 1)
 @esc(S("L04") - .12)
@@ -3483,10 +3484,10 @@ def equis14(T, t0):
 T_ESE16 = WW("L16", "ese")
 @esc(S("L16") - .12)
 def porque16(T, t0):
-    c = mesa(0); dibujo(c, 420, 620, 1.25, T, rot=-4, equis=1); nav(c, "susto", 300, 760, .78, T, "L16"); d = ImageDraw.Draw(c); x = 760 + 16 * math.sin(T * 9)
+    c = mesa(0); dibujo(c, 420, 620, 1.25, T, rot=-4, equis=1); d = ImageDraw.Draw(c); x = 760 + 16 * math.sin(T * 9)
     k = pop(T, t0 + .1, .25)
     if k > 0: rotulo(c, "¿¿X??", 760, 760, int(120 * k), ROJO_N, CREMA, 6, k=k)
-    c = view(c, 540, 860, 1.03 + .05 * u_(T, t0, 1.2)); return rot_(c, "¿POR QUÉ UNA EQUIS?", T, t0 + .06, ORO, OL, y=430, sz=84)
+    c = view(c, 600, 900, 1.12 + .1 * u_(T, t0, 1.2)); return rot_(c, "¿POR QUÉ UNA EQUIS?", T, t0 + .06, ORO, OL, y=430, sz=84)
 @esc(T_ESE16 - .12)
 def nombre16(T, t0):
     c = cuarto(14); nav(c, "enojado", 540, 700, 1.5, T, "L16"); c = view(c, 540, 800, 1.04 + .06 * u_(T, t0, 1)); return rot_(c, "¡ESE NO ES TU NOMBRE!", T, t0 + .06, ROJO_N, CREMA, y=430, sz=80)
