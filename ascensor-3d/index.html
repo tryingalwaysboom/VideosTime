@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Figtree;font-weight:400;src:url(node_modules/@fontsource/figtree/files/figtree-latin-400-normal.woff2)}
+@font-face{font-family:Figtree;font-weight:600;src:url(node_modules/@fontsource/figtree/files/figtree-latin-600-normal.woff2)}
+@font-face{font-family:Figtree;font-weight:800;src:url(node_modules/@fontsource/figtree/files/figtree-latin-800-normal.woff2)}</style>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type=module>await Promise.all([400,600,800].map(w=>document.fonts.load(w+' 40px Figtree','Añ')));try{const m=await import('./'+(new URLSearchParams(location.search).get('m')||'main.js'));window.M=m;window.ready=1}catch(e){window.err=e.stack;console.error(e.stack)}</script>
