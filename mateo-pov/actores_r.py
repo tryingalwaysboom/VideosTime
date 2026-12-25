@@ -26,6 +26,8 @@ ESTILOS["abuela"] = dict(piel=(236, 192, 160), piel_s=(210, 158, 128), pelo=(200
                          hx=160, hy=180, torso=262, logo=False, mejilla=(228, 138, 130), iris=(86, 60, 46), adulta=True, mono=True)
 ESTILOS["director"] = dict(piel=(232, 186, 152), piel_s=(206, 154, 124), pelo=(70, 60, 58), ropa=(84, 88, 104), ropa_s=(62, 66, 80), cuello=(236, 236, 242),
                            hx=168, hy=186, hs=1.06, torso=280, logo=False, mejilla=(222, 146, 136), iris=(60, 50, 44), adulta=True, hombre=True, gafas=True, bigote=True)
+ESTILOS["policia"] = dict(piel=(214, 166, 128), piel_s=(186, 136, 104), pelo=(36, 30, 30), ropa=(40, 60, 110), ropa_s=(28, 44, 84), cuello=(200, 214, 236),
+                          hx=170, hy=184, hs=1.06, torso=290, logo=False, mejilla=(206, 136, 120), iris=(50, 40, 34), adulta=True, hombre=True)
 ESTILOS["nina"] = dict(piel=(242, 198, 162), piel_s=(220, 160, 126), pelo=(58, 38, 34), ropa=(168, 148, 208), ropa_s=(132, 112, 176), cuello=(238, 228, 250),
                        hx=200, hy=210, hs=1.14, torso=262, logo=False, mejilla=(238, 134, 128), iris=(70, 50, 42), coletas=True)
 ESTILOS["otra"] = dict(piel=(248, 208, 172), piel_s=(226, 170, 134), pelo=(226, 184, 86), ropa=(226, 84, 96), ropa_s=(188, 60, 74), cuello=(250, 240, 236),
