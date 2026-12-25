@@ -10,6 +10,7 @@ def main(out):
     sm = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(sm)
     for i in range(26): x, y = r.randint(80, 1000), r.randint(80, 1840); ds.ellipse((x - 160, y - 50, x + 160, y + 50), fill=(255, 255, 255, 14))
     c.alpha_composite(sm.filter(ImageFilter.GaussianBlur(40)))
+    fondo = c; c = Image.new("RGBA", (W, H), (0, 0, 0, 0))                      # el contenido va en su capa: luego se reduce y se centra para que la cuadrícula de TikTok no lo recorte
     d = ImageDraw.Draw(c); d.text((540, 330), "MAESTRO MATEO", font=V.font(V.F_ANTON, 124), fill=(255, 250, 236), anchor="mm"); d.line((200, 410, 880, 410), fill=(255, 226, 130), width=8)
     # el error del día: el puño, con la cruz roja de Mateo
     V.puno(c, 700, 760, .62, 0, golpe=.3); d = ImageDraw.Draw(c)
@@ -21,5 +22,7 @@ def main(out):
     for i in range(14): dl.line((40 + i * 46, 20, 40 + i * 46, 52 if i % 2 else 66), fill=V.OL, width=5)
     V.paste_rot(c, lay, 870, 1010, 1.0, 66); V.nav(c, "travieso", 520, 1230, 1.25, .4)
     V.rotulo(c, "¿POR QUÉ FIRMÓ CON UNA X?", 540, 1650, 64, V.ORO, V.OL, -3)
+    c = c.crop((0, 0, W, 1760)); bb = c.getbbox(); c = c.crop(bb); k = min(800 / c.width, 1040 / c.height); c = c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS)
+    fondo.alpha_composite(c, ((W - c.width) // 2, (H - c.height) // 2)); c = fondo
     c.convert("RGB").save(out, quality=93)
 if __name__ == "__main__": main(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != "info" else os.path.join(HERE, "portada_maestro_mateo_dia1.jpg"))
