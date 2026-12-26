@@ -221,7 +221,7 @@ def s_suecia(c, t):
     labs = (('30 MIN', 'media', 0.125), ('2 H', 'dosh', 0.5), ('4 H', 'cuatro', 1.0))
     hl = (T['intenso_media'], T['tras'])          # cuándo se resalta cada fila en L04
     for i, (lab, key, fr) in enumerate(labs):
-        y0 = 528 + i * 268; x, w, h = 250, 650, 225
+        y0 = 528 + i * 268; x, w, h = 250, 650, 204
         kk = pop(ramp(t, t0 - 0.05 + i * 0.1, 0.3))
         if kk <= 0.01: continue
         c.save(); c.translate(540, y0 + h / 2); c.scale(kk, kk); c.translate(-540, -(y0 + h / 2))
@@ -238,8 +238,8 @@ def s_suecia(c, t):
         else: text(c, '?', 145, y0 + 204, 42, '#9AA7B5')
         room_top(c, x, y0, w, h)
         leave = sm(ramp(t, T['doce'] + 0.45 + i * 0.1, 0.6)); ret = sm(ramp(t, tg + 0.55 + i * 0.12, 0.5)); I = INT[i]
-        hx_, hy_ = x + w / 2, y0 + 70
-        dx_, dy_ = lerp(x + w * 0.26, x + w / 2 - 4, ret), lerp(y0 + h * 0.64, y0 + 166, ret)
+        hx_, hy_ = x + w / 2, y0 + 62
+        dx_, dy_ = lerp(x + w * 0.26, x + w / 2 - 4, ret), lerp(y0 + h * 0.64, y0 + 152, ret)
         if leave < 0.99: human_top(c, lerp(x + w * 0.5, hx_, leave), lerp(y0 + h * 0.62, hy_ - 30, leave), 0.72, a=1 - leave)
         if ret > 0.02: human_top(c, hx_, hy_, 0.72 * (0.75 + 0.25 * ret), a=ret)
         jig = (math.sin(t * 15 + i) * 18 * I) if ret > 0.9 else 0
