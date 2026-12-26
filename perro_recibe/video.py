@@ -10,6 +10,40 @@ T = json.load(open(os.path.join(HERE, 'tiempos.json')))
 WORDS = json.load(open(os.path.join(HERE, 'subs.json')))
 END = T['end']
 R.WORDS = WORDS; R.END = END; R.CH = R.chunks()
+import numpy as np, cv2
+SURF = None
+def _arr():
+    SURF.flush(); return np.ndarray(shape=(H, W, 4), dtype=np.uint8, buffer=SURF.get_data())
+def dof(c, sigma=2.6):
+    """desenfoca lo dibujado hasta ahora (fondo) para separar planos"""
+    a = _arr(); a[:, :, :3] = cv2.GaussianBlur(np.ascontiguousarray(a[:, :, :3]), (0, 0), sigma); SURF.mark_dirty()
+_x = np.arange(256, dtype=np.float32) / 255
+_s = _x * _x * (3 - 2 * _x); _c = (0.72 * _x + 0.28 * _s)
+LUT = np.stack([np.clip(_c * 0.985, 0, 1), np.clip(_c * 1.0, 0, 1), np.clip(_c * 1.03 + 0.004, 0, 1)], 1)      # B, G, R: curva suave y tono cálido
+LUT = (LUT * 255 + 0.5).astype(np.uint8)
+def post():
+    a = _arr(); rgb = np.ascontiguousarray(a[:, :, :3])
+    sm_ = cv2.resize(rgb, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    br = cv2.subtract(sm_, np.full_like(sm_, 226))
+    br = cv2.GaussianBlur(br, (0, 0), 9)
+    up = cv2.resize(br, (W, H), interpolation=cv2.INTER_LINEAR)
+    rgb = cv2.addWeighted(rgb, 1.0, up, 0.6, 0)
+    rgb = cv2.merge([cv2.LUT(np.ascontiguousarray(rgb[:, :, i]), LUT[:, i]) for i in range(3)])
+    a[:, :, :3] = rgb; SURF.mark_dirty()
+_h0, _d0, _c0 = human, dog_front, chip
+def chip(c, s_, x, y, size=44, k=1.0, **kw):
+    if k < 0.02: return
+    _c0(c, s_, x, y, size, k=k, **kw)
+def human(c, x, y, s, t, **k):
+    c.save(); c.translate(x, y); c.scale(1 + 0.004 * math.sin(t * 2.3 + 1), 1 + 0.009 * math.sin(t * 2.3)); c.rotate(0.008 * math.sin(t * 1.1)); c.translate(-x, -y); _h0(c, x, y, s, t, **k); c.restore()
+def dog_front(c, x, y, s, t, **k):
+    c.save(); c.translate(x, y); c.scale(1 - 0.006 * math.sin(t * 3.1), 1 + 0.013 * math.sin(t * 3.1)); c.translate(-x, -y); _d0(c, x, y, s, t, **k); c.restore()
+def light_shaft(c, t, a=1.0):
+    lgrad(c, 745, 500, 300, 1500, [(0, '#FFF6D8', 0.34 * a), (1, '#FFF6D8', 0)])
+    c.move_to(DX0, DY0); c.line_to(DX1, DY0); c.line_to(760, 1900); c.line_to(-240, 1900); c.close_path(); c.fill()
+    for i in range(22):
+        q = (t * 0.06 + i * 0.137) % 1.0; x = 120 + (i * 97) % 720 + math.sin(t * 0.7 + i) * 16; y = 1260 - q * 720 + math.sin(i * 3.1) * 40
+        col(c, '#FFFFFF', 0.5 * math.sin(q * PI) * a); c.arc(x, y, 2.2 + (i % 3), 0, 2 * PI); c.fill()
 
 def view(c, cx, cy, z):
     c.translate(540, 960); c.scale(z, z); c.translate(-cx, -cy)
@@ -171,10 +205,10 @@ def s_hall(c, t):
     else:
         cx, cy, z = 430, 915, 1.3 + 0.02 * (t - L5)
     c.save(); view(c, cx, cy, z)
-    hall(c, 1.0)
+    hall(c, 1.0); dof(c, 2.4); light_shaft(c, t)
     second = t >= L5 - 1
     wild = (1 - sm(ramp(t, L2 - 0.3, 0.5))) if not second else 0.0
-    human(c, 745, 1300, 0.78, t, look=-1)
+    human(c, 745, 1300, 0.78, t, look=-1, wave=(sm(ramp(t, 0.15, 0.3)) * (1 - sm(ramp(t, 2.3, 0.4)))) if not second else 0)
     b = abs(math.sin(t * 9 + 0.9)) * 78 * wild
     tl = math.sin(t * 9 + 0.9) * 0.07 * wild + (0.24 * sm(ramp(t, L5 + 0.15, 0.35)) if second else 0.16 * sm(ramp(t, T['sepa'] - 0.4, 0.4)) * (1 - wild))
     dog_front(c, 330, 1345, 0.95, t, look=(0.9, -0.5), mood=1 if (wild > 0.3 or second) else 0.6, bounce=b, tilt=tl, wag=1, warm=0.3)
@@ -444,7 +478,7 @@ def s_crouch(c, t):
     t0 = T['L09']; tg = T['agachate']; kc = sm(ramp(t, tg - 0.15, 0.4))
     z = lerp(1.16 + 0.006 * (t - t0), 1.3 + 0.012 * max(0, t - tg), kc); cx = lerp(520, 490, kc); cy = lerp(885, 940, kc)
     c.save(); view(c, cx, cy, z)
-    hall(c, 0.0)
+    hall(c, 0.0); dof(c, 2.4)
     calm = kc
     if kc < 0.99: human(c, 730, 1300, 0.78, t, look=-1, a=1 - kc)
     b = abs(math.sin(t * 9)) * 60 * (1 - calm)
@@ -503,7 +537,7 @@ def s_tu(c, t):
 def s_el(c, t):
     t0 = T['el']; z = 1.02 + 0.03 * (t - t0)
     c.save(); view(c, 600, 1010, z)
-    hall(c, 0.0, dusk=1.0)
+    hall(c, 0.0, dusk=1.0); dof(c, 3.0)
     rgrad(c, 690, 1180, 60, 520, [(0, '#FFE9A8', 0.42), (1, '#FFE9A8', 0)]); c.arc(690, 1180, 520, 0, 2 * PI); c.fill()
     dog_back(c, 690, 1420, 0.95, t, wag=0.3, tilt=0.05 * math.sin(t * 1.6))
     q = ((t - t0) * 0.55) % 1.0
@@ -515,7 +549,7 @@ def s_el(c, t):
 def s_fin(c, t):
     t0 = T['cierre']; z = 1.05 + 0.012 * (t - t0)
     c.save(); view(c, 500, 1000, z)
-    hall(c, 0.0)
+    hall(c, 0.0); dof(c, 2.4)
     rgrad(c, 480, 1050, 80, 620, [(0, '#FFF3C4', 0.55), (1, '#FFF3C4', 0)]); c.arc(480, 1050, 620, 0, 2 * PI); c.fill()
     dog_front(c, 340, 1345, 0.95, t, look=(0.9, -0.3), mood=1, bounce=abs(math.sin(t * 7)) * 10, tilt=0.1, wag=1, warm=0.8)
     human_crouch(c, 670, 1322, 0.86, t, reach=(-290, -545))
@@ -540,17 +574,23 @@ def scenes():
             (T['L09'] - 0.12, s_crouch), (T['L10'] - 0.1, s_tu), (T['el'] - 0.1, s_el), (T['cierre'] - 0.15, s_fin)]
 SC = scenes()
 def frame(c, t):
-    fn = SC[0][1]
+    fn = SC[0][1]; tc = 0.0
     for (t0, f) in SC:
-        if t >= t0: fn = f
-    c.save(); c.rectangle(0, 0, W, H); c.clip(); fn(c, t); c.restore()
+        if t >= t0: fn = f; tc = t0
+    p = 1 + (0.055 * (1 - eo((t - tc) / 0.28)) if tc > 0 else 0) + 0.0
+    sway_x = math.sin(t * 0.9) * 5 + math.sin(t * 0.37 + 1) * 4; sway_y = math.sin(t * 0.7 + 2) * 4
+    c.save(); c.rectangle(0, 0, W, H); c.clip()
+    c.translate(540 + sway_x, 960 + sway_y); c.scale(p * 1.012, p * 1.012); c.translate(-540, -960)
+    fn(c, t); c.restore()
+    post()
     if fn is s_suecia: source_card(c, 'Rehn y Keeling, 2011', 'Applied Animal Behaviour Science', t, T['L03'] + 1.2, T['L05'] - 0.3, y=1398)
-    rgrad(c, 540, 960, 700, 1250, [(0, '#000000', 0), (1, '#000000', 0.2)]); c.rectangle(0, 0, W, H); c.fill()
+    rgrad(c, 540, 960, 640, 1250, [(0, '#000000', 0), (1, '#000000', 0.3)]); c.rectangle(0, 0, W, H); c.fill()
     R.subs(c, t)
 
 def main():
     a = float(sys.argv[1]); b = float(sys.argv[2]); out = sys.argv[3]
-    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(surf)
+    global SURF
+    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(surf); SURF = surf
     if out.endswith('.png'):
         frame(c, a); surf.write_to_png(out); return
     tmp = out.replace('.mp4', '.tmp.mp4')
