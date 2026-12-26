@@ -1,0 +1,37 @@
+# Serie «La niña que escribía en vez de hablar» P6 (ganó «Lo cuento a todas»).
+# Cambios por los datos de la P5 (37 % se fue en 3 s, 13 comentarios): la 1ª frase se entiende sola sin ver nada antes,
+# emoción en vez de misterio (tu hija habla por primera vez), dilema simple de opinión, nada de policía.
+# N=Blue (narradora), H=Denisse (hija), O=Blackie (hija de la maestra).
+VOCES = {"N": "xYrwTY3IRh6VBodoZUNN", "H": "JLjbyFxQ9y50fnjDTvoD", "O": "iFhPOZcajR7W3sDL39qJ"}
+LINEAS = [
+ ("G01","N","[emotional, fast] Tu hija lleva un año sin decir ni una palabra. Hoy ha hablado… para defender a la niña que se reía de ella.",
+  "Tu hija lleva un *año* sin decir ni una *palabra.* Hoy ha *hablado…* para defender a la niña que se *reía* de ella."),
+ ("G02","N","[tense, fast] Anoche lo contaste todo en el grupo de madres. Que los «no» los escribía la maestra.",
+  "Anoche lo contaste *todo* en el grupo de madres. Que los *NO* los escribía la *maestra.*"),
+ ("G03","N","[tense, fast] En diez minutos, cien mensajes. Y esta mañana, todas las madres en la puerta del cole.",
+  "En diez minutos, *cien* mensajes. Y esta mañana, *todas* las madres en la puerta del *cole.*"),
+ ("G04","N","[sad] La maestra no ha venido. Pero su hija sí. Sola, en medio del patio. Y todos los niños señalándola.",
+  "La maestra no ha *venido.* Pero su hija *sí.* *Sola,* en medio del patio. Y todos los niños *señalándola.*"),
+ ("G05","O","[crying, scared] Yo no he hecho nada… por favor.",
+  "Yo no he hecho *nada…* por *favor.*"),
+ ("G06","N","[softly, urgent] Mándaselo a la persona que te defendió cuando nadie más lo hizo.",
+  "*Mándaselo* a la persona que te *defendió* cuando nadie más lo hizo."),
+ ("G07","N","[tense] Entonces tu hija suelta tu mano. Cruza el patio. Y se pone delante de ella.",
+  "Entonces tu hija *suelta* tu mano. *Cruza* el patio. Y se pone *delante* de ella."),
+ ("G08","H","[shouting, crying, brave] ¡Dejadla! ¡Ella también tenía miedo!",
+  "¡*Dejadla!* ¡Ella también tenía *miedo!*"),
+ ("G09","N","[emotional, whisper] Es la primera vez que oyes su voz en un año.",
+  "Es la *primera* vez que oyes su *voz* en un año."),
+ ("G10","N","[softly] ¿Tú habrías tenido ese valor? Dímelo en comentarios.",
+  "¿Tú habrías tenido ese *valor?* Dímelo en *comentarios.*"),
+ ("G11","O","[crying, softly] ¿Por qué me ayudas… si yo me reía de ti?",
+  "¿Por qué me *ayudas…* si yo me *reía* de ti?"),
+ ("G12","H","[softly, emotional] Porque tú me escribiste que tenías miedo.",
+  "Porque tú me *escribiste* que tenías *miedo.*"),
+ ("G13","N","[sad] Esta noche nadie viene a buscarla. Su madre no contesta. Y tu hija te tira de la manga.",
+  "Esta noche *nadie* viene a buscarla. Su madre no *contesta.* Y tu hija te tira de la *manga.*"),
+ ("G14","H","[softly, hopeful] Mamá… ¿puede dormir en casa?",
+  "Mamá… ¿puede dormir en *casa?*"),
+ ("G15","N","[tense] ¿La dejas dormir en tu casa, aunque sea la hija de quien le hizo daño a la tuya? ¿O llamas a su familia para que vengan a por ella?",
+  "¿La dejas *dormir* en tu casa, aunque sea la hija de quien le hizo *daño* a la tuya? ¿O *llamas* a su familia para que vengan a por ella?"),
+]
