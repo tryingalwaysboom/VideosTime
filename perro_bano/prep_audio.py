@@ -10,7 +10,7 @@ while i<n:
         while j<n and sil[j]: j+=1
         runs.append((i*0.01,j*0.01)); i=j
     else: i+=1
-KEEP=0.18
+KEEP=0.13
 cuts=[]   # (inicio_corte, fin_corte) en tiempo original
 for a,b in runs:
     if a<0.02: cuts.append((0.0,max(0.0,b-0.04))); continue
