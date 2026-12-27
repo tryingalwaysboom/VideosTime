@@ -12,7 +12,6 @@ LINEAS = [
  ("L06", "K", "", "¡Maestro Mateo al *rescate!* Las letras caen de arriba… ¡como la *lluvia!*"),
  ("L07", "N", "", "Como la lluvia: el lápiz arranca *arriba* y baja. Ninguna gota *sube.*"),
  ("L08", "K", "", "Primero el *palo:* de arriba… ¡hasta el *piso!*"),
- ("L09", "D", "", "De arriba… hasta el piso. ¡Bajó *derechito!*"),
  ("L10", "N", "", "El repartidor mira el *reloj.* Falta la panza… y papá vuelve a empezar desde *abajo.*"),
  ("L11", "K", "", "¡Arriba, papá! ¡La lluvia no *sube!*"),
  ("L12", "N", "", "Papá regresa arriba, baja la *panza,* suelta la *patada…* y por primera vez, una letra *suya.*"),
