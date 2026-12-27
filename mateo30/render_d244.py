@@ -3180,7 +3180,7 @@ def _barra_img(n, on):
     g = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
     for x in range(w * K): t = x / (w * K); gd.line((x, 0, x, h * K), fill=tuple(int(a + (b - a) * t) for a, b in zip(R_MOR, R_MOR2)) + (250,))
     m = Image.new("L", (w * K, h * K), 0); ImageDraw.Draw(m).rounded_rectangle(k((0, 0, w, h)), 60 * K, fill=255); im.paste(g, (0, 0), m); d = ImageDraw.Draw(im); r = random.Random(4)
-    _n = sum(ch in SABE for w_ in R_FRASE for ch in w_); d.rounded_rectangle(k((690, 62, 786, 112)), 25 * K, fill=R_CREMA, outline=R_ORO, width=3 * K); d.text(k((738, 87)), f"{_n}/{sum(ch not in ".," for w_ in R_FRASE for ch in w_)}", font=F_(F_ANTON, 32), fill=R_MOR, anchor="mm"); d.text(k((738, 136)), "letras", font=F_(F_HAND, 34), fill=R_ORO_C, anchor="mm")
+    _n = sum(ch in SABE for w_ in R_FRASE for ch in w_); d.rounded_rectangle(k((690, 62, 786, 112)), 25 * K, fill=R_CREMA, outline=R_ORO, width=3 * K); d.text(k((738, 87)), f"{_n}/{sum(ch not in ".," for w_ in R_FRASE for ch in w_)}", font=F_(F_ANTON, 32), fill=R_MOR, anchor="mm")
     d.rounded_rectangle(k((0, 0, w, h)), 60 * K, outline=R_ORO, width=5 * K); d.rounded_rectangle(k((9, 9, w - 9, h - 9)), 52 * K, outline=R_ORO_C + (120,), width=2 * K)
     d.ellipse(k((16, 22, 168, 174)), fill=R_CREMA, outline=R_ORO, width=5 * K); d.ellipse(k((28, 34, 156, 162)), outline=R_MOR, width=2 * K)
     d.text(k((92, 70)), "DÍA", font=F_(PB, 26), fill=R_MOR, anchor="mm"); d.text(k((92, 116)), str(DIA_N), font=F_(F_ANTON, 72), fill=(214, 40, 60), anchor="mm")
