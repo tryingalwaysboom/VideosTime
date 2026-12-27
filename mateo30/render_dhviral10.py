@@ -658,7 +658,7 @@ def sc_03(T):
         alarma(c, latido(T, TPEL)); return empuje(c, 1 + .04 * latido(T, TPEL), 540, 860)
     c = plano(T, ANCHO, "susto", None, True, 1.0); alarma(c, .8 * latido(T, TPEL)); return empuje(c, 1 + .1 * (T - TDES), 700, 720)
 
-PROF = Image.open(os.path.join(HERE, "story", "perfil_mateo_32mil_full.jpg")).convert("RGBA")
+PROF = Image.open(os.path.join(HERE, "story", "perfil_mateo_dia3_nuevo_full.jpg")).convert("RGBA")
 for x0 in (361, 722):
     _b = PROF.crop((x0, 895, min(1080, x0 + 358), 1372)).filter(ImageFilter.GaussianBlur(22)); PROF.paste(_b, (x0, 895))
 PS, PX, PY = .76, 130, 250
