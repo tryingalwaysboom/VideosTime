@@ -11,13 +11,13 @@ BEEP = os.path.join(HS, "beep.wav")
 ALARMA = os.path.join(HS, "alarma.wav")
 def efectos():
     e = []
-    for t0 in V.SIL12: e.append((nx("pagina"), t0 - .1, -18))
+    for t0 in V.LET6: e.append((nx("pagina"), t0 - .1, -18))
     e += [(nx("latido"), V.tLlorar1 - .3, -12), (nx("golpe"), V.tIntacto2 - .2, -12), (sx("brillo"), V.tPropio3 - .2, -12),
           (sx("brillo"), V.tT4 - .2, -16), (sx("brillo"), V.tE4 - .2, -16), (sx("brillo"), V.tA4 - .2, -16),
-          (nx("pagina"), V.tM5 - .1, -18), (sx("brillo"), V.tAbuelo5 - .2, -14), (nx("pagina"), S("F06"), -18),
-          (sx("piano"), V.tCargar7 - .3, -16), (nx("latido"), V.tNervios9 - .5, -12), (nx("pagina"), V.tBajito11 - .3, -16),
-          (sx("brillo"), V.tTeAmo12 - .1, -8), (nx("latido"), V.tAgarro13 - .1, -12), (sx("piano"), V.tSolto13 - .3, -16),
-          (sx("brillo"), V.tCasa15 - .3, -12), (sx("piano"), V.tCuidarlo16 - .3, -16), (nx("latido"), V.tMayor18 - .3, -14),
+          (nx("pagina"), V.tM5 - .1, -18), (sx("brillo"), V.tAbuelo5 - .2, -14), (sx("brillo"), V.tTeAmo6 - .1, -8),
+          (nx("pagina"), S("F07"), -18), (sx("piano"), V.tCargarlo8 - .3, -16), (sx("piano"), V.tVuelta11 - .4, -16),
+          (sx("brillo"), V.tTeAmo12 - .1, -10), (nx("latido"), V.tAgarro13 - .1, -12),
+          (nx("latido"), V.tIncub15 - .3, -12), (nx("golpe"), V.tTirar16 - .2, -10), (nx("latido"), V.tMayor18 - .3, -14),
           (sx("brillo"), V.tOpA, -9), (sx("brillo"), V.tOpB, -9)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -12))

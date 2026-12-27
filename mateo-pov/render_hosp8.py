@@ -867,10 +867,10 @@ def draw_hud(c, T):
     d.text((140, y0 + 46), "PARTE 8", font=font(F_BAL, 34), fill=WHITE, anchor="mm")
     d.text((240, y0 + 48), "LA LISTA DEL HOSPITAL", font=font(F_BAL, 46), fill=NAVY, anchor="lm")
     d.text((64, y0 + 138), "PALABRAS:", font=font(F_BAL, 30), fill=(130, 120, 150), anchor="lm")
-    nuevo = T >= tTeAmo12
+    nuevo = T >= tTeAmo6
     for i, w_ in enumerate(("HOLA", "VIVE", "FUERTE", "OLIVER", "TE AMO" if nuevo else "?")):
         x = 292 + i * 124; on = i < 4 or nuevo
-        glow = i == 4 and tTeAmo12 <= T < tTeAmo12 + .5
+        glow = i == 4 and tTeAmo6 <= T < tTeAmo6 + .5
         ww = 58 * (1.2 if glow else 1)
         fill = (120, 230, 150) if i == 3 else ((255, 150, 170) if (i == 4 and nuevo) else ((255, 220, 110) if on else (238, 240, 246)))
         d.rounded_rectangle((x - ww, y0 + 110, x + ww, y0 + 166), 16, fill=fill, outline=(200, 186, 205), width=3)
@@ -889,22 +889,22 @@ tCaja2 = t_("F02", "caja."); tIntacto2 = t_("F02", "Intacto.")
 tPropio3 = t_("F03", "propio")
 tT4 = t_("F04", "T"); tE4 = t_("F04", "E."); tA4 = t_("F04", "A")
 tM5 = t_("F05", "M."); tMont5 = t_("F05", "montañas"); tAbuelo5 = t_("F05", "abuelo.")
-tChuecas6 = t_("F06", "chuecas,"); tLeerlo6 = t_("F06", "leerlo."); tDejo6 = t_("F06", "dejó")
-tCargar7 = t_("F07", "cargar.")
-tAqui8a = t_("F08", "aquí…"); tAqui8b = t_("F08", "aquí.", 2)
-tBrazos9 = t_("F09", "brazos."); tNervios9 = t_("F09", "nervios.")
-tAlgo10 = t_("F10", "algo.")
-tBajito11 = t_("F11", "bajito,")
-SIL12 = [t_("F12", "Te"), t_("F12", "a"), t_("F12", "mo")]
-tTeAmo12 = t_("F12", "Te", 2)
-tAgarro13 = t_("F13", "agarró"); tSolto13 = t_("F13", "soltó.")
-tBoca14 = t_("F14", "boca."); tLloraba14 = t_("F14", "lloraba."); tTamb14 = t_("F14", "también.")
-tCasa15 = t_("F15", "casa.")
-tNoche16 = t_("F16", "noche"); tCuidarlo16 = t_("F16", "cuidarlo.")
-tPorfa17 = t_("F17", "porfa…")
-tMayor18 = t_("F18", "mayor"); tCom18 = t_("F18", "comentarios")
+LET6 = [t_("F06", w) for w in ("T,", "E…", "A,", "M,", "O…")]
+tMira6 = t_("F06", "¡Mira!"); tTeAmo6 = t_("F06", "¡Te")
+tRoja7 = t_("F07", "roja."); tDerecha7 = t_("F07", "derecha.")
+tCargarlo8 = t_("F08", "cargarlo")
+tLeer9 = t_("F09", "leer?")
+tNadie10 = t_("F10", "nadie")
+tVuelta11 = t_("F11", "vuelta"); tLlorar11 = t_("F11", "llorar.")
+tOido12 = t_("F12", "oído.")
+tTeAmo12 = t_("F13", "Te"); tOliver13 = t_("F13", "Oliver.")
+tAgarro13 = t_("F14", "agarró"); tDedo14 = t_("F14", "dedo.")
+tDentro15 = t_("F15", "dentro"); tIncub15 = t_("F15", "incubadora.")
+tNada16 = t_("F16", "nada."); tTirar16 = t_("F16", "tirar.")
+tTirar17 = t_("F17", "tirar")
+tMayor18 = t_("F18", "tirar"); tCom18 = t_("F18", "comentarios")
 tFin = S("F19") - .1
-tOpA = t_("F19", "dormir") - .1; tOpB = t_("F19", "bebé") - .1
+tOpA = t_("F19", "Peleas") - .1; tOpB = t_("F19", "traes") - .1
 
 # ---------------------------------------------------------------- escenas
 RECAP_FIN = S("F01") + .1
@@ -1010,43 +1010,43 @@ def sc_f05(T):
 
 def sc_f06(T):
     s0 = S("F06") - .15
-    if T < tDejo6 - .3:
-        c = bg("bg_mesa", T, s0, 1.25, 1.32, 5).filter(ImageFilter.GaussianBlur(3))
-        cuaderno_nuevo(c, 540, 960, 1.15, 1, (T - s0) / 2.2, True)
-        if T >= tChuecas6 - .3: etiqueta(c, T, tChuecas6 - .3, "LETRAS CHUECAS", 540, 420, YEL, OL, 56)
-        return c
-    c = bg("bg_cuarto", T, s0, 1.2, 1.26, 5)
-    nino(c, "travieso", 540, 1130, 1.0, T)
-    cuaderno_nuevo(c, 560, 1420, .5, 0, rot=6)
-    etiqueta(c, T, tDejo6 - .3, "¡ES SECRETO!", 540, 420, ROJO, WHITE, 60)
+    c = bg("bg_cuarto", T, s0, 1.15, 1.22, 5, .5, .6)
+    if T >= tTeAmo6 - .1:
+        gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((20, 420, 1060, 1100), fill=(255, 210, 225, 180))
+        c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(50)))
+    nino(c, "feliz", 540, 1290, .8, T, "F06")
+    big = 1 + .1 * popscale(T, tTeAmo6 - .1, .4) if T >= tTeAmo6 - .1 else 1
+    pizarra(c, 540, 560, "TE", 92, T, [t - .12 for t in LET6[:2]], big)
+    pizarra(c, 540, 770, "AMO", 92, T, [t - .12 for t in LET6[2:]], big)
+    if T >= tTeAmo6 - .1: brillos(c, 540, 730, 460, T, 10); corazones(c, T, tTeAmo6 - .1, 12)
     return c
 
 def sc_f07(T):
     s0 = S("F07") - .15
-    c = sala_nicu(T, 1.05 + .03 * (T - s0), (540, 980)); c.alpha_composite(Image.new("RGBA", (W, H), (255, 200, 150, 45)))
-    enfermera(c, 330, 1060, .42, T)
-    nino_bata(c, "feliz", 800, 1150, .7, T)
-    if T >= tCargar7 - .3: etiqueta(c, T, tCargar7 - .3, "¡YA LO PUEDE CARGAR!", 540, 420, VERDE, WHITE, 56)
+    c = bg("bg_mesa", T, s0, 1.2, 1.28, 5).filter(ImageFilter.GaussianBlur(2))
+    z = 1.0 + .04 * (T - s0)
+    cuaderno_nuevo(c, 540, 960, 1.1 * z, 1, 1, False, rot=-3)
+    put(c, "crayola", 900, 1250, .5, rot=-30)
+    if T >= tDerecha7 - .3: etiqueta(c, T, tDerecha7 - .3, "NINGUNA QUEDÓ DERECHA", 540, 420, YEL, OL, 54)
+    elif T >= tRoja7 - .3: etiqueta(c, T, tRoja7 - .3, "CON CRAYOLA ROJA", 540, 420, ROJO, WHITE, 56)
     return c
 
 def sc_f08(T):
     s0 = S("F08") - .15
-    c = sala_nicu(T, 1.4, (420, 900)).filter(ImageFilter.GaussianBlur(5))
-    enfermera(c, 720, 1020, .48, T, "F08")
-    nino_bata(c, "timido", 330, 1210, .72, T)
-    d = ImageDraw.Draw(c)
-    for t0, (x, y) in ((tAqui8a, (190, 1440)), (tAqui8b, (470, 1440))):
-        k = popscale(T, t0 - .15, .3)
-        if k > .02: d.ellipse((x - 50 * k, y - 50 * k, x + 50 * k, y + 50 * k), outline=YEL, width=10)
+    c = sala_nicu(T, 1.05 + .03 * (T - s0), (540, 980)); c.alpha_composite(Image.new("RGBA", (W, H), (255, 200, 150, 45)))
+    enfermera(c, 330, 1060, .42, T)
+    nino_bata(c, "feliz", 800, 1150, .7, T)
+    cuaderno_nuevo(c, 860, 1440, .32, 0, rot=10)
+    if T >= tCargarlo8 - .3: etiqueta(c, T, tCargarlo8 - .3, "LO VA A CARGAR", 540, 420, VERDE, WHITE, 58)
     return c
 
 def sc_f09(T):
     s0 = S("F09") - .15
-    c = sala_nicu(T, 1.5, (540, 900)).filter(ImageFilter.GaussianBlur(7))
-    nino_carga(c, "timido", 540, 820, 1.0, T)
-    if T >= tNervios9 - .5:
-        monitor_lento(c, 840, 600, .45, T, .2)
-    if T >= tBrazos9 - .3: etiqueta(c, T, tBrazos9 - .3, "PRIMERA VEZ EN BRAZOS", 540, 420, ROSA, WHITE, 54)
+    c = sala_nicu(T, 1.4, (420, 900)).filter(ImageFilter.GaussianBlur(5))
+    enfermera(c, 760, 1020, .48, T, "F09")
+    nino_carga(c, "timido", 330, 1000, .62, T)
+    if T >= tLeer9 - .2:
+        d = ImageDraw.Draw(c); text(d, (930, 600), "?", int(120 * popscale(T, tLeer9 - .2, .3)) + 1, AZ, stroke=8)
     return c
 
 def sc_f10(T):
@@ -1054,88 +1054,97 @@ def sc_f10(T):
     c = sala_nicu(T, 1.8, (540, 900)).filter(ImageFilter.GaussianBlur(10))
     gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((60, 500, 1020, 1400), fill=(255, 230, 220, 150))
     c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(70)))
-    nino_carga(c, "neutral", 560, 720, 1.25 - .03 * (T - s0), T, "F10")
+    nino_carga(c, "timido", 560, 720, 1.25 - .03 * (T - s0), T, "F10")
     return c
 
 def sc_f11(T):
     s0 = S("F11") - .15
-    c = sala_nicu(T, 1.6, (540, 980)).filter(ImageFilter.GaussianBlur(9))
-    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((60, 500, 1020, 1400), fill=(255, 236, 210, 140))
-    c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(70)))
-    bebe_cara(c, 540, 1180, 190, 0, T)
-    cuaderno_nuevo(c, 540, 760, 1.05, 1, 1, True)
-    if T >= tBajito11 - .3: etiqueta(c, T, tBajito11 - .3, "LETRA POR LETRA", 540, 420, AZ, WHITE, 56)
+    if T < tVuelta11 - .4:
+        c = sala_nicu(T, 1.6, (540, 980)).filter(ImageFilter.GaussianBlur(9))
+        gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((60, 500, 1020, 1400), fill=(255, 236, 210, 140))
+        c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(70)))
+        bebe_cara(c, 540, 1180, 190, 0, T)
+        cuaderno_nuevo(c, 540, 760, 1.05, 1, 1, True)
+        return c
+    c = sala_nicu(T, 1.3, (300, 900)).filter(ImageFilter.GaussianBlur(4))
+    enf = Image.new("RGBA", (W, H), (0, 0, 0, 0)); enfermera(enf, 540, 1000, .55, T)
+    c.alpha_composite(ImageOps.mirror(enf))
+    lagrimas_en(c, [(510, 830), (570, 830)], .5, T)
+    etiqueta(c, T, tVuelta11 - .4, "SE DIO LA VUELTA", 540, 420, ROSA, WHITE, 58)
     return c
 
 def sc_f12(T):
     s0 = S("F12") - .15
-    c = Image.new("RGBA", (W, H), (60, 40, 60, 255))
-    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((0, 360, 1080, 1500), fill=(255, 210, 220, 170))
+    c = sala_nicu(T, 1.5, (540, 900)).filter(ImageFilter.GaussianBlur(8))
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((60, 500, 1020, 1400), fill=(255, 220, 230, 160))
     c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(70)))
-    tiempos = [SIL12[0] - .1, SIL12[0] + .05, SIL12[1] - .1, SIL12[2] - .1, SIL12[2] + .05]
-    u = sum(1 for t in tiempos if T >= t) / 5
-    big = 1 + .08 * popscale(T, tTeAmo12 - .1, .4) if T >= tTeAmo12 - .1 else 1
-    cuaderno_nuevo(c, 540, 900, 1.08 * big, 1, 1 if T >= tTeAmo12 - .1 else u, False)
-    if T >= tTeAmo12 - .1:
-        brillos(c, 540, 900, 480, T, 10); corazones(c, T, tTeAmo12 - .1, 14)
-        etiqueta(c, T, tTeAmo12 - .1, "TE AMO", 540, 420, ROSA, WHITE, 70)
+    nino_carga(c, "neutral", 540, 800, 1.0 + .04 * (T - s0), T)
+    if T >= tOido12 - .3: etiqueta(c, T, tOido12 - .3, "AL OÍDO", 540, 420, AZ, WHITE, 60)
     return c
 
 def sc_f13(T):
     s0 = S("F13") - .15
-    c = Image.new("RGBA", (W, H), (250, 226, 214, 255))
-    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((100, 500, 980, 1400), fill=(255, 250, 240, 200))
-    c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(60)))
-    d = ImageDraw.Draw(c); d.ellipse((-200, 900, 1300, 2200), fill=(206, 232, 252))
-    cierre = ease(clamp((T - tAgarro13 + .1) / .5))
-    dedo(c, 1180, 620, 560, 960, 1.6)
-    puno_bebe(c, 660, 905, cierre)
-    if T >= tSolto13 - .3:
-        corazones(c, T, tSolto13 - .3, 8, 1250)
-        etiqueta(c, T, tSolto13 - .3, "NO LO SOLTÓ", 540, 420, ROJO, WHITE, 62)
+    c = Image.new("RGBA", (W, H), (70, 44, 66, 255))
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((-40, 360, 1120, 1500), fill=(255, 210, 220, 180))
+    c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(70)))
+    nino_carga(c, "feliz", 560, 880, 1.08, T, "F13")
+    if T >= tTeAmo12 - .1:
+        corazones(c, T, tTeAmo12 - .1, 14)
+        etiqueta(c, T, tTeAmo12 - .1, "TE AMO, OLIVER", 540, 420, ROSA, WHITE, 64)
     return c
 
 def sc_f14(T):
     s0 = S("F14") - .15
-    c = sala_nicu(T, 1.12 + .03 * (T - s0), (540, 1000)); c.alpha_composite(Image.new("RGBA", (W, H), (255, 190, 170, 40)))
-    enfermera(c, 240, 1060, .4, T)
-    if T >= tBoca14 - .2:
-        d = ImageDraw.Draw(c); d.ellipse((222, 955, 258, 985), fill=(238, 196, 168))
-    papa(c, 860, 1150, .42, T)
-    if T >= tLloraba14 - .2: lagrimas_en(c, [(846, 860), (876, 860)], .45, T)
-    nino_carga(c, "feliz", 540, 1060, .62, T)
-    if T >= tTamb14 - .2: corazones(c, T, tTamb14 - .2, 8)
+    c = Image.new("RGBA", (W, H), (250, 226, 214, 255))
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((100, 500, 980, 1400), fill=(255, 250, 240, 200))
+    c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(60)))
+    d = ImageDraw.Draw(c); d.ellipse((-200, 900, 1300, 2200), fill=(255, 240, 196))
+    cierre = ease(clamp((T - tAgarro13 + .1) / .5))
+    dedo(c, 1180, 620, 560, 960, 1.6)
+    puno_bebe(c, 660, 905, cierre)
+    if T >= tDedo14 - .3:
+        corazones(c, T, tDedo14 - .3, 8, 1250)
+        etiqueta(c, T, tDedo14 - .3, "LE AGARRÓ EL DEDO", 540, 420, ROJO, WHITE, 60)
     return c
 
 def sc_f15(T):
     s0 = S("F15") - .15
-    c = pasillo(T, 1.15 + .03 * (T - s0))
-    if T >= tCasa15 - .4:
-        globos(c, T, 5, 520 + int(200 * (1 - ease(clamp((T - tCasa15 + .4) / .5)))))
-        etiqueta(c, T, tCasa15 - .3, "¡SE VA A CASA!", 540, 420, VERDE, WHITE, 62)
+    c = sala_nicu(T, 1.2 + .06 * (T - s0), (540, 960)); c.alpha_composite(Image.new("RGBA", (W, H), (20, 30, 70, 70)))
+    cuaderno_nuevo(c, 400, 990, .26, 0, rot=-14)
+    enfermera(c, 860, 1080, .42, T)
+    if T >= tDentro15 - .2:
+        d = ImageDraw.Draw(c); k = popscale(T, tDentro15 - .2, .3)
+        d.ellipse((400 - 120 * k, 990 - 120 * k, 400 + 120 * k, 990 + 120 * k), outline=ROJO, width=12)
+    if T >= tIncub15 - .3: etiqueta(c, T, tIncub15 - .3, "¡EN LA INCUBADORA!", 540, 420, ROJO, WHITE, 58)
     return c
+
+def bote_basura(c, cx, cy, s):
+    d = ImageDraw.Draw(c)
+    d.polygon([(cx - 150 * s, cy - 160 * s), (cx + 150 * s, cy - 160 * s), (cx + 120 * s, cy + 220 * s), (cx - 120 * s, cy + 220 * s)], fill=(120, 130, 146))
+    d.rounded_rectangle((cx - 175 * s, cy - 200 * s, cx + 175 * s, cy - 150 * s), 16 * s, fill=(96, 104, 120))
+    for k in (-1, 0, 1): d.line((cx + k * 70 * s, cy - 110 * s, cx + k * 58 * s, cy + 180 * s), fill=(100, 108, 124), width=int(10 * s))
 
 def sc_f16(T):
     s0 = S("F16") - .15
-    c = bg("bg_cuarto", T, s0, 1.2, 1.28, 6, .5, .6); c.alpha_composite(Image.new("RGBA", (W, H), (20, 26, 70, 150)))
-    d = ImageDraw.Draw(c)
-    for i, (x, y) in enumerate(((150, 560), (300, 470), (900, 520), (780, 640), (980, 760))): estrella_cielo(d, x, y, 16 + 6 * math.sin(T * 3 + i))
-    cuna(c, 700, 1080, 1.0, True, T)
-    nino(c, "feliz", 280, 1060, .78, T)
-    if T >= tCuidarlo16 - .3: etiqueta(c, T, tCuidarlo16 - .3, "PARA CUIDARLO", 540, 420, YEL, OL, 58)
-    elif T >= tNoche16 - .3: etiqueta(c, T, tNoche16 - .3, "DESDE LA PRIMERA NOCHE", 540, 420, AZ, WHITE, 52)
+    c = pasillo(T, 1.25 + .04 * (T - s0), .3); c.alpha_composite(Image.new("RGBA", (W, H), (30, 20, 60, 90)))
+    bote_basura(c, 540, 1230, 1.1)
+    u = ease(clamp((T - tNada16) / (tTirar16 - tNada16 + .2)))
+    cuaderno_nuevo(c, 540, int(700 + 280 * u), .45, 0, rot=int(-10 + 25 * u))
+    if T >= tTirar16 - .3: etiqueta(c, T, tTirar16 - .3, "LO IBAN A TIRAR", 540, 420, ROJO, WHITE, 62)
+    elif T >= tNada16 - .3: etiqueta(c, T, tNada16 - .3, "NO SE PUEDE DEJAR NADA", 540, 420, CREMA, OL, 52)
     return c
 
 def sc_f17(T):
     s0 = S("F17") - .15
-    c = bg("bg_cuarto", T, s0, 1.35 + .04 * (T - s0), 1.4, 6, .5); c.alpha_composite(Image.new("RGBA", (W, H), (20, 26, 70, 100)))
-    nino(c, "timido", 540, 1060, 1.12, T, "F17")
+    c = bg("bg_sala", T, s0, 1.35 + .05 * (T - s0), 1.4, 6, .3); c.alpha_composite(Image.new("RGBA", (W, H), (10, 14, 50, 80)))
+    nino(c, "triste", 540, 1100, 1.15, T, "F17", lag=True)
     return c
 
 def sc_f18(T):
     s0 = S("F18") - .15
-    c = bg("bg_cuarto", T, s0, 1.3, 1.34, 6).filter(ImageFilter.GaussianBlur(8)); c.alpha_composite(Image.new("RGBA", (W, H), (30, 20, 60, 110)))
-    cuna(c, 540, 1030, 1.0, True, T)
+    c = pasillo(T, 1.3, .5).filter(ImageFilter.GaussianBlur(8)); c.alpha_composite(Image.new("RGBA", (W, H), (30, 20, 60, 110)))
+    bote_basura(c, 540, 1180, 1.0)
+    cuaderno_nuevo(c, 540, 860, .45, 0, rot=12)
     d = ImageDraw.Draw(c)
     k = popscale(T, tMayor18 - .3, .4)
     if k > .02: corazon(d, 540, 560, 100 * k * (1 + .06 * math.sin(T * 7)), (255, 70, 100))
@@ -1155,13 +1164,11 @@ _FC = {}
 def _lado(name):
     if name in _FC: return _FC[name]
     if name == "A":
-        A = bg("bg_cuarto", 0, 0, 1.2, 1.2, 1); A.alpha_composite(Image.new("RGBA", (W, H), (20, 26, 70, 120)))
-        cuna(A, 380, 1250, .8, True, 0)
-        put(A, "mateo_feliz", 170, 1200 + 400 * .62, .62)
+        A = sala_nicu(0, 1.15, (540, 980)); A.alpha_composite(Image.new("RGBA", (W, H), (20, 26, 70, 90)))
+        cuaderno_nuevo(A, 330, 1180, .34, 0, rot=-10)
     else:
-        A = bg("bg_sala", 0, 0, 1.3, 1.3, 1, .7); A.alpha_composite(Image.new("RGBA", (W, H), (10, 10, 40, 130)))
-        papa(A, 800, 1180, .45, 0)
-        cuna(A, 800, 1420, .6, True, 0)
+        A = bg("bg_cuarto", 0, 0, 1.3, 1.3, 1, .7); A.alpha_composite(Image.new("RGBA", (W, H), (10, 10, 40, 120)))
+        cuaderno_nuevo(A, 800, 1250, .5, 0, rot=8)
     _FC[name] = A
     return A
 
@@ -1189,8 +1196,8 @@ def sc_final(T):
         d.line(RAYO, fill=WHITE, width=12, joint="curve"); d.line(RAYO, fill=YEL, width=5, joint="curve")
     k0 = popscale(T, s0, .4)
     text(d, (540, 240), "¿QUÉ HARÍAS TÚ?", 96 * max(k0, .01), YEL, stroke=8)
-    for cx, L_, t1, t2, t3, col, t0, h in ((270, "A", "DUERME CON\nSU HERMANO", "+ Lo cuida él", "- Nadie duerme", AZ, tOpA, hiA),
-                                           (790, "B", "DUERME CON\nUSTEDES", "+ Más tranquilos", "- Tu hijo llora", VERDE, tOpB, hiB)):
+    for cx, L_, t1, t2, t3, col, t0, h in ((270, "A", "QUE SE QUEDE\nCON OLIVER", "+ Es su regalo", "- Te regañan", AZ, tOpA, hiA),
+                                           (790, "B", "LO TRAES\nA CASA", "+ Sin problemas", "- Tu hijo llora", VERDE, tOpB, hiB)):
         k = popscale(T, t0, .35)
         if k > 0: _opcion(d, cx, 430, L_, t1, t2, t3, col, k, 1.06 if h else 1.0)
     return c
@@ -1198,8 +1205,8 @@ def sc_final(T):
 SCENES = [(0, sc_gancho)] + [(S(l) - .15, f) for l, f in (("F02", sc_f02), ("F03", sc_f03), ("F04", sc_f04), ("F05", sc_f05),
           ("F06", sc_f06), ("F07", sc_f07), ("F08", sc_f08), ("F09", sc_f09), ("F10", sc_f10), ("F11", sc_f11), ("F12", sc_f12),
           ("F13", sc_f13), ("F14", sc_f14), ("F15", sc_f15), ("F16", sc_f16), ("F17", sc_f17), ("F18", sc_f18))] + [(tFin - .3, sc_final)]
-IMPACTS = [tTeAmo12, tLlorar1, tIntacto2, tAgarro13]
-SUAVES = {S("F12") - .15, S("F13") - .15}
+IMPACTS = [tTeAmo6, tTeAmo12, tLlorar1, tIntacto2, tAgarro13, tTirar16]
+SUAVES = {S("F13") - .15, S("F14") - .15}
 
 TW = .22
 def frame(T):
