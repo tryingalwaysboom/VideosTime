@@ -3168,6 +3168,7 @@ _BARRAS.clear()
 # ---------------------------------------------------------------- la barra de Reyes (morado real y oro): sello del día · la tarjeta de papá llenándose · corona y cuenta atrás
 R_ORO, R_ORO_C, R_MOR, R_MOR2, R_CREMA = (246, 196, 72), (255, 226, 130), (74, 36, 128), (128, 52, 150), (255, 250, 236)
 R_FRASE = ["PARA", "MATEO.", "TE", "QUIERO,", "HIJO.", "PAPÁ"]
+SABE = "R"; NUEVA = "R"                                                       # letras que papá ya sabe (se encienden en la barra) y la que aprendió hoy
 def _corona(d, x, y, s):
     pts = [(x - 46 * s, y + 26 * s), (x - 52 * s, y - 20 * s), (x - 24 * s, y + 2 * s), (x, y - 34 * s), (x + 24 * s, y + 2 * s), (x + 52 * s, y - 20 * s), (x + 46 * s, y + 26 * s)]
     d.polygon(pts, fill=R_ORO); d.rounded_rectangle((x - 48 * s, y + 20 * s, x + 48 * s, y + 36 * s), int(6 * s), fill=R_ORO_C)
@@ -3191,7 +3192,7 @@ def _barra_img(n, on):
                 if ch in ".,":
                     if idx <= on and on: d.text(k((x - 2, 88 + fila * 54)), ch, font=F_(F_BAL, 44), fill=R_ORO_C, anchor="lm")
                     x += 16; continue
-                if idx < on: d.text(k((x + 12, 84 + fila * 54)), ch, font=F_(F_BAL, 44), fill=R_CREMA if idx < on - 1 else R_ORO_C, anchor="mm")
+                if ch in SABE: d.text(k((x + 12, 84 + fila * 54)), ch, font=F_(F_BAL, 44), fill=R_ORO_C if ch in NUEVA else R_CREMA, anchor="mm")
                 else: d.rounded_rectangle(k((x, 100 + fila * 54, x + 24, 108 + fila * 54)), 4 * K, fill=R_ORO + (230,))
                 x += 31; idx += 1
             x += 20
@@ -3594,6 +3595,13 @@ _BARRAS.clear()
 SC.sort(key=lambda x: x[0])
 
 SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
+# ---------------------------------------------------------------- la barra: las erres de la tarjeta se encienden cuando papá termina su primera letra
+_hud_prev = draw_hud
+def draw_hud(c, T):
+    global SABE
+    s = "R" if T >= T_Y12 + .25 else ""
+    if s != SABE: SABE = s; _BARRAS.clear()
+    _hud_prev(c, T)
 IMPACTS = [T_PISO8 + .15, T_Y12, T_NEC13]
 def hblur(im, k):
     if k < 2: return im
