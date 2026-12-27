@@ -3180,7 +3180,7 @@ def _barra_img(n, on):
     g = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
     for x in range(w * K): t = x / (w * K); gd.line((x, 0, x, h * K), fill=tuple(int(a + (b - a) * t) for a, b in zip(R_MOR, R_MOR2)) + (250,))
     m = Image.new("L", (w * K, h * K), 0); ImageDraw.Draw(m).rounded_rectangle(k((0, 0, w, h)), 60 * K, fill=255); im.paste(g, (0, 0), m); d = ImageDraw.Draw(im); r = random.Random(4)
-    for i in range(5): _estr(d, r.randint(726, 786) * K, r.randint(20, 90) * K, r.choice((5, 7, 9)) * K)
+    _n = sum(ch in SABE for w_ in R_FRASE for ch in w_); d.rounded_rectangle(k((690, 62, 786, 112)), 25 * K, fill=R_CREMA, outline=R_ORO, width=3 * K); d.text(k((738, 87)), f"{_n}/{sum(ch not in ".," for w_ in R_FRASE for ch in w_)}", font=F_(F_ANTON, 32), fill=R_MOR, anchor="mm"); d.text(k((738, 136)), "letras", font=F_(F_HAND, 34), fill=R_ORO_C, anchor="mm")
     d.rounded_rectangle(k((0, 0, w, h)), 60 * K, outline=R_ORO, width=5 * K); d.rounded_rectangle(k((9, 9, w - 9, h - 9)), 52 * K, outline=R_ORO_C + (120,), width=2 * K)
     d.ellipse(k((16, 22, 168, 174)), fill=R_CREMA, outline=R_ORO, width=5 * K); d.ellipse(k((28, 34, 156, 162)), outline=R_MOR, width=2 * K)
     d.text(k((92, 70)), "DÍA", font=F_(PB, 26), fill=R_MOR, anchor="mm"); d.text(k((92, 116)), str(DIA_N), font=F_(F_ANTON, 72), fill=(214, 40, 60), anchor="mm")
@@ -3192,7 +3192,7 @@ def _barra_img(n, on):
                 if ch in ".,":
                     if idx <= on and on: d.text(k((x - 2, 88 + fila * 54)), ch, font=F_(F_BAL, 44), fill=R_ORO_C, anchor="lm")
                     x += 16; continue
-                if ch in SABE: d.text(k((x + 12, 84 + fila * 54)), ch, font=F_(F_BAL, 44), fill=R_ORO_C if ch in NUEVA else R_CREMA, anchor="mm")
+                if ch in SABE: d.rounded_rectangle(k((x - 4, 62 + fila * 54, x + 28, 110 + fila * 54)), 8 * K, fill=R_ORO_C if ch in NUEVA else R_CREMA); d.text(k((x + 12, 85 + fila * 54)), ch, font=F_(F_BAL, 42), fill=R_MOR, anchor="mm")
                 else: d.rounded_rectangle(k((x, 100 + fila * 54, x + 24, 108 + fila * 54)), 4 * K, fill=R_ORO + (230,))
                 x += 31; idx += 1
             x += 20
@@ -3595,13 +3595,38 @@ _BARRAS.clear()
 SC.sort(key=lambda x: x[0])
 
 SCENES = [(t, f) for t, f, s_ in SC]; SUAVES = {t for t, f, s_ in SC if s_}
-# ---------------------------------------------------------------- la barra: las erres de la tarjeta se encienden cuando papá termina su primera letra
+# ---------------------------------------------------------------- la barra: las erres vuelan de la hoja a la tarjeta y se encienden a la vista (contador de letras)
 _hud_prev = draw_hud
+T_VUELA = T_Y12 + .10; T_CAE = T_Y12 + .85                                    # sale de la hoja · aterriza en la barra
+_SLOTS = ((276, 206), (420, 260)); _ORIG = (520, 860)
+def _glifo(c, ch, x, y, sz, a=255, halo=0):
+    o = Image.new("RGBA", c.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+    if halo > 0:
+        g = Image.new("RGBA", (int(halo * 4), int(halo * 4)), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse((halo, halo, halo * 3, halo * 3), fill=(255, 226, 120, int(150 * a / 255)))
+        g = g.resize((max(2, g.width // 4), max(2, g.height // 4))).filter(ImageFilter.GaussianBlur(max(2, halo / 9))).resize(g.size); o.alpha_composite(g, (int(x - halo * 2), int(y - halo * 2)))
+    f = font(F_BAL, max(8, int(sz))); d.text((x, y), ch, font=f, fill=(255, 236, 150, a), anchor="mm", stroke_width=max(2, int(sz / 16)), stroke_fill=(74, 36, 110, a)); c.alpha_composite(o)
 def draw_hud(c, T):
     global SABE
-    s = "R" if T >= T_Y12 + .25 else ""
+    s = "R" if T >= T_CAE else ""
     if s != SABE: SABE = s; _BARRAS.clear()
     _hud_prev(c, T)
+    if T_VUELA <= T < T_CAE:                                                   # el vuelo: dos erres doradas suben de la hoja a sus rayitas
+        for i, (sx_, sy_) in enumerate(_SLOTS):
+            u = ease(clamp((T - T_VUELA - .06 * i) / (T_CAE - T_VUELA - .06 * i))); ox, oy = _ORIG
+            x = ox + (sx_ - ox) * u + (120 if i else -150) * math.sin(u * math.pi); y = oy + (sy_ - oy) * u
+            for j in (3, 2, 1):
+                uu = max(0, u - j * .05); xx = ox + (sx_ - ox) * uu + (120 if i else -150) * math.sin(uu * math.pi); yy = oy + (sy_ - oy) * uu; _glifo(c, "R", xx, yy, 280 - 220 * uu, a=60 - j * 14)
+            _glifo(c, "R", x, y, 280 - 220 * u, halo=110 - 60 * u)
+    v = T - T_CAE
+    if 0 <= v < 2.4:                                                           # el aterrizaje: laten dos veces en su sitio, anillo, chispas y el contador
+        for i, (sx_, sy_) in enumerate(_SLOTS):
+            k = 1 + 1.5 * max(0, 1 - v / .35) + .45 * max(0, math.sin((v - .35) * math.pi / .45)) * (1 if .35 <= v < 1.25 else 0)
+            if k > 1.02: _glifo(c, "R", sx_, sy_ - 2 * (k - 1) * 6, 46 * k, halo=26 * k)
+            if v < .5:
+                o = Image.new("RGBA", c.size, (0, 0, 0, 0)); r_ = 20 + 150 * ease(v / .5); ImageDraw.Draw(o).ellipse((sx_ - r_, sy_ - r_, sx_ + r_, sy_ + r_), outline=(255, 236, 150, int(230 * (1 - v / .5))), width=7); c.alpha_composite(o)
+            if v < .8: chispas(c, sx_, sy_, T, T_CAE, 5, 70, 3 + i)
+        k = pop(T, T_CAE + .12, .22) * (1 - clamp((v - 1.0) / .25))
+        if k > 0: rotulo(c, "¡2 LETRAS DE 25!", 540, 392, 58, R_ORO_C, R_MOR, -2, k=k)
 IMPACTS = [T_PISO8 + .15, T_Y12, T_NEC13]
 def hblur(im, k):
     if k < 2: return im

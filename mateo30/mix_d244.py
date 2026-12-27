@@ -17,7 +17,7 @@ def efectos():
     pum = os.path.join(TMP, "pum.wav")
     e = [(pum, st["tiembla1"] + .2, -21), (sx("whoosh"), V.T_DEL1 - .1, -16), (sx("brillo"), st["parami2"] + .1, -17), (sx("whoosh"), st["pluma3"] + .2, -17), (pum, st["nosuben4"] + .5, -21),
          (sx("brillo"), st["rescate6"] + .12, -16), (sx("brillo"), st["arranca7"] + .1, -18), (pum, V.T_PISO8 + .15, -18), (pum, st["recae10"] + .6, -22), (sx("whoosh"), st["regresa12"] + .1, -17),
-         (sx("brillo"), V.T_Y12, -14), (pum, V.T_NEC13, -19), (sx("resultado"), st["dilema15"] + .05, -16)]
+         (sx("brillo"), V.T_Y12, -16), (sx("whoosh"), V.T_VUELA, -19), (sx("brillo"), V.T_CAE, -15), (pum, V.T_NEC13, -19), (sx("resultado"), st["dilema15"] + .05, -16)]
     for t, fn in SCENES[1:]:
         if t not in SUAVES: e.append((sx("whoosh"), t - .05, -17))
     return e
