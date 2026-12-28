@@ -70,7 +70,7 @@ if EP == "246": TEMPO.update(N=1.31, K=1.18, D=1.07); TEMPO_L = {"L01": 1.30}   
 if EP == "247": TEMPO.update(N=1.28, K=1.16, D=1.07); TEMPO_L = {"L01": 1.30}       # Maestro Mateo, día 4 rehecho: la patineta
 if EP == "248": TEMPO.update(N=1.28, K=1.16, D=1.07); TEMPO_L = {"L01": 1.30}       # Maestro Mateo, día 4 (v3): el papalote
 if EP == "249": TEMPO.update(N=1.28, K=1.16, D=1.07); TEMPO_L = {"L01": 1.30}       # Maestro Mateo, día 4 (tras el estudio del día 3): el sobre
-if EP == "250": TEMPO.update(N=1.28, K=1.16, D=1.07); TEMPO_L = {"L01": 1.30}       # Maestro Mateo, día 4 (El diente, guion original)
+if EP == "250": TEMPO.update(N=1.31, K=1.18, D=1.07); TEMPO_L = {"L01": 1.30}       # Maestro Mateo, día 4 (El diente, guion original)
 if EP == "243": TEMPO.update(N=1.14, K=1.05, D=1.02); TEMPO_L = {"L01": 1.28}       # Maestro Mateo, día 2 nuevo: la hoja dormida
 if EP == "242": TEMPO.update(N=1.24, K=1.12, D=1.10); TEMPO_L = {"L01": 1.30}       # Maestro Mateo, día 2: el secreto
 if EP == "241": TEMPO.update(N=1.20, K=1.10, D=1.07); TEMPO_L = {"L01": 1.26}       # Maestro Mateo, día 1: el puño

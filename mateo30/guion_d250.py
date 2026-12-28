@@ -14,9 +14,9 @@ LINEAS = [
  ("L08", "K", "", "La E tiene tres *dientes,* papá. Y los dientes muerden hacia adelante, hacia la *O.*"),
  ("L09", "N", "", "Ya vas a media *escalera.* Papá aprieta el plumón, traza el palito… y los dientes vuelven a morder hacia *atrás.*"),
  ("L10", "K", "", "¡Para el otro *lado!* ¡Que muerdan a la *O!*"),
- ("L11", "N", "", "Tercer *intento.* Palito… y tres dientes hacia la O. Le tiembla la mano, pero es una *E.* La primera de su *vida.*"),
+ ("L11", "N", "", "Tercer *intento.* Palito… y tres dientes hacia la O. Es una *E.* La primera de su *vida.*"),     # (recortada en el audio: sin «Le tiembla la mano, pero», para clavar los 63 s)
  ("L12", "K", "", "¡Te *salió!* ¡Mamá, mamá, ven a *ver!*"),
- ("L13", "N", "", "Abres la *puerta.* Papá esconde el plumón detrás de la espalda. Y tu hijo te enseña el sobre, *orgulloso.*"),
+ ("L13", "N", "", "Abres la *puerta.* Papá esconde el plumón. Y tu hijo te enseña el sobre, *orgulloso.*"),
  ("L14", "K", "", "Papá… ¿le digo quién lo *escribió?*"),
  ("L15", "N", "", "¿Deja que te lo *cuente…* o te dice que fue tu *hijo?*"),
 ]
