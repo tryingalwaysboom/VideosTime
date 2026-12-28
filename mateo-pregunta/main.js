@@ -117,8 +117,8 @@ export function frame(t,ov=1){let i=0;while(i<cuts.length-1&&t>=cuts[i+1]-1e-4)i
  if(ov){counter(t);subs(t);if(t>A(120))pill('¿LE CRECE UNA SANDÍA?',X0,300,74,'#35c46a','#04200e',back((t-A(120))/.25))}return cv.toDataURL('image/jpeg',.94)}
 const X0=540;
 
-export function portada(){reset();goo.visible=false;spl.visible=false;Q.T.value=1.3;res=.95;const s=7,c=inTunnel(eso,s,.33,0,1.3);P({L:'cheeks',R:'cheeks',open:1.05,wide:1.2,brow:1.6,ang:-.8,lid:1});bub.scale.setScalar(1.27);bub.position.y=-1.9;const k=cc(s-2.75);const g=cc(s-1.1);gum.position.set(g[0]+.36,g[1]-.62,g[2]);gum.scale.setScalar(.42);gum.rotation.set(.5,.6,.2);cam.position.set(k[0],k[1]+.25,k[2]);cam.lookAt(c[0],c[1]+.36,c[2]);cam.fov=66;light(eso,[k[0]-.2,k[1]+.6,k[2]-.7],7);cam.updateProjectionMatrix();cam.updateMatrixWorld();pinta();board.position.copy(mini.position);board.scale.copy(mini.scale);board.quaternion.copy(cam.quaternion);draw(1);x.globalAlpha=1;x.drawImage(gcv,0,0);
- txt('¿TE TRAGASTE',540,390,118,'#fff',.18);txt('UN CHICLE?',540,545,150,'#ff8ac4',.17);x.save();x.translate(540,1600);x.rotate(-.035);pill('¿7 AÑOS PEGADO?',0,0,92,'#ffffff','#1c0a0c');x.restore();return cv.toDataURL('image/png')}
+export function portada(){reset();goo.visible=false;spl.visible=false;Q.T.value=1.3;res=.95;const s=7,c=inTunnel(eso,s,.33,0,1.3);P({L:'cheeks',R:'cheeks',open:1.05,wide:1.2,brow:1.6,ang:-.8,lid:1});bub.scale.setScalar(1.27);bub.position.y=-1.9;const k=cc(s-3.45);const g=cc(s-1.1);gum.position.set(g[0]+.50,g[1]-.12,g[2]);gum.scale.setScalar(.27);gum.rotation.set(.5,.6,.2);cam.position.set(k[0],k[1]+.25,k[2]);cam.lookAt(c[0],c[1]+.34,c[2]);cam.fov=66;light(eso,[k[0]-.2,k[1]+.6,k[2]-.7],7);cam.updateProjectionMatrix();cam.updateMatrixWorld();pinta();board.position.copy(mini.position);board.scale.copy(mini.scale);board.quaternion.copy(cam.quaternion);draw(1);x.globalAlpha=1;x.drawImage(gcv,0,0);
+ txt('¿TE TRAGASTE',540,440,112,'#fff',.18);txt('UN CHICLE?',540,582,142,'#ff8ac4',.17);x.save();x.translate(540,1470);x.rotate(-.035);pill('¿7 AÑOS PEGADO?',0,0,84,'#ffffff','#1c0a0c');x.restore();return cv.toDataURL('image/png')}
 
 export {ropa};
 
