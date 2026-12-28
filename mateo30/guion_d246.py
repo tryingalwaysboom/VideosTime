@@ -10,7 +10,7 @@ LINEAS = [
  ("L03", "N", "", "Ayer papá le dijo la *verdad:* no sabe escribir. Hoy solo lo sabe *Mateo…* y el heladero le da el marcador a *papá.*"),
  ("L04", "D", "", "¿Y si mejor le dices *tú* el nombre, hijo?"),
  ("L05", "K", "", "¡No, papá! Aquí se *apunta.* Yo te soplo bajito: empieza con la *eme.*"),
- ("L06", "N", "", "Papá hace los picos que *recuerda…* pero hacia *abajo.*"),
+# (quitada para caber en 63 s; se ve en imagen) ("L06", "N", "", "Papá hace los picos que *recuerda…* pero hacia *abajo.*"),
  ("L07", "K", "", "¡Esa está de *cabeza,* papá! ¡Eso es una doble *u!*"),
  ("L08", "K", "", "Mira: la eme son dos *montañas.* ¡Y las montañas tienen los pies en el *piso!*"),
  ("L09", "N", "", "El helado ya empieza a *gotear.* Papá sube la primera montaña… y la segunda se le va otra vez para *abajo.*"),
