@@ -508,7 +508,7 @@ import numpy as np, cv2
 TPA = EX("S01", "papi"); TSAB = EX("S01", "quiero"); TPIP = E("S01") + .02; FPIP = S("S02") - .1
 TESC = EX("S02", "escribir"); TPRE = EX("S02", "pregunta"); TROM = EX("S02", "rompió"); TCOR = EX("S02", "corazón")
 TYO = EX("S03", "yo"); TARR = EX("S03", "arreglo"); TTOD = EX("S04", "todos"); TMEN = EX("S04", "menos"); TFAL = EX("S04", "falta"); TRES = EX("S04", "respuesta")
-TFI = EX("S05", "final"); TDIA = EX("S05", "día"); TMM = EX("S05", "maestro"); TARRO = WW("S05", "@mateo") - .1
+TFI = EX("S05", "principio"); TPERO = EX("S05", "pero"); TDIA = EX("S05", "día"); TMM = EX("S05", "maestro"); TARRO = WW("S05", "@mateo") - .1
 TDIME = EX("S06", "dime"); TTU = EX("S06", "tú"); TCON = EX("S06", "contestarías"); TFIN = E("S06") + .05
 P_PIEL, P_PIEL_S, P_OL, P_PELO, P_PELO_D, P_CHAQ, P_CHAQ_D = (243, 194, 155), (216, 153, 111), (29, 22, 48), (74, 46, 30), (47, 28, 18), (46, 66, 112), (32, 46, 82)
 def papa_cara(c, cx, cy, s, T, lid=None, expr="feliz", panza=0.0, mira=0.0):
@@ -761,19 +761,22 @@ def dedo(c, x, y, T, t0):
     for i in range(2): u = ((T - t0) * 1.1 + i * .5) % 1; r = 56 + 70 * u; d.ellipse((x - r, y - r, x + r, y + r), outline=(255, 205, 60, int(255 * (1 - u))), width=9)
     r = 58 * k * (1 + .06 * math.sin(T * 9)); d.ellipse((x - r, y - r, x + r, y + r), fill=ROJO, outline=(255, 255, 255), width=8); d.polygon([(x - r * .3, y - r * .46), (x - r * .3, y + r * .46), (x + r * .52, y)], fill=(255, 255, 255)); c.alpha_composite(lay)
 
-def barra_final(c, x, y, w, T, u):
-    """barra del vídeo: la pregunta está al final"""
-    d = ImageDraw.Draw(c); d.rounded_rectangle((x - 26, y - 44, x + w + 26, y + 44), 44, fill=(20, 22, 40), outline=CREMA, width=5); d.rounded_rectangle((x, y - 9, x + w, y + 9), 9, fill=(96, 100, 130)); X = x + w * u; d.rounded_rectangle((x, y - 9, X, y + 9), 9, fill=ROJO); d.ellipse((X - 20, y - 20, X + 20, y + 20), fill=(255, 255, 255))
-    if u > .9: r = 34 + 8 * math.sin(T * 9); q = x + w * .93; d.ellipse((q - r, y - r, q + r, y + r), fill=AMA, outline=OL, width=6); d.text((q, y), "?", font=V.font(V.F_ANTON, 50), fill=OL, anchor="mm")
+def barra_ini(c, x, y, w, T):
+    """barra del vídeo: alguien intenta adelantarlo, tiembla y vuelve al principio"""
+    v = ease(clamp((T - TPERO - .1) / .4)) * (1 - ease(clamp((T - TFI + .1) / .3))); x += 9 * math.sin(T * 60) * (TPERO + .5 < T < TFI - .1); X = x + w * .8 * v; malo = v > .5
+    d = ImageDraw.Draw(c); d.rounded_rectangle((x - 40, y - 48, x + w + 40, y + 48), 46, fill=(20, 22, 40), outline=ROJO if malo else CREMA, width=7); d.rounded_rectangle((x, y - 9, x + w, y + 9), 9, fill=(96, 100, 130)); d.rounded_rectangle((x, y - 9, max(X, x + 10), y + 9), 9, fill=ROJO); r = 24
+    if T > TFI + .15: r = 32 + 5 * math.sin(T * 9); d.ellipse((X - r, y - r, X + r, y + r), fill=AMA, outline=OL, width=6); d.polygon([(X - 9, y - 15), (X - 9, y + 15), (X + 16, y)], fill=OL)
+    else: d.ellipse((X - r, y - r, X + r, y + r), fill=(255, 255, 255))
 def sc_05(T):
     c = fondo_(T).filter(ImageFilter.GaussianBlur(14)); luciernagas(c, T, 18); lay = Image.new("RGBA", (W, H)); lay.alpha_composite(MOVIL()); (x0, y0), (x1, y1) = TILE_BOX; k = pop(T, TS["S05"], .3)
     aro(lay, TILE_BOX, T, (255, 205, 60), 14); dedo(lay, (x0 + x1) / 2, y1 - 170, T, TS["S05"] + .2)
-    if T >= TFI - .35: q = pop(T, TFI - .35, .25); b = Image.new("RGBA", (W, H)); barra_final(b, 470, 1070, 400, T, .06 + .87 * ease(clamp((T - TFI + .2) / .6))); lay.alpha_composite(b) if q > .5 else None
-    if T >= TFI + .3: rotulo(lay, "¡AL FINAL!", 690, 985, 66, ROJO, CREMA, 3, k=pop(T, TFI + .3, .3))
+    if T >= TPERO - .1:
+        q = pop(T, TPERO - .1, .2); b = Image.new("RGBA", (W, H)); barra_ini(b, 485, 1085, 370, T); lay.alpha_composite(b) if q > .5 else None
+        rotulo(lay, "SIN SALTAR", 690, 985, 66, ROJO, CREMA, 3, k=pop(T, TFI + .15, .3)) if T >= TFI + .15 else None
     if T >= TARRO: aro(lay, SEG_BOX, T + .3, (255, 205, 60), 44)
     if k < .999: paste_rot(c, lay, 540, 960, max(.05, k), 0)
     else: c.alpha_composite(lay)
-    return c
+    return empuje(c, 1 + .02 * (T - TS['S05']) / 4 + .2 * ease(clamp((T - TPERO + .1) / .35)), 560, 1020)
 def boton(c, x, y, num, txt, col, k, T):
     if k <= .02: return
     lay = Image.new("RGBA", (470, 220)); d = ImageDraw.Draw(lay); d.rounded_rectangle((44, 44, 462, 212), 84, fill=(0, 0, 0, 80)); d.rounded_rectangle((36, 34, 454, 202), 84, fill=col, outline=OL, width=10); d.text((294, 118), txt, font=V.font(V.F_ANTON, 90 if len(txt) < 5 else 72), fill=CREMA, anchor="mm", stroke_width=6, stroke_fill=OL); d.ellipse((4, 50, 140, 186), fill=ORO, outline=OL, width=9); d.text((72, 118), num, font=V.font(V.F_ANTON, 86), fill=OL, anchor="mm"); paste_rot(c, lay, x, y, k, 2 * math.sin(T * 3 + x))
@@ -842,7 +845,7 @@ def video(out):
         flt.append(f"[{i}:a]aresample=48000,volume={GAN[lid]:.2f}dB,afade=t=in:d=0.012,adelay={ms}|{ms},apad[a{i}]")
     n = len(TL)
     sintetiza()
-    efx = [(sx("whoosh"), TS["S05"], -23), (sx("resultado"), TFI + .3, -21), (sx("brillo"), TARR, -22)]
+    efx = [(sx("whoosh"), TS["S05"], -23), (sx("resultado"), TFI + .15, -21), (sx("brillo"), TARR, -22)]
     for j, (pth, t, db) in enumerate(efx):
         ins += ["-i", pth]; ms = max(0, int(t * 1000))
         flt.append(f"[{n + j}:a]aresample=48000,loudnorm=I=-25:TP=-6,aresample=48000,volume={db}dB,adelay={ms}|{ms},apad[s{j}]")
