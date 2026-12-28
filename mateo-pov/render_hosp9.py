@@ -957,34 +957,12 @@ tFin = S("F19") - .1
 tOpA = t_("F19", "faltar") - .1; tOpB = t_("F19", "mandas") - .1
 
 # ---------------------------------------------------------------- escenas
-T_MANO = tEntrar0 + .25
-def rotulo_pregunta(c, T):
-    k = popscale(T, 0, .3)
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((70, 330, 1010, 600), 40, fill=(255, 255, 255, 235), outline=ROJO, width=8)
-    text(d, (540, 415), "¿POR QUÉ LE ESCRIBE A", int(66 * max(k, .05)), NAVY, stroke=0)
-    text(d, (540, 515), "UN BEBÉ QUE NO SABE LEER?", int(66 * max(k, .05)), ROJO, stroke=0)
-    c.alpha_composite(lay)
-
 def sc_gancho(T):
-    if T < T_MANO:
-        c = bg("bg_mesa", T, 0, 1.35, 1.42, 3, .5, .6)
-        papel(c, 540, 1110, 760, 760, -3); d = ImageDraw.Draw(c)
-        px, s_ = 580 - 110 * 1.15, 1.15; top, bot = 1110 - 220 * s_, 1110 + 220 * s_
-        u_palo = clamp(T / .7); u1 = clamp((T - .75) / (T_MANO - .9))
-        letra_B(d, 580, 1110, s_, u_palo, u1, 0, 2.6, .4, (60, 165, 90))
-        if u_palo < 1: tip = (px, top + (bot - top) * u_palo)
-        else:
-            mid = top + (bot - top) * (2.6 / 3.0); r = (mid - top) / 2; rx = r * 1.25; cy_ = (top + mid) / 2
-            ang = math.radians(270 + 180 * u1); tip = (px + rx * math.cos(ang), cy_ + r * math.sin(ang))
-        mano_crayola(c, (int(tip[0] - 293), int(tip[1] - 12)), T, .36)
-        rotulo_pregunta(c, T)
-        return c
     if T < tAsi0 - .2:
         c = bg("bg_cuarto", T, 0, 1.15 + .03 * T, 1.25, 6, .5, .6); c.alpha_composite(Image.new("RGBA", (W, H), (20, 26, 70, 110)))
         nino(c, "triste", 360, 1150, .9, T)
         telefono(c, 790, 1000, .62, pantalla_nicu(T), rot=-6, glow=.6)
-        rotulo_pregunta(c, T)
+        if T >= tEntrar0 - .2: etiqueta(c, T, tEntrar0 - .2, "YA NO LO DEJAN ENTRAR", 540, 420, ROJO, WHITE, 54)
         return c
     c = Image.new("RGBA", (W, H), (24, 28, 52, 255))
     gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((60, 300, 1020, 1500), fill=(120, 170, 255, 120))
@@ -1224,7 +1202,7 @@ def sc_final(T):
 SCENES = [(0, sc_gancho)] + [(S(l) - .15, f) for l, f in (("F01", sc_f01), ("F02", sc_f02), ("F03", sc_f03), ("F04", sc_f04), ("F05", sc_f05),
           ("F06", sc_f06), ("F07", sc_f07), ("F08", sc_f08), ("F09", sc_f09), ("F10", sc_f10), ("F11", sc_f11), ("F12", sc_f12),
           ("F13", sc_f13), ("F14", sc_f14), ("F15", sc_f15), ("F16", sc_f16), ("F17", sc_f17), ("F18", sc_f18))] + [(tFin - .3, sc_final)]
-IMPACTS = [T_MANO, tBeso6, tBeso12, tTranq13, tMas16]
+IMPACTS = [tEntrar0, tBeso6, tBeso12, tTranq13, tMas16]
 SUAVES = {S("F12") - .15, S("F13") - .15, S("F14") - .15}
 
 TW = .22
