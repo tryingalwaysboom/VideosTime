@@ -875,9 +875,7 @@ def telefono(c, cx, cy, s, pantalla, rot=0, glow=0.0):
     c.alpha_composite(lay)
 
 def pantalla_nicu(T, bebe_abre=0.0):
-    p = sala_nicu(T, 1.5, (540, 980))
-    bebe_cara(p, 540, 1000, 150, bebe_abre, T)
-    return p
+    return sala_nicu(T, 1.9, (600, 1000))
 
 def pantalla_nino(T, kind="feliz", lid=None, hoja=None):
     p = bg("bg_cuarto", T, 0, 1.3, 1.3, 1, .5, .6); p.alpha_composite(Image.new("RGBA", (W, H), (20, 26, 70, 90)))
@@ -1111,8 +1109,10 @@ def sc_f14(T):
     c = sala_nicu(T, 1.35, (540, 980)).filter(ImageFilter.GaussianBlur(3))
     gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((200, 700, 880, 1300), fill=(255, 240, 210, 150))
     c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(60)))
-    bebe_cara(c, 400, 1050, 170, 0, T)
-    enfermera(c, 800, 1060, .46, T, "F14")
+    c = sala_nicu(T, 2.0 + .04 * (T - s0), (600, 1000))
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((60, 600, 900, 1300), fill=(255, 240, 210, 110))
+    c.alpha_composite(gl.filter(ImageFilter.GaussianBlur(60)))
+    enfermera(c, 220, 1080, .42, T, "F14")
     if T >= tVoz14 - .3: etiqueta(c, T, tVoz14 - .3, "CONOCE TU VOZ", 540, 420, ROSA, WHITE, 60)
     return c
 
