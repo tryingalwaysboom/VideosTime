@@ -1,4 +1,4 @@
-"""CTA «Maestro Mateo · Día 5» (El globo): la pregunta censurada y a papá se le hace un nudo en la lengua, literal. Uso: python3 render_dhviral18.py still t… | info | video"""
+"""CTA «Maestro Mateo · Día 5» (La lonchera): la pregunta censurada y a papá se le hace un nudo en la lengua, literal. Uso: python3 render_dhviral18.py still t… | info | video"""
 import os, sys, math, subprocess, random
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import render_d101 as V                      # mundo visual de la serie de Navidad (sala, ventana, luces, motas)
@@ -505,7 +505,7 @@ for x0 in (361, 722):
 
 
 import numpy as np, cv2
-TCU = EX("S01", "cuando"); TNI = EX("S01", "como"); TTU1 = EX("S01", "tú"); TPIP = E("S01") + .02; FPIP = S("S02") - .1
+TCU = EX("S01", "cuando"); TNI = EX("S01", "como"); TTU1 = EX("S01", "yo"); TPIP = E("S01") + .02; FPIP = S("S02") - .1
 TPAP = EX("S02", "papá") - .3; TNU = EX("S02", "nudo"); TLE = EX("S02", "lengua"); TES = EX("S03", "espera"); TAY = EX("S03", "ayudo") + .12
 TELE = EX("S04", "elegir"); TSOL = EX("S04", "soltarlo"); TTRA = EX("S04", "tragárselo")
 TMM = EX("S05", "maestro"); TDIA = EX("S05", "día"); TARRO = WW("S05", "@mateo") - .1
