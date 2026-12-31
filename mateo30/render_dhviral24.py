@@ -655,7 +655,7 @@ def coto(c, x0, y0, x1, y1, s=1.0):
     for (X, Y), g in (((x0, y0), 1), ((x1, y1), -1)): [d.arc((X + g * ux * k * s - 26 * s, Y + g * uy * k * s - 26 * s, X + g * ux * k * s + 26 * s, Y + g * uy * k * s + 26 * s), 20, 150, fill=(206, 214, 232), width=max(3, int(6 * s))) for k in (6, 50)]
 def brazo(c, hx, hy, s, fx, fy, lado=1):
     """manga amarilla del hombro al puño"""
-    d = ImageDraw.Draw(c); w = lambda v: max(3, int(v * s)); X, Y = hx + lado * 150 * s, hy + 330 * s; mx, my = X * .28 + fx * .72, Y * .28 + fy * .72
+    d = ImageDraw.Draw(c); w = lambda v: max(3, int(v * s)); X, Y = hx + lado * 158 * s, hy + 338 * s; mx, my = X * .28 + fx * .72, Y * .28 + fy * .72
     for col, e in ((OL, 20), (AMAR, 0)): d.line((X, Y, mx, my), fill=col, width=w(100 + e)); [d.ellipse((p - (50 + e / 2) * s, q - (50 + e / 2) * s, p + (50 + e / 2) * s, q + (50 + e / 2) * s), fill=col) for p, q in ((X, Y),)]
     d.line((mx, my, mx * .4 + fx * .6, my * .4 + fy * .6), fill=OL, width=w(126)); d.line((mx * .92 + fx * .08, my * .92 + fy * .08, mx * .46 + fx * .54, my * .46 + fy * .54), fill=(252, 248, 238), width=w(106))
 def puno(c, fx, fy, s, a=0.0):
@@ -664,10 +664,14 @@ def mega(c, x, y, s, rot, T, grito=0.0):
     """megáfono: boquilla a la izquierda (x,y), boca ancha a la derecha"""
     lay = Image.new("RGBA", (1000, 700)); d = ImageDraw.Draw(lay); d.polygon([(520, 350 - 46), (860, 350 - 190), (860, 350 + 190), (520, 350 + 46)], fill=(236, 74, 78), outline=OL, width=12); d.polygon([(560, 310), (840, 196), (840, 236), (560, 326)], fill=(255, 150, 146)); d.ellipse((806, 146, 922, 554), fill=(255, 246, 226), outline=OL, width=12); d.ellipse((838, 230, 900, 470), fill=(80, 50, 70)); d.rounded_rectangle((484, 292, 560, 408), 22, fill=(255, 214, 90), outline=OL, width=11); d.rounded_rectangle((620, 420, 676, 540), 20, fill=(70, 74, 100), outline=OL, width=10)
     lay = lay.crop((0, 0, 1000, 700)).resize((int(1000 * s), int(700 * s)), Image.LANCZOS); paste_rot(c, lay, x, y, 1.0, rot)
+def nino1(c, kind, hx, hy, s, T, lid):
+    """Mateo sin el brazo que cuelga a la derecha (ese es el que sujeta la cosa)"""
+    lay = Image.new("RGBA", (W, H)); nino(lay, kind, hx, hy, s, T, lid); q = lambda x, y: (hx + x * s, hy + y * s); d = ImageDraw.Draw(lay)
+    d.polygon([q(186, 338), q(208, 420), q(222, 520), q(240, 705), q(330, 705), q(330, 338)], fill=(0, 0, 0, 0)); g = lambda x: lay.getpixel(tuple(int(v) for v in q(x, 780))); a_, b_ = g(150), g(226); d.polygon([q(160, 345), q(186, 338), q(208, 420), q(222, 520), q(241, 712), q(160, 712)], fill=a_); d.polygon([q(209, 424), q(222, 520), q(241, 712), q(209, 712)], fill=b_); d.line([q(184, 330), q(206, 420), q(221, 520), q(241, 705), q(243, 760)], fill=OL, width=max(3, int(9 * s)), joint="curve"); c.alpha_composite(lay)
 MX, MY_, MS = 235, 930, .80; PX_, PY_, PS_ = 745, 850, .92
 def oreja(x, y, s): return x - 180 * s, y + 8 * s
 def escena(T, kind="feliz", lid=None, arma="coto", d_=60, ojo=0.0, susto=0.0, ronca=True, tb=0.0, mk=1.0):
-    c = PARED().copy(); sofa(c); papi(c, PX_ + 4 * susto * math.sin(T * 50), PY_, PS_, T, ojo, susto, ronca); sofa_del(c); X = MX + 4 * tb * math.sin(T * 60); nino(c, kind, X, MY_, MS, T, lid); ox, oy = oreja(PX_, PY_, PS_)
+    c = PARED().copy(); sofa(c); papi(c, PX_ + 4 * susto * math.sin(T * 50), PY_, PS_, T, ojo, susto, ronca); sofa_del(c); X = MX + 4 * tb * math.sin(T * 60); nino1(c, kind, X, MY_, MS, T, lid); ox, oy = oreja(PX_, PY_, PS_)
     if arma == "coto": x1, y1 = ox - d_ * .8 - 30, oy + d_ * .62; a = math.radians(-46); L = 640; x0, y0 = x1 - L * math.cos(a), y1 - L * math.sin(a); f = .60; fx, fy = x1 + (x0 - x1) * f, y1 + (y0 - y1) * f; brazo(c, X, MY_, MS, fx, fy); coto(c, x0, y0, x1, y1, .8); puno(c, fx, fy, .86)
     elif arma == "mega": s = .62 * mk; fx, fy = X + 158, MY_ + 232; brazo(c, X, MY_, MS, fx, fy); mega(c, X + 66, MY_ + 106, max(.05, s), 13 + 1.5 * math.sin(T * 7), T); puno(c, fx, fy, .86)
     return c
