@@ -110,6 +110,7 @@ if EP == "hviral24": TEMPO.update(N=1.28, K=1.18)      # CTA corto Mateo Pregunt
 if EP == "hviral25": TEMPO.update(N=1.25, K=1.13)      # CTA corto Maestro Mateo día 7 (el secreto lo infla)
 if EP == "hviral26": TEMPO.update(N=1.31, K=1.17)      # CTA corto Mateo Pregunta rayo
 if EP == "hviral27": TEMPO.update(N=1.26, K=1.14)      # CTA corto Maestro Mateo día 8 (papi se derrite)
+if EP == "hviral28": TEMPO.update(N=1.22, K=1.12)      # CTA corto Mateo Pregunta mar (la sopa)
 #       # día 18       # día 17 rehecho con el estudio
 FIN = {"L11": 3.95, "L13": 4.0} if EP == "222" else ({"L17": 2.80} if EP == "4" else ({"L06": 2.42} if EP == "5" else ({"L02": 1.78} if EP == "18" else {})))   # día 5: la frase de Bruno la dice Bruno (L06B)      # el cierre acaba en "…o celebrar." (fuera "tu comentario puede salir…")
 for lid, v, *_ in LINEAS:
