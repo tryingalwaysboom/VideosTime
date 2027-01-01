@@ -15,7 +15,6 @@ LINEAS = [
  ("L09", "N", "", "El vaho ya se borra por las orillas. Papá echa su aliento, repite la bolita… y el mango lo deja por *dentro.*"),
  ("L10", "K", "", "Casi, papá. A mí también me *pasaba.* El mango va por *fuera.*"),
  ("L11", "N", "", "Papá jala el dedo hasta la esquina. Una *lupa.* Y en el vidrio, tres letras que él nunca te había *escrito.*"),
- ("L12", "K", "", "¡Eso sí lo va a entender *mamá!*"),
  ("L13", "N", "", "Tu hijo se limpia el dedo en el pantalón y ve un cartel pegado en el poste. Lo lee *despacito.*"),
  ("L14", "K", "", "Papá… ahí dice «escuela para *grandes*». ¿Te *apunto?*"),
  ("L15", "N", "", "¿Papá deja que lo *apunte…* o le dice que ya está viejo para *eso?*"),
