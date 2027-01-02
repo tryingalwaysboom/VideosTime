@@ -129,6 +129,7 @@ while X_(20)+k/3.1<X_(21)-.05:P(X_(20)+k/3.1,boom(),.42);P(X_(20)+k/3.1,grito_m(
 # L07-L08
 P(X_(21)+.03,slap(),.26);P(X_(22)+.03,bell(523,1.),.14)
 for k in range(4):P(X_(22)+.1+k*.36,tick(),.7,.2*(-1)**k)
+P(0,lp(R.normal(size=int((T-.02)*SR)),420)*np.minimum(1,tt(T-.02)/.05),.045)  # aire de cuarto: sin huecos de silencio total
 grillos(X_(22),X_(25));P(X_(23)+.1,sw(np.linspace(120,90,int(.6*SR)))*np.hanning(int(.6*SR)),.12)
 P(X_(24)+.1,tela(.6) if 'tela' in globals() else hoja(),.4);P(X_(24)+.15,rubber(.5,420,260),.16)
 P(X_(25),rubber(.5,520,300),.22);P(X_(26)+.2,rubber(.55,260,820),.30);P(X_(26)+.5,grito_m(.16,470),.12,.4);P(X_(26)+.72,grito_m(.16,500),.12,.4)

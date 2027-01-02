@@ -23,42 +23,51 @@ print([' '.join(w['text'] for w in l) for l in M]);print([' '.join(w['text'] for
 
 # limites de cada frase: en mitad del silencio real mas largo entre frase y frase (las marcas de tiempo no bastan)
 def bordes(k,LL):
+    # corte SIEMPRE entre palabras: pausa larga de verdad (>=130 ms) y, si no la hay, el ultimo valle antes de que empiece la frase siguiente.
+    # Nunca la pausa mas larga a secas: la oclusiva de una palabra (suel-te, minu-tos) tambien es silencio.
     x=A[k];n=240;q=np.sqrt((x[:len(x)//n*n].reshape(-1,n)**2).mean(1));B=[max(0.,LL[0][0]['start']-.06)]
     for p_,s_ in zip(LL,LL[1:]):
-        a=int(p_[-1]['start']*200);b=int(s_[0]['end']*200);best=(0,0);i=a
+        a=int((p_[-1]['start']+.08)*200);b=int((s_[0]['start']+.06)*200);run=[];i=a
         while i<b:
             if q[i]<.0012:
                 j=i
                 while j<b and q[j]<.0012:j+=1
-                best=max(best,(j-i,(i+j)/2/200));i=j
+                run.append((i,j));i=j
             else:i+=1
-        print(k,p_[-1]['text'],'|',s_[0]['text'],'silencio',best[0]*5,'ms en',best[1]);
-        if best[0]<12:
-            sm=np.convolve(q,np.ones(9)/9,'same');a2=int((p_[-1]['start']+.15)*200);b2=int((s_[0]['start']+.12)*200);z=a2+int(np.argmin(sm[a2:b2]));best=(0,z/200);print('   minimo en',z/200,sm[z],'hablado',q.mean())
-        B.append(best[1])
+        L=[r for r in run if r[1]-r[0]>=26]
+        if L:r=max(L,key=lambda r:r[1]-r[0]);c=(r[0]+r[1])/2;m='pausa'
+        else:
+            sm=np.convolve(q,np.ones(5)/5,'same');lo=max(a,b-70);c=lo+len(sm[lo:b])-1-int(np.argmin(sm[lo:b][::-1]));m='valle'
+        print(k,p_[-1]['text'],f"{p_[-1]['start']:.2f}",'|',s_[0]['text'],f"{s_[0]['start']:.2f}",m,round(c/200,2),round(20*np.log10(q[int(c)]+1e-6)),'dB')
+        B.append(c/200)
     return B+[len(x)/SR]
 BD={'M':bordes('M',M),'N':bordes('N',N)}
 # orden: (quien, linea, pausa antes)
-PR=[('M',0,0),('N',0,.03),('M',1,.35),('N',1,.10),('N',2,.25),('M',2,.5),('N',3,.08),('N',4,.3),('M',3,.7),('N',5,.35),('N',6,.35),('M',4,.35),('N',7,.45),('M',5,1.0),('N',8,.8),('M',6,.45),('N',9,.15),('M',7,.9),('N',10,.15),('N',11,.7),('M',8,.9),('N',12,.1),('N',13,.5),('M',9,.7),('N',14,.05),('N',15,.7),('M',10,.9),('N',16,.8),('M',11,.9),('M',12,.6)]
+PR=[('M',0,0),('N',0,.02),('M',1,.22),('N',1,.05),('N',2,.12),('M',2,.32),('N',3,.04),('N',4,.15),('M',3,.45),('N',5,.18),('N',6,.15),('M',4,.18),('N',7,.25),('M',5,.65),('N',8,.55),('M',6,.28),('N',9,.06),('M',7,.55),('N',10,.06),('N',11,.50),('M',8,.60),('N',12,.02),('N',13,.32),('M',9,.45),('N',14,.0),('N',15,.5),('M',10,.75),('N',16,.5),('M',11,.55),('M',12,.35)]
 O=PR
 def rms(x):n=240;m=len(x)//n;return np.sqrt((x[:m*n].reshape(m,n)**2).mean(1))
 out=[];words=[];t=.02;G=float(__import__('sys').argv[2])
 for li,(k,i,pre) in enumerate(O):
     L=(M if k=='M' else N)[i];x=A[k];a,b=BD[k][i],BD[k][i+1]
     s=x[int(a*SR):int(b*SR)];s=s/(np.sqrt((s[np.abs(s)>.02]**2).mean())+1e-9)*(.125 if k=='N' else .115)
-    q=rms(s)<.003;keep=np.ones(len(s),bool);p=0
+    q=rms(s)<.0009;keep=np.ones(len(s),bool);p=0
     while p<len(q):
         if q[p]:
             e=p
             while e<len(q) and q[e]:e+=1
-            Ln=(e-p)*240;lim=int((.03 if p==0 or e==len(q) else G)*SR)
+            Ln=(e-p)*240;lim=int((.03 if p==0 else .10 if e==len(q) else G)*SR)
             if Ln>lim:
                 if p==0:keep[:e*240-lim]=False
                 elif e==len(q):keep[p*240+lim:]=False
                 else:c=(p+e)*120;d=(Ln-lim)//2;keep[c-d:c+d]=False
             p=e
         else:p+=1
-    mp=np.cumsum(keep);y=s[keep].copy();n=int(.008*SR);y[:n]*=np.linspace(0,1,n);y[-n:]*=np.linspace(1,0,n);t+=pre
+    sg=np.ones(len(s));ed=np.flatnonzero(np.diff(keep.astype(int)))
+    for z in ed:
+        h=int(.02*SR);w_=np.ones(len(s));
+        if keep[z]:k0=max(0,z-h);sg[k0:z+1]=np.minimum(sg[k0:z+1],np.linspace(1,0,z+1-k0))
+        else:k1=min(len(s),z+h);sg[z:k1]=np.minimum(sg[z:k1],np.linspace(0,1,k1-z))
+    s=s*sg;mp=np.cumsum(keep);y=s[keep].copy();n=int(.006*SR);y[:n]*=np.linspace(0,1,n);n=int(.045*SR);y[-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2;t+=pre
     f=lambda v:t+mp[min(len(mp)-1,max(0,int((v-a)*SR)))]/SR
     on=a+np.argmax(~q)*.005;L[0]['start']=min(max(on,L[0]['start']-.25),L[0]['end']-.05) if on<L[0]['end'] else L[0]['start']
     for w in L:words.append(dict(w=w['text'],a=f(w['start']),b=f(w['end']),s=k,l=li))
